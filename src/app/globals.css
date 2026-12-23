@@ -70,6 +70,8 @@
   }
 
   .on-label input[type="checkbox"] {
+    /* The dark scheme draws an empty box as a solid dark square, which looks ticked here. */
+    color-scheme: light;
     accent-color: var(--color-label-ink);
   }
 

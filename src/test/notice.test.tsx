@@ -4,5 +4,5 @@ import { DemoNotice } from "@/components/demo-notice";
 
 it("says that the listings and checks are invented", () => {
   render(<DemoNotice />);
-  expect(screen.getByRole("note")).toHaveTextContent(/demo.*ratings, downloads, scans and signatures are all invented/);
+  expect(screen.getByRole("note")).toHaveTextContent(/demo.*ratings, downloads, scans and signatures are invented/);
 });

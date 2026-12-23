@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Copy } from "lucide-react";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { PLATFORMS } from "@/data/reference";
 import { formatPrice, installCommand } from "@/lib/skill";
 import type { PlatformId, Skill } from "@/lib/types";
@@ -75,8 +75,14 @@ export function InstallPanel({ skill }: { skill: Skill }) {
               </select>
             </div>
           )}
-          <code className="block rounded-md bg-label-ink p-3.5 font-code text-sm leading-6 break-words text-[#fff3d3] select-all">
-            {command}
+          <code className="block rounded-md bg-label-ink p-3.5 font-code text-sm leading-6 text-[#fff3d3] [font-variant-ligatures:none] select-all">
+            {/* Each part stays whole, so a line never breaks inside "--agent". */}
+            {command.split(" ").map((part, index) => (
+              <Fragment key={part}>
+                {index > 0 && " "}
+                <span className="inline-block max-w-full break-words">{part}</span>
+              </Fragment>
+            ))}
           </code>
           <button type="button" className="btn btn-dark mt-3 w-full" onClick={copy}>
             {copied === "yes" ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}

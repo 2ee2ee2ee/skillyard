@@ -96,13 +96,13 @@ describe("skill page", () => {
     await user.click(screen.getByRole("checkbox", { name: /read the license and permissions/ }));
     await user.selectOptions(screen.getByLabelText("Install for"), "Cursor");
     const command = "skillyard install halden-works/flaky-test-finder@1.3.0 --agent cursor";
-    expect(screen.getByText(command)).toBeInTheDocument();
+    expect(document.querySelector("code.select-all")).toHaveTextContent(command);
     expect(screen.getByText(/This skill costs \$12/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Copy command" }));
     expect(await navigator.clipboard.readText()).toBe(command);
     expect(screen.getByRole("button", { name: "Copied" })).toBeInTheDocument();
     await user.click(screen.getByRole("checkbox", { name: /read the license and permissions/ }));
-    expect(screen.queryByText(command)).not.toBeInTheDocument();
+    expect(document.querySelector("code.select-all")).toBeNull();
   });
 
   it("won't install a skill whose scan is pending", () => {

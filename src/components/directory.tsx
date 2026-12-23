@@ -53,7 +53,7 @@ export function Directory({ skills }: { skills: Skill[] }) {
         <div className="flex gap-3">
           <button
             type="button"
-            className="btn btn-quiet flex-1 lg:hidden"
+            className="btn btn-quiet shrink-0 lg:hidden"
             aria-expanded={open}
             aria-controls="filters"
             onClick={() => setOpen(!open)}
