@@ -43,10 +43,19 @@ long as the data is mock.
 
 | Address | What it does |
 | --- | --- |
-| `/` | Search, categories, featured skills, how the checks work |
-| `/skills` | Search, filter by agent, model, category, price and verified only, and sort. Filters stay in the address, so a filtered list can be shared. |
+| `/` | Search, the drying yard, categories, featured skills, how the checks work |
+| `/skills` | Search, filter by category, agent, model, price and verified only, cross out unwanted access, and sort. Filters stay in the address, so a filtered list can be shared. |
+| `/skills?saved=1` | The skills saved in this browser |
 | `/skills/[slug]` | README, license, permissions, install command, scan result, signature, changelog, report button |
 | `/submit` | Four steps: details, license and ownership, permissions, review |
+
+## Small things that help
+
+- **Cross out access.** Press "Network" or "Secrets" and every skill that asks for it is left out. On the homepage its print falls off the line.
+- **Quick look.** Opens a skill over the list with a prompt to copy, what you get back and what it can touch. The arrow keys move to the next one, and closing it leaves the list where it was.
+- **Save.** Bookmarks stay in this browser's local storage. So does the last agent chosen, which the install step then starts with.
+- **No dead ends.** When nothing matches, the page says which filter to drop and how many skills that brings back.
+- **`/`** jumps to the search box.
 
 "Fill in an example" on `/submit` fills the form so you can click through it quickly. It leaves the two declarations
 for you to tick.
@@ -73,6 +82,14 @@ These look finished but have nothing real behind them:
 
 There are no accounts, database or API.
 
+## The look
+
+The site is a yard where prints hang out to dry. Each skill has its own linocut-style print, a small visual joke about
+what it does, on paper in its category's color. Permissions are always yellow tags, and crossing out is always red pencil.
+
+The prints are drawn by `scripts/draw-prints.mjs`, which writes `src/art/prints.ts`. To add or change one, edit the
+script and run `node scripts/draw-prints.mjs`. A skill without a print gets a blank sheet.
+
 ## Where things are
 
 ```
@@ -80,9 +97,13 @@ src/
   app/                 Pages
   components/          Interface parts
     skill-label.tsx    The yellow label: license and all six kinds of access
-    access-strip.tsx   The six-slot summary on each card
+    access-strip.tsx   The access a skill asks for, on each card
+    drying-yard.tsx    The homepage lines, and the prints that fall
+    access-toggles.tsx The six stubs you can cross out
+    quick-look.tsx     A skill opened over the list
     install-panel.tsx  The step that unlocks the install command
     submit/            The four-step form and its checks
+  art/prints.ts        The drawings, written by scripts/draw-prints.mjs
   data/
     skills.ts          The mock skills
     reference.ts       Categories, agents, models, licenses, permissions, site name
@@ -97,8 +118,8 @@ pretend to send something are marked with `Mock:` comments, in `submit-flow.tsx`
 
 ## Third-party parts
 
-Next.js, React, Tailwind CSS and react-markdown (MIT), Lucide icons (ISC), and the Archivo and JetBrains Mono fonts
-(SIL Open Font License 1.1).
+Next.js, React, Tailwind CSS and react-markdown (MIT), Lucide icons (ISC), and the Archivo, Dela Gothic
+One and JetBrains Mono fonts (SIL Open Font License 1.1).
 
 Next.js collects anonymous usage data on the developer's machine, not from visitors. To turn it off, run
 `npx next telemetry disable`.

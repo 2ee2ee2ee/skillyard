@@ -2,11 +2,15 @@ import { CircleCheck, Clock, Download, KeyRound, TriangleAlert } from "lucide-re
 import Link from "next/link";
 import { InstallPanel } from "@/components/install-panel";
 import { Readme } from "@/components/markdown";
+import { Hung, SkillPrint } from "@/components/print";
 import { Rating } from "@/components/rating";
 import { ReportButton } from "@/components/report-button";
+import { SaveButton } from "@/components/save-button";
 import { SkillLabel } from "@/components/skill-label";
 import { VerifiedBadge } from "@/components/verified-badge";
 import { PLATFORMS, categoryInfo } from "@/data/reference";
+import { skills } from "@/data/skills";
+import { directoryLink } from "@/lib/search";
 import { currentVersion, formatDate, formatPrice, isVerified, lastUpdated, scanChecks } from "@/lib/skill";
 import type { Skill } from "@/lib/types";
 
@@ -20,17 +24,24 @@ export function SkillDetail({ skill }: { skill: Skill }) {
   return (
     <div className="wrap grid items-start gap-x-14 gap-y-10 pt-8 sm:pt-12 lg:grid-cols-[minmax(0,1fr)_26rem] lg:grid-rows-[auto_1fr]">
       <header className="min-w-0">
-        <p className="text-soft">
-          <Link href={`/skills?category=${skill.category}`} className="text-link inline-block py-1">
-            {categoryInfo(skill.category).label}
-          </Link>
-        </p>
-        <h1 className="mt-1 text-[2rem] sm:text-5xl">{skill.name}</h1>
-        <p className="mt-3 max-w-[56ch] text-lg">{skill.summary}</p>
-        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+        <div className="grid grid-cols-[6.75rem_minmax(0,1fr)] items-center gap-x-5 gap-y-4 pt-3 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-x-8">
+          <Hung className="-rotate-2 sm:row-span-2">
+            <div className="aspect-square">
+              <SkillPrint skill={skill} />
+            </div>
+          </Hung>
+          <div className="sm:self-end">
+            <Link href={directoryLink({ categories: [skill.category] })} className="text-link inline-block py-1 text-soft">
+              {categoryInfo(skill.category).label}
+            </Link>
+            <h1 className="font-display mt-1 text-[1.75rem] sm:text-5xl">{skill.name}</h1>
+          </div>
+          <p className="col-span-2 max-w-[56ch] text-lg sm:col-span-1 sm:self-start">{skill.summary}</p>
+        </div>
+        <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
           <span>
             By{" "}
-            <Link href={`/skills?q=${skill.author.handle}`} className="text-link">
+            <Link href={directoryLink({ q: skill.author.handle })} className="text-link">
               {skill.author.name}
             </Link>
           </span>
@@ -55,21 +66,22 @@ export function SkillDetail({ skill }: { skill: Skill }) {
         >
           <InstallPanel key={skill.slug} skill={skill} />
         </SkillLabel>
-        <div className="mt-4">
+        <div className="mt-4 flex flex-wrap gap-3">
+          <SaveButton skill={skill} wide />
           <ReportButton skillName={skill.name} />
         </div>
       </aside>
 
       <div className="min-w-0 space-y-12 lg:col-start-1">
         <section aria-labelledby="readme">
-          <h2 id="readme" className="mb-4 text-2xl">
+          <h2 id="readme" className="font-display mb-4 text-2xl">
             README
           </h2>
           <Readme>{skill.readme}</Readme>
         </section>
 
         <section aria-labelledby="works-with">
-          <h2 id="works-with" className="mb-4 text-2xl">
+          <h2 id="works-with" className="font-display mb-4 text-2xl">
             Works with
           </h2>
           <dl className="grid gap-4 sm:grid-cols-2">
@@ -86,7 +98,7 @@ export function SkillDetail({ skill }: { skill: Skill }) {
             {skill.tags.map((tag) => (
               <li key={tag}>
                 <Link
-                  href={`/skills?q=${encodeURIComponent(tag)}`}
+                  href={directoryLink({ q: tag })}
                   className="block rounded-[3px] border border-line px-3 py-2 text-soft hover:bg-raised hover:text-ink"
                 >
                   {tag}
@@ -99,7 +111,7 @@ export function SkillDetail({ skill }: { skill: Skill }) {
         <SecuritySection skill={skill} />
 
         <section aria-labelledby="changelog">
-          <h2 id="changelog" className="mb-4 text-2xl">
+          <h2 id="changelog" className="font-display mb-4 text-2xl">
             Changelog
           </h2>
           <ol className="space-y-6">
@@ -121,15 +133,45 @@ export function SkillDetail({ skill }: { skill: Skill }) {
           </ol>
         </section>
       </div>
+
+      <section aria-labelledby="related" className="lg:col-span-2">
+        <h2 id="related" className="font-display text-2xl">
+          Hanging nearby
+        </h2>
+        <ul className="mt-7 grid grid-cols-3 gap-x-5 sm:gap-x-10 md:max-w-3xl">
+          {nearby(skill).map((other) => (
+            <li key={other.slug}>
+              <Link href={`/skills/${other.slug}`} className="group block">
+                <Hung>
+                  <div className="aspect-square">
+                    <SkillPrint skill={other} />
+                  </div>
+                </Hung>
+                <span className="mt-3 block font-semibold group-hover:underline">{other.name}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
+}
+
+/** Three more skills: the same category first, then whatever hangs next to it. */
+function nearby(skill: Skill) {
+  const at = skills.indexOf(skill);
+  const others = [...skills.slice(at + 1), ...skills.slice(0, at)];
+  return [
+    ...others.filter((other) => other.category === skill.category),
+    ...others.filter((other) => other.category !== skill.category),
+  ].slice(0, 3);
 }
 
 function SecuritySection({ skill }: { skill: Skill }) {
   const passed = skill.scan.status === "passed";
   return (
     <section aria-labelledby="security">
-      <h2 id="security" className="mb-4 text-2xl">
+      <h2 id="security" className="font-display mb-4 text-2xl">
         Security
       </h2>
       <div className="rounded-lg bg-panel p-5 sm:p-6">

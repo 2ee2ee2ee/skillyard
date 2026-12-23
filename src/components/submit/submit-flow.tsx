@@ -66,10 +66,10 @@ export function SubmitFlow() {
   if (sent) {
     return (
       <div className="max-w-2xl">
-        <h1 ref={heading} tabIndex={-1} className="text-3xl outline-none sm:text-4xl">
+        <h1 ref={heading} tabIndex={-1} className="font-display text-3xl outline-none sm:text-5xl">
           {draft.name.trim()} is ready for its checks
         </h1>
-        <p className="mt-3 text-lg text-soft">
+        <p className="mt-5 text-lg text-soft">
           This is where the prototype stops. Nothing was uploaded and the skill isn&apos;t listed. In the finished
           directory, these would come next:
         </p>
@@ -103,7 +103,7 @@ export function SubmitFlow() {
 
   return (
     <>
-      <h1 className="text-3xl sm:text-4xl">Submit a skill</h1>
+      <h1 className="font-display text-3xl sm:text-5xl">Submit a skill</h1>
       <div className="mt-6 grid items-start gap-8 lg:grid-cols-[14.5rem_minmax(0,46rem)] lg:gap-14">
         <ol className="flex gap-2 lg:flex-col lg:gap-1" aria-label="Steps">
           {STEPS.map((label, index) => (
@@ -129,7 +129,7 @@ export function SubmitFlow() {
 
         <form onSubmit={submit} noValidate className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 ref={heading} tabIndex={-1} className="text-2xl outline-none">
+            <h2 ref={heading} tabIndex={-1} className="font-display text-2xl outline-none">
               {STEPS[step]}
             </h2>
             {step === 0 && (

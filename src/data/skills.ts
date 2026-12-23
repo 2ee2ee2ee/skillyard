@@ -77,7 +77,6 @@ It reads commit messages, not diffs. If a message is wrong, the note will be wro
     downloads: 31870,
     rating: 4.7,
     ratingCount: 388,
-    featured: true,
     permissions: [
       { id: "read", scope: ["migrations/**", "db/**/*.sql"], reason: "Rebuilds the current schema by replaying migrations in order." },
     ],
@@ -168,7 +167,6 @@ It won't name people in photos. It describes what they are doing and leaves the 
     downloads: 40155,
     rating: 4.6,
     ratingCount: 530,
-    featured: true,
     permissions: [
       { id: "read", scope: ["transcripts/*.txt", "transcripts/*.vtt"], reason: "Reads the transcript you point it at." },
       { id: "write", scope: ["notes/*.md"], reason: "Saves one note per meeting." },

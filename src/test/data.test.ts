@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { LICENSES, PERMISSIONS, categoryInfo, platformInfo } from "@/data/reference";
 import { skills } from "@/data/skills";
-import { countOptions, filterSkills, NO_FILTERS, parseFilters, toQuery } from "@/lib/search";
-import { describeAccess, installCommand, isVerified } from "@/lib/skill";
+import { PRINTS } from "@/art/prints";
+import { activeFilters, countOptions, filterSkills, NO_FILTERS, parseFilters, toQuery, waysBack } from "@/lib/search";
+import { describeAccess, examplePrompt, installCommand, isVerified, outputs } from "@/lib/skill";
 
 const names = (list: typeof skills) => list.map((s) => s.slug);
 
@@ -21,6 +22,12 @@ describe("mock data", () => {
       expect(permission.scope).not.toContain("*");
     }
     expect(new Set(skill.permissions.map((p) => p.id)).size).toBe(skill.permissions.length);
+  });
+
+  it.each(skills)("$slug has a print, a prompt to copy and a list of outputs", (skill) => {
+    expect(Object.keys(PRINTS)).toContain(skill.slug);
+    expect(examplePrompt(skill)).toMatch(/^[^`#]{20,}$/);
+    expect(outputs(skill).length).toBeGreaterThanOrEqual(3);
   });
 
   it("only features verified skills", () => {
@@ -55,11 +62,37 @@ describe("filters", () => {
     expect(names(filterSkills(skills, f)).sort()).toEqual(["contrast-keeper", "schema-sleuth"]);
   });
 
+  it("asks for both when an agent and a model are chosen", () => {
+    const both = filterSkills(skills, { ...NO_FILTERS, worksWith: ["codex-cli", "gpt"] });
+    expect(both).toHaveLength(4);
+    expect(both.every((s) => s.worksWith.includes("codex-cli") && s.worksWith.includes("gpt"))).toBe(true);
+  });
+
+  it("leaves out skills that ask for crossed-out access", () => {
+    const f = { ...NO_FILTERS, worksWith: ["codex-cli" as const, "gpt" as const], price: "free" as const, avoid: ["network" as const] };
+    expect(names(filterSkills(skills, f)).sort()).toEqual(["changelog-weaver", "csv-janitor"]);
+    const none = filterSkills(skills, { ...NO_FILTERS, avoid: PERMISSIONS.map((p) => p.id) });
+    expect(names(none).sort()).toEqual(["chart-picker", "reading-ladder"]);
+  });
+
+  it("keeps only saved skills when asked", () => {
+    expect(names(filterSkills(skills, { ...NO_FILTERS, savedOnly: true }, ["csv-janitor", "gone"]))).toEqual(["csv-janitor"]);
+  });
+
+  it("offers ways back from an empty list that really bring results", () => {
+    const f = { ...NO_FILTERS, categories: ["operations" as const], price: "paid" as const, avoid: ["secrets" as const] };
+    expect(filterSkills(skills, f)).toEqual([]);
+    const ways = waysBack(skills, f);
+    expect(ways.length).toBeGreaterThan(0);
+    for (const way of ways) expect(filterSkills(skills, { ...f, ...way.without })).toHaveLength(way.count);
+    expect(activeFilters(f).map((a) => a.label)).toEqual(["No secrets", "Paid"]);
+  });
+
   it("shows counts that match what choosing the option gives", () => {
     const f = { ...NO_FILTERS, price: "free" as const, categories: ["code" as const] };
     const counts = countOptions(skills, f);
     for (const [id, count] of Object.entries(counts.worksWith)) {
-      expect(filterSkills(skills, { ...f, worksWith: [id as never] }).length).toBe(count);
+      expect(filterSkills(skills, { ...f, worksWith: [id as never] }).length, id).toBe(count);
     }
     for (const [id, count] of Object.entries(counts.categories)) {
       expect(filterSkills(skills, { ...f, categories: [id as never] }).length).toBe(count);
@@ -80,6 +113,8 @@ describe("filters", () => {
       categories: ["code" as const],
       price: "paid" as const,
       verifiedOnly: true,
+      avoid: ["network" as const, "browser" as const],
+      savedOnly: true,
       sort: "name" as const,
     };
     expect(parseFilters(new URLSearchParams(toQuery(f)))).toEqual(f);

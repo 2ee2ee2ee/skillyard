@@ -7,27 +7,31 @@ export const CLI_NAME = "skillyard";
 export const PERMISSIONS: {
   id: PermissionId;
   label: string;
+  /** For tight spots. */
+  short: string;
+  /** Names the filter that leaves out skills with this access. */
+  without: string;
   /** Used in sentences: "Reads files and runs commands". */
   verb: string;
   scopeLabel: string;
   scopeHint: string;
 }[] = [
-  { id: "read", label: "Read files", verb: "reads files", scopeLabel: "Which files", scopeHint: "docs/**/*.md" },
-  { id: "write", label: "Write files", verb: "writes files", scopeLabel: "Which files", scopeHint: "CHANGELOG.md" },
-  { id: "network", label: "Use the network", verb: "uses the network", scopeLabel: "Which hosts", scopeHint: "api.example.com" },
-  { id: "shell", label: "Run commands", verb: "runs commands", scopeLabel: "Which commands", scopeHint: "git log" },
-  { id: "secrets", label: "Read secrets", verb: "reads secrets", scopeLabel: "Which variables", scopeHint: "TRACKER_TOKEN" },
-  { id: "browser", label: "Control a browser", verb: "controls a browser", scopeLabel: "Which sites", scopeHint: "localhost" },
+  { id: "read", label: "Read files", short: "Read files", without: "No file reads", verb: "reads files", scopeLabel: "Which files", scopeHint: "docs/**/*.md" },
+  { id: "write", label: "Write files", short: "Write files", without: "No file writes", verb: "writes files", scopeLabel: "Which files", scopeHint: "CHANGELOG.md" },
+  { id: "network", label: "Use the network", short: "Network", without: "No network", verb: "uses the network", scopeLabel: "Which hosts", scopeHint: "api.example.com" },
+  { id: "shell", label: "Run commands", short: "Commands", without: "No commands", verb: "runs commands", scopeLabel: "Which commands", scopeHint: "git log" },
+  { id: "secrets", label: "Read secrets", short: "Secrets", without: "No secrets", verb: "reads secrets", scopeLabel: "Which variables", scopeHint: "TRACKER_TOKEN" },
+  { id: "browser", label: "Control a browser", short: "Browser", without: "No browser control", verb: "controls a browser", scopeLabel: "Which sites", scopeHint: "localhost" },
 ];
 
-export const CATEGORIES: { id: CategoryId; label: string; blurb: string }[] = [
-  { id: "code", label: "Code", blurb: "Review, test and explain a codebase" },
-  { id: "writing", label: "Writing", blurb: "Draft, edit and restructure text" },
-  { id: "data", label: "Data", blurb: "Clean, query and chart tables" },
-  { id: "research", label: "Research", blurb: "Check sources and sort findings" },
-  { id: "design", label: "Design", blurb: "Accessibility and interface checks" },
-  { id: "operations", label: "Operations", blurb: "Incidents, infrastructure and releases" },
-  { id: "everyday", label: "Everyday", blurb: "Receipts, trips and small chores" },
+export const CATEGORIES: { id: CategoryId; label: string; blurb: string; /** Paper color of its prints. */ paper: string }[] = [
+  { id: "code", label: "Code", blurb: "Review, test and explain a codebase", paper: "#f3b83a" },
+  { id: "writing", label: "Writing", blurb: "Draft, edit and restructure text", paper: "#ef6a47" },
+  { id: "data", label: "Data", blurb: "Clean, query and chart tables", paper: "#83c5de" },
+  { id: "research", label: "Research", blurb: "Check sources and sort findings", paper: "#f0dfb8" },
+  { id: "design", label: "Design", blurb: "Accessibility and interface checks", paper: "#f3a3b8" },
+  { id: "operations", label: "Operations", blurb: "Incidents, infrastructure and releases", paper: "#8fccb2" },
+  { id: "everyday", label: "Everyday", blurb: "Receipts, trips and small chores", paper: "#b3a0e2" },
 ];
 
 export const PLATFORMS: { id: PlatformId; label: string; kind: "agent" | "model" }[] = [

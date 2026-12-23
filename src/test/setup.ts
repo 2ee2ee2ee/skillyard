@@ -5,6 +5,7 @@ import { afterEach, vi } from "vitest";
 afterEach(() => {
   cleanup();
   window.history.replaceState(null, "", "/");
+  window.localStorage.clear();
 });
 
 // jsdom has no layout and only part of <dialog>.
@@ -14,6 +15,7 @@ HTMLDialogElement.prototype.showModal = function () {
 };
 HTMLDialogElement.prototype.close = function () {
   this.open = false;
+  this.dispatchEvent(new Event("close"));
 };
 
 // Any attempt to reach the network from a component fails the test.
@@ -24,6 +26,7 @@ vi.stubGlobal("fetch", () => {
 export const push = vi.fn();
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push }),
+  usePathname: () => window.location.pathname,
   useSearchParams: () => new URLSearchParams(window.location.search),
   notFound: () => {
     throw new Error("notFound");

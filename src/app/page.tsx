@@ -1,131 +1,153 @@
-import { BadgeCheck, Flag, KeyRound, ShieldCheck } from "lucide-react";
 import Link from "next/link";
+import { PromptBlock } from "@/components/copy-block";
+import { DryingYard } from "@/components/drying-yard";
+import { CutOut, Hung, SkillPrint } from "@/components/print";
 import { SearchForm } from "@/components/search-form";
-import { SkillGrid } from "@/components/skill-card";
-import { SkillLabel } from "@/components/skill-label";
+import { SkillShelf } from "@/components/skill-shelf";
 import { CATEGORIES } from "@/data/reference";
-import { findSkill, skills } from "@/data/skills";
-import { currentVersion } from "@/lib/skill";
+import { skills } from "@/data/skills";
+import { directoryLink } from "@/lib/search";
+import { describeAccess, examplePrompt, outputs } from "@/lib/skill";
+
+const TASKS = [
+  { label: "Write release notes", q: "release notes" },
+  { label: "Clean up a spreadsheet", q: "spreadsheets" },
+  { label: "Check references", q: "references" },
+  { label: "Pack for a trip", q: "travel" },
+];
 
 const CHECKS = [
   {
-    icon: BadgeCheck,
+    art: "check-verified",
     name: "Verified",
-    text: "The badge needs three things: a publisher whose identity is confirmed, a scan that passed, and a signed package. Miss one and there is no badge.",
+    text: "The badge needs a confirmed publisher, a scan that passed and a signed package. Miss one and there is no badge.",
   },
   {
-    icon: ShieldCheck,
+    art: "check-scan",
     name: "Malware scan",
-    text: "Each version is checked for malware, credential theft and network calls it didn't declare. Until the scan passes, the skill can't be installed.",
+    text: "Each version is checked for malware, credential theft and network calls it didn't declare. Until it passes, nobody can install it.",
   },
   {
-    icon: KeyRound,
+    art: "check-signed",
     name: "Signed package",
-    text: "The publisher signs the package with their own key, so you can tell if a file changed after it was published.",
+    text: "The publisher signs with their own key, so you can tell if a file changed after it was published.",
   },
   {
-    icon: Flag,
+    art: "check-report",
     name: "Reports",
     text: "Every skill page has a report button, for undeclared behavior, copied work or a misleading description.",
   },
-];
+] as const;
 
 export default function HomePage() {
-  const featured = skills.filter((skill) => skill.featured);
-  // One that asks for several kinds of access, and isn't repeated in the list below.
-  const example = findSkill("dependency-diary") ?? featured[0];
+  const [spotlight, ...featured] = skills.filter((skill) => skill.featured);
 
   return (
     <>
-      <section className="wrap grid items-center gap-10 py-10 sm:py-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16 lg:py-20">
+      <section className="wrap grid gap-x-14 gap-y-6 pt-6 pb-8 sm:pt-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-end">
+        <h1 className="font-display text-[2rem] sm:text-5xl xl:text-[3.7rem]">
+          Look a skill over before your agent runs it
+        </h1>
         <div>
-          <h1 className="text-[2.1rem] sm:text-5xl lg:text-[3.4rem]">
-            See what a skill can touch before your agent runs it
-          </h1>
-          <p className="mt-5 max-w-[52ch] text-lg text-soft">
-            A public directory of skills for AI agents. Each one carries a label with its license and every file, site
-            and command it can reach.
-          </p>
-          <div className="mt-7">
-            <SearchForm />
-          </div>
-        </div>
-
-        <SkillLabel
-          title={
-            <h2 className="text-2xl">
-              <Link href={`/skills/${example.slug}`} className="underline decoration-label-line underline-offset-4 hover:decoration-current">
-                {example.name}
+          <SearchForm />
+          <p className="mt-3 flex flex-wrap gap-x-4">
+            <span className="py-1.5 text-soft">Try</span>
+            {TASKS.map((task) => (
+              <Link key={task.q} href={directoryLink({ q: task.q })} className="text-link py-1.5">
+                {task.label}
               </Link>
-            </h2>
-          }
-          subtitle={`${example.author.name}, version ${currentVersion(example)}`}
-          license={example.license}
-          permissions={example.permissions}
-        />
+            ))}
+          </p>
+        </div>
       </section>
 
-      <section className="wrap py-10" aria-labelledby="categories">
-        <h2 id="categories" className="text-2xl sm:text-3xl">
+      <DryingYard
+        skills={skills.map(({ slug, name, category, permissions }) => ({
+          slug,
+          name,
+          category,
+          access: permissions.map((permission) => permission.id),
+        }))}
+      />
+
+      <section className="wrap pt-14" aria-labelledby="categories">
+        <h2 id="categories" className="font-display text-2xl sm:text-3xl">
           Browse by category
         </h2>
-        <ul className="mt-5 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-4">
-          {CATEGORIES.map((category) => {
+        <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3 lg:grid-cols-4">
+          {CATEGORIES.map((category, i) => {
             const count = skills.filter((skill) => skill.category === category.id).length;
             return (
-              <li key={category.id} className="border-t border-line">
-                <Link href={`/skills?category=${category.id}`} className="group block py-4">
-                  <span className="flex items-baseline justify-between gap-3">
-                    <span className="text-lg font-bold font-stretch-[116%] group-hover:underline group-hover:underline-offset-4">
-                      {category.label}
-                    </span>
-                    <span className="text-soft">
+              <li key={category.id} className={i === 0 ? "col-span-2 sm:col-span-1 lg:col-span-2" : ""}>
+                <Link
+                  href={directoryLink({ categories: [category.id] })}
+                  className="paper-slip h-full"
+                  style={{ "--paper": category.paper } as React.CSSProperties}
+                >
+                  <span className="flex items-baseline justify-between gap-2">
+                    <span className="font-display text-lg sm:text-xl">{category.label}</span>
+                    <span>
                       {count}
-                      <span className="sr-only"> {count === 1 ? "skill" : "skills"}</span>
+                      <span className="sr-only"> skills</span>
                     </span>
                   </span>
-                  <span className="mt-0.5 block text-soft">{category.blurb}</span>
+                  <span className="mt-1 block leading-snug">{category.blurb}</span>
                 </Link>
               </li>
             );
           })}
-          <li className="border-t border-line">
-            <Link href="/skills" className="group block py-4">
-              <span className="flex items-baseline justify-between gap-3">
-                <span className="text-lg font-bold font-stretch-[116%] group-hover:underline group-hover:underline-offset-4">
-                  All skills
-                </span>
-                <span className="text-soft">{skills.length}</span>
-              </span>
-              <span className="mt-0.5 block text-soft">Search and filter everything</span>
-            </Link>
-          </li>
         </ul>
       </section>
 
-      <section className="wrap py-10" aria-labelledby="featured">
-        <h2 id="featured" className="text-2xl sm:text-3xl">
+      <section className="wrap pt-20" aria-labelledby="featured">
+        <h2 id="featured" className="font-display text-2xl sm:text-3xl">
           Featured skills
         </h2>
-        <div className="mt-5">
-          <SkillGrid skills={featured} />
+        <article className="mt-9 grid items-center gap-x-12 gap-y-7 md:grid-cols-2">
+          <Hung className="mx-auto w-full max-w-md -rotate-1 md:max-w-none">
+            <div className="aspect-[5/4]">
+              <SkillPrint skill={spotlight} />
+            </div>
+          </Hung>
+          <div>
+            <h3 className="font-display text-3xl sm:text-4xl">
+              <Link href={`/skills/${spotlight.slug}`} className="hover:text-label">
+                {spotlight.name}
+              </Link>
+            </h3>
+            <p className="mt-3 text-lg">{spotlight.summary}</p>
+            <p className="mt-1 text-soft">{describeAccess(spotlight.permissions)}.</p>
+            <h4 className="mt-5 mb-2 font-bold">Ask for it like this</h4>
+            <PromptBlock prompt={examplePrompt(spotlight)} />
+            <h4 className="mt-5 mb-2 font-bold">What you get</h4>
+            <ul className="list-disc space-y-1 pl-5 marker:text-label">
+              {outputs(spotlight).map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </div>
+        </article>
+        <div className="mt-14">
+          <SkillShelf skills={featured} />
         </div>
       </section>
 
-      <section id="checks" className="wrap py-10" aria-labelledby="checks-title">
-        <h2 id="checks-title" className="text-2xl sm:text-3xl">
+      <section id="checks" className="wrap pt-24" aria-labelledby="checks-title">
+        <h2 id="checks-title" className="font-display text-2xl sm:text-3xl">
           How checks work
         </h2>
-        <p className="mt-2 max-w-[62ch] text-soft">
-          This is how the checks are meant to work. In this prototype every result is a sample, and no real package has
-          been scanned or signed.
+        <p className="mt-3 max-w-[62ch] text-soft">
+          This is how the checks are meant to work. In this demo every result is a sample, and no real package has been
+          scanned or signed.
         </p>
-        <dl className="mt-6 grid gap-x-12 gap-y-7 md:grid-cols-2">
-          {CHECKS.map(({ icon: Icon, name, text }) => (
-            <div key={name} className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3">
-              <Icon size={24} className="text-ok" aria-hidden="true" />
-              <dt className="text-lg font-bold">{name}</dt>
-              <dd className="col-start-2 mt-1 max-w-[56ch] text-soft">{text}</dd>
+        <dl className="mt-8 grid gap-x-12 gap-y-9 md:grid-cols-2">
+          {CHECKS.map(({ art, name, text }) => (
+            <div key={name} className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-start gap-x-5">
+              <div className="row-span-2 aspect-square rounded-full bg-[#8fccb2] p-3.5">
+                <CutOut name={art} className="h-full w-full" />
+              </div>
+              <dt className="text-xl font-bold">{name}</dt>
+              <dd className="mt-1 max-w-[50ch] text-soft">{text}</dd>
             </div>
           ))}
         </dl>

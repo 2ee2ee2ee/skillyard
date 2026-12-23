@@ -15,14 +15,14 @@ interface Props {
 }
 
 /**
- * The label every skill carries: license first, then all six kinds of access,
+ * The label every skill carries: a luggage tag with the license first, then all six kinds of access,
  * including the ones it doesn't ask for.
  */
 export function SkillLabel({ title, subtitle, license, permissions, detailed = false, children }: Props) {
   const terms = LICENSES[license];
   return (
-    <div className="on-label rounded-lg bg-label text-label-ink">
-      <div className="p-5 sm:p-6">
+    <div className="on-label tag">
+      <div className="p-5 pt-12 sm:p-6 sm:pt-12">
         {title}
         {subtitle && <p className="mt-1 text-label-soft">{subtitle}</p>}
 
@@ -72,7 +72,7 @@ export function SkillLabel({ title, subtitle, license, permissions, detailed = f
       {children && (
         <>
           <div className="tear" />
-          <div className="p-5 sm:p-6">{children}</div>
+          <div className="p-5 pb-6 sm:p-6">{children}</div>
         </>
       )}
     </div>

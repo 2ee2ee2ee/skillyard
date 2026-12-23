@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/archivo/wdth.css";
 import "@fontsource-variable/jetbrains-mono";
+import "@fontsource/dela-gothic-one/latin.css";
 import "./globals.css";
 import { DemoNotice } from "@/components/demo-notice";
 import { SiteFooter } from "@/components/site-footer";
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
     "A demo of a directory for AI agent skills, on invented data. Every skill shows its license and permissions before the install step.",
 };
 
-export const viewport: Viewport = { themeColor: "#0d2127", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#10333a", colorScheme: "dark" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

@@ -59,3 +59,16 @@ export function scanChecks(skill: Skill): ScanCheck[] {
     { name: "License file", detail: `Includes the full text of the ${LICENSES[skill.license].name}.` },
   ];
 }
+
+const section = (readme: string, title: string) =>
+  readme.split(/^## /m).find((part) => part.startsWith(title))?.slice(title.length).trim() ?? "";
+
+/** The prompt under "Try it" in the README. */
+export const examplePrompt = (skill: Skill) => section(skill.readme, "Try it").replace(/^```\n?|\n?```$/g, "");
+
+/** The bullet points under "What you get" in the README. */
+export const outputs = (skill: Skill) =>
+  section(skill.readme, "What you get")
+    .split("\n")
+    .map((line) => line.replace(/^- /, "").replaceAll("`", ""))
+    .filter(Boolean);

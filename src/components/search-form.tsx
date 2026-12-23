@@ -30,7 +30,7 @@ export function SearchForm() {
           type="search"
           value={q}
           onChange={(event) => setQ(event.target.value)}
-          placeholder="Release notes, CSV, accessibility"
+          placeholder="What should it do?"
           className="field min-h-13 pl-11"
         />
       </div>

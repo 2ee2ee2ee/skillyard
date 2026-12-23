@@ -55,8 +55,7 @@ it("goes from an empty form to a submitted skill, by hand", async () => {
   expect(card).toHaveTextContent("$4");
   expect(card).toHaveTextContent("Scan pending");
   expect(card).toHaveTextContent("No ratings yet");
-  expect(screen.getAllByText("walks")).toHaveLength(1);
-  expect(screen.getAllByText("tides")).toHaveLength(1);
+  expect(screen.getByText("tides, walks")).toBeInTheDocument();
   expect(screen.getByText("tides.example.com")).toBeInTheDocument();
   expect(screen.getByText("Tide notes, CC-BY-4.0")).toBeInTheDocument();
 

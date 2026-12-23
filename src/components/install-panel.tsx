@@ -2,7 +2,9 @@
 
 import { Check, Copy } from "lucide-react";
 import { Fragment, useState } from "react";
+import { useCopy } from "@/components/copy-block";
 import { PLATFORMS } from "@/data/reference";
+import { rememberAgent, useAgent } from "@/lib/remembered";
 import { formatPrice, installCommand } from "@/lib/skill";
 import type { PlatformId, Skill } from "@/lib/types";
 
@@ -12,9 +14,12 @@ import type { PlatformId, Skill } from "@/lib/types";
  */
 export function InstallPanel({ skill }: { skill: Skill }) {
   const agents = PLATFORMS.filter((p) => p.kind === "agent" && skill.worksWith.includes(p.id));
-  const [agent, setAgent] = useState<PlatformId | undefined>(agents[0]?.id);
+  const remembered = useAgent();
+  // Start with the agent chosen last time, if this skill works with it.
+  const agent: PlatformId | undefined = (agents.find((option) => option.id === remembered) ?? agents[0])?.id;
   const [accepted, setAccepted] = useState(false);
-  const [copied, setCopied] = useState<"yes" | "failed" | null>(null);
+  const command = installCommand(skill, agent);
+  const { state: copied, copy } = useCopy(command);
 
   if (skill.scan.status === "pending") {
     return (
@@ -25,17 +30,6 @@ export function InstallPanel({ skill }: { skill: Skill }) {
     );
   }
 
-  const command = installCommand(skill, agent);
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(command);
-      setCopied("yes");
-    } catch {
-      setCopied("failed");
-    }
-  };
-
   return (
     <>
       <h2 className="text-xl">Install</h2>
@@ -43,10 +37,7 @@ export function InstallPanel({ skill }: { skill: Skill }) {
         <input
           type="checkbox"
           checked={accepted}
-          onChange={(event) => {
-            setAccepted(event.target.checked);
-            setCopied(null);
-          }}
+          onChange={(event) => setAccepted(event.target.checked)}
         />
         I&apos;ve read the license and permissions above
       </label>
@@ -62,10 +53,7 @@ export function InstallPanel({ skill }: { skill: Skill }) {
                 id="agent"
                 className="field"
                 value={agent}
-                onChange={(event) => {
-                  setAgent(event.target.value as PlatformId);
-                  setCopied(null);
-                }}
+                onChange={(event) => rememberAgent(event.target.value)}
               >
                 {agents.map((option) => (
                   <option key={option.id} value={option.id}>
@@ -75,7 +63,7 @@ export function InstallPanel({ skill }: { skill: Skill }) {
               </select>
             </div>
           )}
-          <code className="block rounded-md bg-label-ink p-3.5 font-code text-sm leading-6 text-[#fff3d3] [font-variant-ligatures:none] select-all">
+          <code className="block rounded-[3px] bg-label-ink p-3.5 font-code text-sm leading-6 text-[#fff3d3] [font-variant-ligatures:none] select-all">
             {/* Each part stays whole, so a line never breaks inside "--agent". */}
             {command.split(" ").map((part, index) => (
               <Fragment key={part}>
@@ -85,8 +73,8 @@ export function InstallPanel({ skill }: { skill: Skill }) {
             ))}
           </code>
           <button type="button" className="btn btn-dark mt-3 w-full" onClick={copy}>
-            {copied === "yes" ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
-            {copied === "yes" ? "Copied" : "Copy command"}
+            {copied === "copied" ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
+            {copied === "copied" ? "Copied" : "Copy command"}
           </button>
           <p role="status" className="mt-2 text-[0.95rem]">
             {copied === "failed" && "Your browser blocked copying. Select the command and copy it yourself. "}

@@ -1,20 +1,25 @@
 "use client";
 
-import { Search, SlidersHorizontal } from "lucide-react";
-import { useState } from "react";
-import { SkillGrid } from "@/components/skill-card";
+import { Search, SlidersHorizontal, X } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { AccessToggles } from "@/components/access-toggles";
+import { CutOut } from "@/components/print";
+import { SkillShelf } from "@/components/skill-shelf";
 import { CATEGORIES, PLATFORMS } from "@/data/reference";
+import { rememberAgent, useSaved } from "@/lib/remembered";
 import {
   type Filters,
   NO_FILTERS,
   type PriceFilter,
   SORTS,
   type SortId,
-  activeFilterCount,
+  activeFilters,
   countOptions,
   filterSkills,
+  waysBack,
 } from "@/lib/search";
-import type { Skill } from "@/lib/types";
+import type { CategoryId, PlatformId, Skill } from "@/lib/types";
 import { useFilters } from "@/lib/use-filters";
 
 const PRICES: { id: PriceFilter; label: string }[] = [
@@ -23,43 +28,64 @@ const PRICES: { id: PriceFilter; label: string }[] = [
   { id: "paid", label: "Paid" },
 ];
 
-const toggle = <T,>(list: T[], item: T) =>
-  list.includes(item) ? list.filter((other) => other !== item) : [...list, item];
+const amount = (n: number) => `${n} ${n === 1 ? "skill" : "skills"}`;
 
 export function Directory({ skills }: { skills: Skill[] }) {
   const [filters, update] = useFilters();
+  const saved = useSaved();
   const [open, setOpen] = useState(false);
-  const results = filterSkills(skills, filters);
-  const active = activeFilterCount(filters);
-  const clear = () => update({ ...NO_FILTERS, sort: filters.sort });
+  const search = useRef<HTMLInputElement>(null);
+  const results = filterSkills(skills, filters, saved);
+  const counts = countOptions(skills, filters, saved);
+  const active = activeFilters(filters);
+  const clear = () => update({ ...NO_FILTERS, savedOnly: filters.savedOnly, sort: filters.sort });
+
+  // "/" jumps to the search box, unless something is being typed or a dialog is open.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
+      if ((event.target as HTMLElement).closest?.("input, textarea, select, dialog")) return;
+      event.preventDefault();
+      search.current?.focus();
+      search.current?.select();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   return (
-    <div className="mt-6">
-      <div className="flex flex-col gap-3 md:flex-row">
+    <>
+      <h1 className="font-display text-3xl sm:text-5xl">{filters.savedOnly ? "Saved skills" : "Browse skills"}</h1>
+
+      <div className="mt-6 flex flex-col gap-3 md:flex-row">
         <div className="relative flex-1">
           <label htmlFor="skill-search" className="sr-only">
             Search skills
           </label>
           <Search size={20} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-soft" />
           <input
+            ref={search}
             id="skill-search"
             type="search"
             value={filters.q}
             onChange={(event) => update({ q: event.target.value })}
-            placeholder="Search by name, tag or publisher"
-            className="field pl-11"
+            placeholder="Search by task, name or publisher"
+            className="field pr-12 pl-11"
           />
+          <kbd className="pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 rounded border border-line px-2 text-soft md:block">
+            /
+          </kbd>
         </div>
         <div className="flex gap-3">
           <button
             type="button"
-            className="btn btn-quiet shrink-0 lg:hidden"
+            className="btn btn-quiet shrink-0"
             aria-expanded={open}
             aria-controls="filters"
             onClick={() => setOpen(!open)}
           >
             <SlidersHorizontal size={18} aria-hidden="true" />
-            Filters{active > 0 && ` (${active})`}
+            Filters{active.length > 0 && ` (${active.length})`}
           </button>
           <label htmlFor="sort" className="sr-only">
             Sort by
@@ -79,111 +105,203 @@ export function Directory({ skills }: { skills: Skill[] }) {
         </div>
       </div>
 
-      <div className="mt-6 grid items-start gap-8 lg:grid-cols-[14.5rem_minmax(0,1fr)]">
-        <div id="filters" className={`${open ? "block" : "hidden"} rounded-lg border border-line p-5 lg:block lg:border-0 lg:p-0`}>
-          <FilterControls skills={skills} filters={filters} update={update} />
-          <button type="button" className="btn btn-main mt-5 w-full lg:hidden" onClick={() => setOpen(false)}>
-            Show {results.length} {results.length === 1 ? "skill" : "skills"}
-          </button>
-        </div>
+      <Categories
+        chosen={filters.categories}
+        counts={counts.categories}
+        all={counts.allCategories}
+        onChange={(categories) => update({ categories })}
+      />
 
-        <section aria-label="Results">
-          <div className="mb-4 flex min-h-8 flex-wrap items-center justify-between gap-x-4 gap-y-1">
-            <p role="status">
-              {results.length} {results.length === 1 ? "skill" : "skills"}
-            </p>
-            {(active > 0 || filters.q) && results.length > 0 && (
-              <button type="button" className="text-link py-1" onClick={clear}>
-                Clear search and filters
-              </button>
-            )}
+      {/* On a phone the cross-out row waits behind Filters, so results stay on the first screen. */}
+      <div id="filters" className={`mt-5 ${open ? "block" : "hidden md:block"}`}>
+        <p id="avoid" className="mb-2 text-soft">
+          Cross out what a skill must not do
+        </p>
+        <div className="max-w-3xl">
+          <AccessToggles avoid={filters.avoid} onChange={(avoid) => update({ avoid })} labelledBy="avoid" />
+        </div>
+        {open && (
+          <div className="mt-6 grid gap-x-8 gap-y-6 rounded-lg bg-panel p-5 sm:grid-cols-2 lg:grid-cols-4">
+            <PlatformChoices kind="agent" legend="Agent" filters={filters} counts={counts.worksWith} update={update} />
+            <PlatformChoices kind="model" legend="Model" filters={filters} counts={counts.worksWith} update={update} />
+            <fieldset>
+              <legend className="mb-1 font-bold">Price</legend>
+              {PRICES.map((price) => (
+                <Choice
+                  key={price.id}
+                  type="radio"
+                  name="price"
+                  label={price.label}
+                  checked={filters.price === price.id}
+                  onChange={() => update({ price: price.id })}
+                />
+              ))}
+            </fieldset>
+            <fieldset>
+              <legend className="mb-1 font-bold">Trust</legend>
+              <Choice
+                label="Verified only"
+                checked={filters.verifiedOnly}
+                onChange={() => update({ verifiedOnly: !filters.verifiedOnly })}
+              />
+            </fieldset>
+            <button type="button" className="btn btn-main sm:col-span-2 lg:col-span-4 lg:justify-self-start" onClick={() => setOpen(false)}>
+              Show {amount(results.length)}
+            </button>
           </div>
-          {results.length > 0 ? (
-            <SkillGrid skills={results} />
-          ) : (
-            <div className="rounded-lg border border-line p-6 sm:p-8">
-              <h2 className="text-xl">No skills match all of that</h2>
-              <p className="mt-2 max-w-[52ch] text-soft">
-                {filters.q
-                  ? "Try a shorter search, or remove a filter."
-                  : "Remove a filter to widen the list."}
-              </p>
-              <button type="button" className="btn btn-main mt-5" onClick={clear}>
-                Clear search and filters
-              </button>
-            </div>
+        )}
+      </div>
+
+      <section aria-label="Results" className="mt-7">
+        <div className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-2">
+          <p role="status" className="font-display mr-2 text-xl">
+            {amount(results.length)}
+          </p>
+          {active.map((filter) => (
+            <button key={filter.key} type="button" className="chip" onClick={() => update(filter.without)}>
+              {filter.label}
+              <X size={16} aria-hidden="true" />
+              <span className="sr-only">, remove</span>
+            </button>
+          ))}
+          {(active.length > 1 || filters.q) && results.length > 0 && (
+            <button type="button" className="text-link py-2" onClick={clear}>
+              Clear all
+            </button>
           )}
-        </section>
+        </div>
+        {results.length > 0 ? (
+          <div className="mt-7">
+            <SkillShelf skills={results} />
+          </div>
+        ) : filters.savedOnly && saved.length === 0 ? (
+          <Empty title="Nothing saved yet">
+            <p className="mt-2 max-w-[48ch] text-soft">
+              Press the bookmark on any skill and it will wait for you here, in this browser.
+            </p>
+            <Link href="/skills" className="btn btn-main mt-5">
+              Browse skills
+            </Link>
+          </Empty>
+        ) : (
+          <NoMatch options={waysBack(skills, filters, saved)} update={update} clear={clear} />
+        )}
+      </section>
+    </>
+  );
+}
+
+function Categories({
+  chosen,
+  counts,
+  all,
+  onChange,
+}: {
+  chosen: CategoryId[];
+  counts: Record<CategoryId, number>;
+  all: number;
+  onChange: (categories: CategoryId[]) => void;
+}) {
+  const tabs = [{ id: null, label: "All", paper: "var(--color-ink)", count: all }, ...CATEGORIES.map((c) => ({ ...c, count: counts[c.id] }))];
+  return (
+    <div role="group" aria-label="Category" className="mt-5 grid grid-cols-4 gap-2 md:flex md:flex-wrap">
+      {tabs.map((tab) => {
+        const pressed = tab.id === null ? chosen.length === 0 : chosen.includes(tab.id);
+        return (
+          <button
+            key={tab.label}
+            type="button"
+            aria-pressed={pressed}
+            className="tab"
+            style={{ "--paper": tab.paper } as React.CSSProperties}
+            onClick={() => onChange(tab.id === null || pressed ? [] : [tab.id])}
+          >
+            {tab.label}
+            <span className="tab-count">{tab.count}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function PlatformChoices({
+  kind,
+  legend,
+  filters,
+  counts,
+  update,
+}: {
+  kind: "agent" | "model";
+  legend: string;
+  filters: Filters;
+  counts: Record<PlatformId, number>;
+  update: (change: Partial<Filters>) => void;
+}) {
+  return (
+    <fieldset>
+      <legend className="mb-1 font-bold">{legend}</legend>
+      {PLATFORMS.filter((p) => p.kind === kind).map((p) => {
+        const checked = filters.worksWith.includes(p.id);
+        return (
+          <Choice
+            key={p.id}
+            label={p.label}
+            count={counts[p.id]}
+            checked={checked}
+            onChange={() => {
+              // The install step then starts with this agent.
+              if (kind === "agent" && !checked) rememberAgent(p.id);
+              update({ worksWith: checked ? filters.worksWith.filter((id) => id !== p.id) : [...filters.worksWith, p.id] });
+            }}
+          />
+        );
+      })}
+    </fieldset>
+  );
+}
+
+function Empty({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="mt-4 grid items-center gap-x-8 gap-y-2 sm:grid-cols-[11rem_minmax(0,1fr)]">
+      <CutOut name="blank" className="h-36 w-36 rotate-[24deg] sm:h-44 sm:w-44" />
+      <div>
+        <h2 className="font-display text-2xl">{title}</h2>
+        {children}
       </div>
     </div>
   );
 }
 
-function FilterControls({
-  skills,
-  filters,
+function NoMatch({
+  options,
   update,
+  clear,
 }: {
-  skills: Skill[];
-  filters: Filters;
+  options: ReturnType<typeof waysBack>;
   update: (change: Partial<Filters>) => void;
+  clear: () => void;
 }) {
-  const counts = countOptions(skills, filters);
-  const platform = (kind: "agent" | "model") =>
-    PLATFORMS.filter((p) => p.kind === kind).map((p) => (
-      <Choice
-        key={p.id}
-        label={p.label}
-        count={counts.worksWith[p.id]}
-        checked={filters.worksWith.includes(p.id)}
-        onChange={() => update({ worksWith: toggle(filters.worksWith, p.id) })}
-      />
-    ));
-
   return (
-    <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-1">
-      <fieldset>
-        <legend className="mb-1 font-bold">Trust</legend>
-        <Choice
-          label="Verified only"
-          checked={filters.verifiedOnly}
-          onChange={() => update({ verifiedOnly: !filters.verifiedOnly })}
-        />
-      </fieldset>
-      <fieldset>
-        <legend className="mb-1 font-bold">Price</legend>
-        {PRICES.map((price) => (
-          <Choice
-            key={price.id}
-            type="radio"
-            name="price"
-            label={price.label}
-            checked={filters.price === price.id}
-            onChange={() => update({ price: price.id })}
-          />
-        ))}
-      </fieldset>
-      <fieldset>
-        <legend className="mb-1 font-bold">Agent</legend>
-        {platform("agent")}
-      </fieldset>
-      <fieldset>
-        <legend className="mb-1 font-bold">Model</legend>
-        {platform("model")}
-      </fieldset>
-      <fieldset>
-        <legend className="mb-1 font-bold">Category</legend>
-        {CATEGORIES.map((category) => (
-          <Choice
-            key={category.id}
-            label={category.label}
-            count={counts.categories[category.id]}
-            checked={filters.categories.includes(category.id)}
-            onChange={() => update({ categories: toggle(filters.categories, category.id) })}
-          />
-        ))}
-      </fieldset>
-    </div>
+    <Empty title="No skills match all of that">
+      {options.length > 0 && (
+        <>
+          <p className="mt-2 text-soft">Give up one thing and some come back:</p>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {options.map((option) => (
+              <li key={option.key}>
+                <button type="button" className="chip" onClick={() => update(option.without)}>
+                  Drop {option.label}, see {option.count}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <button type="button" className="btn btn-main mt-5" onClick={clear}>
+        Clear search and filters
+      </button>
+    </Empty>
   );
 }
 
