@@ -1,0 +1,6 @@
+:HL["/skillyard/_next/static/chunks/3m3k10oh6uj7h.css","style"]
+:HC["/",""]
+3:[["children",{"s":"__PAGE__","h":160}]]
+2:[["children",{"s":{"n":"slug","t":"d","k":"dependency-diary","s":[]},"h":131168,"c":"$Q3"}]]
+1:[["children",{"s":"skills","h":262240,"c":"$Q2"}]]
+0:{"b":"BkSPpSbzOwPRWa2Ku442-","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}
