@@ -37,7 +37,7 @@ export function DryingYard({ skills }: { skills: Pinned[] }) {
             {left} of {skills.length} still hanging
           </p>
           <Link href={directoryLink({ avoid })} className="btn btn-main">
-            {avoid.length ? `Browse these ${left}` : "Browse all"}
+            {avoid.length ? `Browse ${left}` : "Browse all"}
           </Link>
         </div>
       </div>

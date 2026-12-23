@@ -31,7 +31,7 @@ describe("homepage", () => {
     await userEvent.click(yard.getByRole("button", { name: "No commands" }));
     expect(yard.getByRole("status")).toHaveTextContent("11 of 18 still hanging");
     expect(yard.getAllByRole("link", { name: /^(?!Browse)/ })).toHaveLength(11);
-    expect(yard.getByRole("link", { name: "Browse these 11" })).toHaveAttribute("href", "/skills?avoid=network,shell");
+    expect(yard.getByRole("link", { name: "Browse 11" })).toHaveAttribute("href", "/skills?avoid=network,shell");
     await userEvent.click(yard.getByRole("button", { name: "No network" }));
     await userEvent.click(yard.getByRole("button", { name: "No commands" }));
     expect(yard.getByRole("status")).toHaveTextContent("18 of 18 still hanging");
