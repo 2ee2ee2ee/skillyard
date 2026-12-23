@@ -1,6 +1,6 @@
-:HL["/skillyard/_next/static/chunks/0bw2kpx0oh8d6.css","style"]
+:HL["/skillyard/_next/static/chunks/1_lmz4p1co4om.css","style"]
 :HC["/",""]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"slug","t":"d","k":"incident-scribe","s":[]},"h":131168,"c":"$Q3"}]]
 1:[["children",{"s":"skills","h":262208,"c":"$Q2"}]]
-0:{"b":"EiRVNOSca1VMYlGAvnXeO","t":{"t":{"s":"","h":262160,"c":"$Q1"}}}
+0:{"b":"_1ARzBW5Ji1360sc0rXph","t":{"t":{"s":"","h":262160,"c":"$Q1"}}}
