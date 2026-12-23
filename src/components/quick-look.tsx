@@ -7,6 +7,7 @@ import { PromptBlock } from "@/components/copy-block";
 import { SkillPrint } from "@/components/print";
 import { SaveButton } from "@/components/save-button";
 import { SkillLabel } from "@/components/skill-label";
+import { TrustStatus } from "@/components/trust-status";
 import { currentVersion, examplePrompt, formatPrice, outputs } from "@/lib/skill";
 import type { Skill } from "@/lib/types";
 
@@ -79,7 +80,10 @@ export function QuickLook({
                   <h2 id="quick-look-title" className="font-display text-2xl">
                     {skill.name}
                   </h2>
-                  <p className="mt-1 text-paper-soft">{skill.author.name}</p>
+                  <p className="mt-1 flex flex-wrap gap-x-3 text-paper-soft">
+                    {skill.author.name}
+                    <TrustStatus skill={skill} onPaper />
+                  </p>
                   <p className="font-bold">{formatPrice(skill.price)}</p>
                 </div>
               </div>

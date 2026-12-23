@@ -4,9 +4,9 @@ import { AccessStrip } from "@/components/access-strip";
 import { Hung, SkillPrint } from "@/components/print";
 import { Rating } from "@/components/rating";
 import { SaveButton } from "@/components/save-button";
-import { VerifiedBadge } from "@/components/verified-badge";
+import { TrustStatus } from "@/components/trust-status";
 import { platformInfo } from "@/data/reference";
-import { currentVersion, formatCount, formatPrice, isVerified } from "@/lib/skill";
+import { currentVersion, formatCount, formatPrice } from "@/lib/skill";
 import type { Skill } from "@/lib/types";
 
 /** `preview` shows the card without links, for a skill that isn't listed yet. */
@@ -44,11 +44,7 @@ export function SkillCard({
           </div>
           <p className="mt-1 flex flex-wrap items-center gap-x-3 text-soft">
             {skill.author.name}
-            {isVerified(skill) ? (
-              <VerifiedBadge />
-            ) : (
-              <span className="text-alert">{skill.scan.status === "pending" ? "Scan pending" : "Not verified"}</span>
-            )}
+            <TrustStatus skill={skill} />
           </p>
         </div>
 

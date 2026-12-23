@@ -7,11 +7,11 @@ import { Rating } from "@/components/rating";
 import { ReportButton } from "@/components/report-button";
 import { SaveButton } from "@/components/save-button";
 import { SkillLabel } from "@/components/skill-label";
-import { VerifiedBadge } from "@/components/verified-badge";
+import { TrustStatus } from "@/components/trust-status";
 import { PLATFORMS, categoryInfo } from "@/data/reference";
 import { skills } from "@/data/skills";
 import { directoryLink } from "@/lib/search";
-import { currentVersion, formatDate, formatPrice, isVerified, lastUpdated, scanChecks } from "@/lib/skill";
+import { currentVersion, formatDate, formatPrice, lastUpdated, scanChecks } from "@/lib/skill";
 import type { Skill } from "@/lib/types";
 
 const worksWith = (skill: Skill, kind: "agent" | "model") =>
@@ -45,7 +45,7 @@ export function SkillDetail({ skill }: { skill: Skill }) {
               {skill.author.name}
             </Link>
           </span>
-          {isVerified(skill) && <VerifiedBadge />}
+          <TrustStatus skill={skill} />
           <Rating value={skill.rating} count={skill.ratingCount} />
           <span className="inline-flex items-center gap-1.5">
             <Download size={16} aria-hidden="true" />

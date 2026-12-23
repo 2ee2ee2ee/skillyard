@@ -121,6 +121,7 @@ describe("directory", () => {
     expect(dialog.getByRole("button", { name: "Copy prompt" })).toBeInTheDocument();
     await user.keyboard("{ArrowLeft}{ArrowLeft}");
     expect(dialog.getByRole("heading", { level: 2 })).toHaveTextContent("Form Rehearsal");
+    expect(dialog.getByText("Scan pending")).toBeInTheDocument();
     await user.click(dialog.getByRole("button", { name: "Close" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
@@ -160,6 +161,15 @@ describe("header", () => {
 });
 
 describe("skill page", () => {
+  it.each([
+    ["changelog-weaver", "Verified"],
+    ["locale-lint", "Not verified"],
+    ["chart-picker", "Scan pending"],
+  ])("says at the top whether %s is verified", (slug, status) => {
+    openSkill(slug);
+    expect(screen.getAllByText(status)[0]).toBeInTheDocument();
+  });
+
   it.each(skills.map((s) => s.slug))("%s shows license and permissions before any install step", (slug) => {
     const skill = findSkill(slug)!;
     const { container } = openSkill(slug);
