@@ -1,0 +1,224 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Archivo Variable", "Archivo", system-ui, sans-serif;
+  --font-code: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --color-ground: #0d2127;
+  --color-panel: #143039;
+  --color-raised: #1d3f4a;
+  --color-line: #2c525d;
+  --color-edge: #6a929b;
+  --color-ink: #eaf2ef;
+  --color-soft: #afc6c8;
+  --color-label: #f3c04b;
+  --color-label-ink: #231a05;
+  --color-label-soft: #594409;
+  --color-label-line: #c4932a;
+  --color-ok: #7fdcc4;
+  --color-alert: #ffa793;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-padding-top: 1.5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--color-ground);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.55;
+    overflow-wrap: break-word;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-stretch: 116%;
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+
+  button:not(:disabled),
+  summary,
+  label:has(input) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-label);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+
+  /* Marigold on marigold would vanish, so focus turns dark inside the label. */
+  .on-label :focus-visible {
+    outline-color: var(--color-label-ink);
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--color-label);
+    width: 1.15rem;
+    height: 1.15rem;
+    flex: none;
+  }
+
+  .on-label input[type="checkbox"] {
+    accent-color: var(--color-label-ink);
+  }
+
+  ::placeholder {
+    color: var(--color-soft);
+    opacity: 0.75;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 76rem;
+    margin-inline: auto;
+    padding-inline: 1.125rem;
+  }
+
+  @media (min-width: 48rem) {
+    .wrap {
+      padding-inline: 2rem;
+    }
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.1rem;
+    border-radius: 6px;
+    font-weight: 650;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  .btn-main {
+    background: var(--color-label);
+    color: var(--color-label-ink);
+  }
+
+  .btn-main:hover:not(:disabled) {
+    background: #ffd36e;
+  }
+
+  .btn-quiet {
+    border: 1px solid var(--color-edge);
+    color: var(--color-ink);
+  }
+
+  .btn-quiet:hover:not(:disabled) {
+    background: var(--color-raised);
+  }
+
+  .btn-dark {
+    background: var(--color-label-ink);
+    color: #fff3d3;
+  }
+
+  .field {
+    display: block;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.55rem 0.8rem;
+    border: 1px solid var(--color-edge);
+    border-radius: 6px;
+    background: var(--color-ground);
+    color: var(--color-ink);
+    /* 16px stops iOS from zooming in when a field gets focus. */
+    font-size: 1rem;
+  }
+
+  .field[aria-invalid="true"] {
+    border-color: var(--color-alert);
+  }
+
+  .text-link {
+    text-decoration: underline;
+    text-decoration-color: var(--color-edge);
+    text-underline-offset: 0.2em;
+  }
+
+  .text-link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  /* README text, rendered from Markdown. */
+  .prose {
+    max-width: 68ch;
+  }
+
+  .prose > * + * {
+    margin-top: 1rem;
+  }
+
+  .prose h3 {
+    margin-top: 2rem;
+    font-size: 1.15rem;
+  }
+
+  .prose ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+  }
+
+  .prose li + li {
+    margin-top: 0.4rem;
+  }
+
+  .prose li::marker {
+    color: var(--color-edge);
+  }
+
+  .prose pre {
+    padding: 0.9rem 1rem;
+    border-radius: 6px;
+    background: var(--color-panel);
+    white-space: pre-wrap;
+  }
+
+  .prose code {
+    font-family: var(--font-code);
+    font-size: 0.875em;
+  }
+
+  .prose :not(pre) > code {
+    padding: 0.1em 0.35em;
+    border-radius: 3px;
+    background: var(--color-raised);
+  }
+
+  /* The tear line between what a skill can touch and the install step. */
+  .tear {
+    height: 0;
+    border-top: 3px dashed var(--color-ground);
+  }
+
+  dialog::backdrop {
+    background: rgb(4 14 17 / 0.75);
+  }
+}

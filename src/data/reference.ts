@@ -1,0 +1,80 @@
+import type { CategoryId, LicenseId, PermissionId, PlatformId } from "@/lib/types";
+
+/** Placeholder brand. Change it here and it changes everywhere. */
+export const SITE_NAME = "Skillyard";
+export const CLI_NAME = "skillyard";
+
+export const PERMISSIONS: {
+  id: PermissionId;
+  label: string;
+  /** Used in sentences: "Reads files and runs commands". */
+  verb: string;
+  scopeLabel: string;
+  scopeHint: string;
+}[] = [
+  { id: "read", label: "Read files", verb: "reads files", scopeLabel: "Which files", scopeHint: "docs/**/*.md" },
+  { id: "write", label: "Write files", verb: "writes files", scopeLabel: "Which files", scopeHint: "CHANGELOG.md" },
+  { id: "network", label: "Use the network", verb: "uses the network", scopeLabel: "Which hosts", scopeHint: "api.example.com" },
+  { id: "shell", label: "Run commands", verb: "runs commands", scopeLabel: "Which commands", scopeHint: "git log" },
+  { id: "secrets", label: "Read secrets", verb: "reads secrets", scopeLabel: "Which variables", scopeHint: "TRACKER_TOKEN" },
+  { id: "browser", label: "Control a browser", verb: "controls a browser", scopeLabel: "Which sites", scopeHint: "localhost" },
+];
+
+export const CATEGORIES: { id: CategoryId; label: string; blurb: string }[] = [
+  { id: "code", label: "Code", blurb: "Review, test and explain a codebase" },
+  { id: "writing", label: "Writing", blurb: "Draft, edit and restructure text" },
+  { id: "data", label: "Data", blurb: "Clean, query and chart tables" },
+  { id: "research", label: "Research", blurb: "Check sources and sort findings" },
+  { id: "design", label: "Design", blurb: "Accessibility and interface checks" },
+  { id: "operations", label: "Operations", blurb: "Incidents, infrastructure and releases" },
+  { id: "everyday", label: "Everyday", blurb: "Receipts, trips and small chores" },
+];
+
+export const PLATFORMS: { id: PlatformId; label: string; kind: "agent" | "model" }[] = [
+  { id: "claude-code", label: "Claude Code", kind: "agent" },
+  { id: "codex-cli", label: "Codex CLI", kind: "agent" },
+  { id: "gemini-cli", label: "Gemini CLI", kind: "agent" },
+  { id: "cursor", label: "Cursor", kind: "agent" },
+  { id: "claude", label: "Claude", kind: "model" },
+  { id: "gpt", label: "GPT", kind: "model" },
+  { id: "gemini", label: "Gemini", kind: "model" },
+  { id: "llama", label: "Llama", kind: "model" },
+];
+
+export const LICENSES: Record<LicenseId, { name: string; summary: string; url: string | null }> = {
+  MIT: {
+    name: "MIT License",
+    summary: "Use, change and share it, as long as you keep the copyright notice.",
+    url: "https://spdx.org/licenses/MIT.html",
+  },
+  "Apache-2.0": {
+    name: "Apache License 2.0",
+    summary: "Use, change and share it. Keep the notices and say what you changed. Includes a patent grant.",
+    url: "https://spdx.org/licenses/Apache-2.0.html",
+  },
+  "BSD-3-Clause": {
+    name: "BSD 3-Clause License",
+    summary: "Use, change and share it with the notice. Don't use the authors' names to endorse your version.",
+    url: "https://spdx.org/licenses/BSD-3-Clause.html",
+  },
+  "CC-BY-4.0": {
+    name: "Creative Commons Attribution 4.0",
+    summary: "Share and adapt it for any purpose, with credit to the author.",
+    url: "https://spdx.org/licenses/CC-BY-4.0.html",
+  },
+  Commercial: {
+    name: "publisher's commercial license",
+    summary: "One buyer can use it on their own machines. You can't resell or redistribute it.",
+    url: null,
+  },
+};
+
+const byId = <T extends { id: string }>(list: T[], id: string): T => {
+  const found = list.find((item) => item.id === id);
+  if (!found) throw new Error(`Unknown id: ${id}`);
+  return found;
+};
+
+export const permissionInfo = (id: PermissionId) => byId(PERMISSIONS, id);
+export const categoryInfo = (id: CategoryId) => byId(CATEGORIES, id);
+export const platformInfo = (id: PlatformId) => byId(PLATFORMS, id);
