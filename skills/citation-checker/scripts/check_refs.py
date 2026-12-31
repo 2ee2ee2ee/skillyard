@@ -40,12 +40,17 @@ def plain(text):
 
 def bib_entries(text):
     """Entries of a .bib file, read by matching braces."""
-    for start in re.finditer(r"@(\w+)\s*\{\s*([^,\s}]+)\s*,", text):
+    for start in re.finditer(r"@(\w+)\s*[{(]\s*([^,\s})]+)\s*,", text):
         if start[1].lower() in ("comment", "string", "preamble"):
             continue
         depth, end = 1, start.end()
+        # An entry may also stand in round brackets. Those only count outside braces.
+        rounded = "(" in start[0]
         while end < len(text) and depth:
-            depth += {"{": 1, "}": -1}.get(text[end], 0)
+            if rounded and depth == 1 and text[end] == ")":
+                depth = 0
+            else:
+                depth += {"{": 1, "}": -1}.get(text[end], 0)
             end += 1
         body, fields, at = text[start.end() : end - 1], {}, 0
         while True:
@@ -69,7 +74,11 @@ def bib_entries(text):
             else:
                 stop = re.compile(r"[^,\n]*").match(body, at).end()
                 value = body[at:stop].strip()
-            fields[field[1].lower()], at = " ".join(value.split()), stop
+            name = field[1].lower()
+            # Parts joined with # belong together.
+            while more := re.compile(r'\s*#\s*(?:"([^"]*)"|\{([^{}]*)\}|(\w+))').match(body, stop):
+                value, stop = value + (more[1] or more[2] or more[3] or ""), more.end()
+            fields[name], at = " ".join(value.split()), stop
         yield text.count("\n", 0, start.start()) + 1, start[2], fields
 
 
@@ -92,7 +101,7 @@ def entries(path):
                 yield {"line": number, "key": None, "doi": doi, "title": None, "year": None, "author": None}
 
 
-def get(url, tries=3):
+def get(url, tries=2):
     """The parsed answer, or None when the service says the thing doesn't exist."""
     for attempt in range(tries):
         try:
@@ -109,6 +118,15 @@ def get(url, tries=3):
         time.sleep(2 * (attempt + 1))
 
 
+def same_title(ours, work):
+    """The whole title, or the title without its subtitle. Being part of a longer title isn't enough."""
+    main, sub = (work.get("title") or [""])[0], (work.get("subtitle") or [""])[0]
+    head = lambda text: re.split(r":|\?|\s[-\u2013\u2014]\s", text or "")[0]
+    mine = {plain(ours), plain(head(ours))} - {""}
+    theirs = {plain(main), plain(f"{main} {sub}"), plain(head(main))} - {""}
+    return bool(mine & theirs) or any(SequenceMatcher(None, plain(ours), other).ratio() >= 0.9 for other in theirs)
+
+
 def compare(entry, work):
     title = " ".join((work.get("title") or [""])[:1] + (work.get("subtitle") or [])[:1])
     years = {part["date-parts"][0][0] for name in ("issued", "published-print", "published-online") if (part := work.get(name)) and part.get("date-parts", [[None]])[0][0]}
@@ -116,11 +134,8 @@ def compare(entry, work):
     family = people[0].get("family") or people[0].get("name") if people else None
     record = {"title": title.strip(), "year": min(years) if years else None, "author": family, "in": (work.get("container-title") or [None])[0]}
     different = []
-    if entry["title"]:
-        ours, theirs = plain(entry["title"]), plain(title)
-        # A subtitle is often left out on one side.
-        if not (ours and theirs and (ours in theirs or plain((work.get("title") or [""])[0]) in ours)) and SequenceMatcher(None, ours, theirs).ratio() < 0.9:
-            different.append("title")
+    if entry["title"] and not same_title(entry["title"], work):
+        different.append("title")
     if entry["year"] and years and entry["year"] not in years:
         different.append("year")
     if entry["author"] and family and not (set(plain(entry["author"]).split()) & set(plain(family).split())):
@@ -145,7 +160,7 @@ def check(entry):
         return {**entry, "status": "unreachable", "reason": str(error)}
     work = found["message"]
     record, different = compare(entry, work)
-    status = "differs" if different else "match" if entry["title"] or entry["year"] else "found"
+    status = "differs" if different else "match" if entry["title"] else "found"
     result = {**entry, "status": status, "record": record}
     if different:
         result["different"] = different
@@ -162,15 +177,20 @@ def main():
         listed = list(entries(args.file))
     except OSError as error:
         sys.exit(f"Can't read that: {error}")
-    results = []
+    results, silent = [], 0
     for entry in listed:
+        if silent == 2 and entry["doi"]:
+            # Two in a row: the service or the way to it is down, and waiting for every other DOI helps nobody.
+            results.append({**entry, "status": "unreachable", "reason": "Not tried, because the service didn't answer twice in a row."})
+            continue
         results.append(check(entry))
         if entry["doi"]:
+            silent = silent + 1 if results[-1]["status"] == "unreachable" else 0
             time.sleep(0.2)  # Go easy on a free public service.
     summary = {}
     for result in results:
         summary[result["status"]] = summary.get(result["status"], 0) + 1
-    print(json.dumps({"entries": len(results), "summary": summary, "results": results}, indent=2, ensure_ascii=False))
+    print(json.dumps({"entries": len(results), "summary": summary, "with_notices": [r["key"] or r["doi"] for r in results if r.get("notices")], "results": results}, indent=2, ensure_ascii=False))
 
 
 if __name__ == "__main__":

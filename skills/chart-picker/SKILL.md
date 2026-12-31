@@ -3,7 +3,7 @@ name: chart-picker
 description: Chooses the right chart for a question and a set of columns, and says which common choice would mislead. Use when someone asks how to show or visualize data, which chart to use, or why their chart is hard to read.
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Chart Picker
@@ -12,7 +12,7 @@ Choose the chart from the question, not from the data.
 
 ## Steps
 
-1. Get the question in one sentence: "Which region grew fastest?", not "show the sales data". If there isn't one, offer two or three that the columns could answer and let the person choose.
+1. Get the question in one sentence: "Which region grew fastest?", not "show the sales data". If there isn't one, answer for the likeliest question, name it, and add in a line each which chart one or two other questions would need.
 2. Find the kind of question in the table and take the first chart that fits.
 3. Check the limits next to it. If the data breaks one, take the fallback.
 4. Answer with the chart, the column on each axis, the order, one line on why, and one line on the tempting choice that would mislead.
@@ -39,6 +39,7 @@ Choose the chart from the question, not from the data.
 - **Pie charts** past three slices. People compare angles badly.
 - **Bars that don't start at zero.** The length is the message, so cutting it off lies. Lines may start elsewhere if the axis says so.
 - **Two y-axes.** Where the lines cross depends on the scales you picked. Use two charts, one above the other.
+- **One scale for very different sizes.** In small multiples it flattens the small ones. Set each to 100 at the start, and say so.
 - **3D** anything. The back is drawn smaller than it is.
 - **Maps of totals.** They show where people live. Divide by population first.
 - **Averages alone.** Show the spread, or at least the number of values behind each one.

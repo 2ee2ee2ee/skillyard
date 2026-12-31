@@ -18,7 +18,7 @@ NOTES = {".md", ".markdown"}
 SKIP = {"node_modules", ".git", "vendor", "__pycache__"}
 MARKDOWN_IMAGE = re.compile(r"!\[(?P<alt>[^\]]*)\]\(\s*<?(?P<src>[^)\s>]+)>?(?:\s+[\"'(][^)]*)?\)")
 FILE_NAME = re.compile(r"^[\w\- .%]+\.(?:jpe?g|png|gif|webp|svg|avif|heic|bmp|tiff?)$", re.I)
-CAMERA = re.compile(r"^(?:img|dsc|dscn|pxl|screenshot|screen shot|untitled|image|photo|picture)[\s_\-]*[\d\s_\-.:]*$", re.I)
+CAMERA = re.compile(r"^(?:img|dsc|dscn|pxl|screenshot|screen shot|untitled|image|photo|picture|graphic|chart|graph|diagram|figure|map|logo|icon|banner)[\s_\-]*[\d\s_\-.:]*$", re.I)
 OPENER = re.compile(r"^(?:an?\s+|the\s+)?(?:image|picture|photo|graphic|icon)\s+(?:of|showing)\b", re.I)
 
 
@@ -29,7 +29,7 @@ def problem(alt, alone_in_link):
     if not text:
         return "the only content of a link or button, with nothing to announce" if alone_in_link else None
     if FILE_NAME.match(text) or CAMERA.match(text):
-        return "a file name or a placeholder"
+        return "a file name, or a word that doesn't say what is in the picture"
     if OPENER.match(text):
         return "starts by saying it is an image"
     if len(text) > 150:
@@ -42,6 +42,7 @@ class Page(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.images, self.heading, self.text = [], "", ""
         self.in_heading, self.hidden, self.control = None, 0, None
+        self.waiting = []  # Images still collecting the text that follows them.
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
@@ -50,7 +51,7 @@ class Page(HTMLParser):
         elif re.fullmatch(r"h[1-6]", tag):
             self.in_heading, self.heading = tag, ""
         elif tag in ("a", "button"):
-            self.control = {"text": attrs.get("aria-label") or "", "images": []}
+            self.control = {"text": attrs.get("aria-label") or "", "images": [], "to": attrs.get("href")}
         elif tag == "img":
             decorative = attrs.get("role") in ("presentation", "none") or attrs.get("aria-hidden") == "true"
             # An alt with no value, as in <img alt>, counts as empty.
@@ -61,9 +62,13 @@ class Page(HTMLParser):
                 "alt": alt,
                 "heading": self.heading.strip(),
                 "text_before": self.text.strip()[-200:],
+                "text_after": "",
                 "alone_in_link": False,
             }
+            if self.control is not None and self.control["to"]:
+                image["link_to"] = self.control["to"]
             self.images.append(image)
+            self.waiting.append(image)
             if self.control is not None and not decorative:
                 self.control["images"].append(image)
 
@@ -89,10 +94,13 @@ class Page(HTMLParser):
         self.text = (self.text + " " + " ".join(data.split()))[-400:] if data.strip() else self.text
         if self.control is not None:
             self.control["text"] += data
+        for image in self.waiting:
+            image["text_after"] = " ".join(f"{image['text_after']} {data}".split())[:160]
+        self.waiting = [image for image in self.waiting if len(image["text_after"]) < 160]
 
 
 def in_markdown(text):
-    images, heading, before, fence = [], "", "", False
+    images, heading, before, fence, waiting = [], "", "", False, []
     for number, line in enumerate(text.splitlines(), 1):
         if line.lstrip().startswith(("```", "~~~")):
             fence = not fence
@@ -102,10 +110,16 @@ def in_markdown(text):
         title = re.match(r"\s{0,3}#{1,6}\s+(.*?)\s*#*\s*$", line)
         if title:
             heading = title[1]
+        plain = MARKDOWN_IMAGE.sub("", line).strip()
+        if plain:
+            for image in waiting:
+                image["text_after"] = plain[:160]
+            waiting = []
         for match in MARKDOWN_IMAGE.finditer(line):
             lead = (before + " " + MARKDOWN_IMAGE.sub("", line[: match.start()])).strip()
-            images.append({"line": number, "src": match["src"], "alt": match["alt"], "heading": heading, "text_before": lead[-200:], "alone_in_link": False})
-        plain = MARKDOWN_IMAGE.sub("", line).strip()
+            images.append({"line": number, "src": match["src"], "alt": match["alt"], "heading": heading, "text_before": lead[-200:], "text_after": MARKDOWN_IMAGE.sub("", line[match.end() :]).strip()[:160], "alone_in_link": False})
+            if not images[-1]["text_after"]:
+                waiting.append(images[-1])
         if plain and not title:
             before = (before + " " + plain)[-400:]
     # HTML inside Markdown is common in READMEs.
@@ -143,7 +157,7 @@ def main():
             images = page.images
         for image in images:
             total += 1
-            wrong = problem(image["alt"], image.pop("alone_in_link"))
+            wrong = problem(image["alt"], image["alone_in_link"])
             # Markdown can't say "decorative", so an empty one there is worth a look.
             if wrong is None and path.suffix.lower() in NOTES and not (image["alt"] or "").strip():
                 wrong = "empty: fine for decoration, not for anything else"

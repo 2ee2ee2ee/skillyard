@@ -132,7 +132,8 @@ export function SkillDetail({ skill, skillMd }: { skill: Skill; skillMd: string 
             </div>
           </dl>
           <p className="mt-3 max-w-[62ch] text-soft">
-            These agents document support for this file format. We haven&apos;t tried the skill in each of them.
+            {skill.tried ? `${skill.tried} ` : ""}
+            Codex, Gemini CLI and Cursor document support for this file format, and nobody has tried it there yet.
           </p>
           <ul aria-label="Tags" className="mt-5 flex flex-wrap gap-2">
             {skill.tags.map((tag) => (

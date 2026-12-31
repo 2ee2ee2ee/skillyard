@@ -88,10 +88,11 @@ def readings(value):
 
 
 def date_columns(header, rows):
-    """Columns that are dates, with the order their own values prove, if any."""
+    """Columns that are dates, with the order their own values prove, if any, and the first value that proves it."""
     found = {}
     for i, name in enumerate(header):
-        values = [row[i].strip(SPACES) for _, row in rows if len(row) == len(header) and row[i].strip(SPACES)]
+        placed = [(line, row[i].strip(SPACES)) for line, row in rows if len(row) == len(header) and row[i].strip(SPACES)]
+        values = [value for _, value in placed]
         read = [readings(v) for v in values]
         dates = [r for r in read if r]
         if not values or len(dates) < 0.9 * len(values):
@@ -105,7 +106,10 @@ def date_columns(header, rows):
             state = "clear"
         else:
             state = "ambiguous"
-        found[i] = {"column": name, "state": state, "order": order, "unreadable": len(values) - len(dates)}
+        proof = next(({"line": n, "value": v} for (n, v), r in zip(placed, read) if len(r) == 1 and "iso" not in r), None) if order else None
+        # One example of each way the dates are written: 3/4/2026 and 03/04/2026 count as the same.
+        styles = {re.sub(r"[A-Za-z]+", "a", re.sub(r"\d{1,2}(?!\d)|(?<!\d)\d{1,2}", "0", v)): v for v, r in reversed(list(zip(values, read))) if r}
+        found[i] = {"column": name.strip(SPACES), "state": state, "order": order, "proved_by": proof, "styles": list(styles.values())[::-1], "unreadable": len(values) - len(dates)}
     return found
 
 
@@ -145,7 +149,7 @@ def clean(args):
             sys.exit(f"{target} already exists. Choose another name, so nothing is overwritten.")
     header, rows, encoding, delimiter = load(source)
     dates = date_columns(header, [(n, r) for n, r in rows if any(c.strip(SPACES) for c in r)])
-    changes, kept, seen, odd = [], [], set(), []
+    changes, kept, seen, odd, stray = [], [], set(), [], []
 
     def note(line, column, before, after, kind):
         changes.append((line, column, before, after, kind))
@@ -174,7 +178,9 @@ def clean(args):
             fixed.append(value)
         if len(row) != len(header):
             odd.append(line)
-        key = tuple(fixed)
+            stray.extend({"line": line, "value": c} for c in fixed if readings(c) and "iso" not in readings(c) or NAMED.match(c))
+        # The same comparison as in inspect, so nothing is dropped that the person wasn't shown.
+        key = tuple(c.strip(SPACES) for c in row)
         if key in seen and args.drop_duplicates:
             note(line, "", " | ".join(fixed), "", "duplicate")
             continue
@@ -185,15 +191,19 @@ def clean(args):
     with open(log, "x", encoding="utf-8", newline="") as f:
         csv.writer(f).writerows([("line", "column", "before", "after", "kind"), *changes])
     left = [d["column"] for d in dates.values() if d["state"] == "mixed" or (d["state"] == "ambiguous" and not args.dates)]
-    return {
+    unused = [d for d in dates.values() if args.dates and d["order"] and d["order"] != args.dates]
+    result = {
         "read": {"encoding": encoding, "delimiter": delimiter},
         "rows_in": len(rows),
         "rows_out": len(kept),
         "changes": dict(Counter(c[4] for c in changes)),
-        "left_alone": {"wrong_width_lines": odd, "date_columns_not_settled": left},
+        "left_alone": {"wrong_width_lines": odd, "dates_in_those_lines": stray, "date_columns_not_settled": left},
         "clean_file": str(out),
         "log": str(log),
     }
+    if unused:
+        result["warnings"] = [f"--dates {args.dates} was not used for {d['column']}: line {d['proved_by']['line']} has {d['proved_by']['value']}, which only works as {d['order']}." for d in unused]
+    return result
 
 
 def main():

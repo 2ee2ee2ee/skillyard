@@ -88,6 +88,8 @@ def judge(front_text, back_text, minimum):
     result = {"color": front_text, "background": back_text, "ratio": int(value * 100) / 100, "minimum": minimum, "passes": value >= minimum}
     if not result["passes"]:
         result["suggested_color"] = nearest(front, back, minimum)
+        if front[3] == 1:
+            result["or_background"] = nearest(back, front, minimum)
     return result
 
 
@@ -102,6 +104,15 @@ def resolve(value, tokens, depth=0):
     return resolve(value[: match.start()] + new + value[match.end() :], tokens, depth + 1)
 
 
+def picture(value):
+    """What makes a background impossible to judge from the stylesheet, or None."""
+    if "gradient(" in value:
+        return "a gradient: check the text by eye where the contrast is lowest"
+    if "url(" in value:
+        return "a picture: check the text by eye where the contrast is lowest"
+    return None
+
+
 def first_color(value):
     match = re.search(r"#[0-9a-fA-F]{3,8}\b|(?:rgb|hsl)a?\([^()]*\)|\b(?:white|black|transparent)\b", value)
     return match[0] if match else value
@@ -109,10 +120,12 @@ def first_color(value):
 
 def check_css(paths, minimum):
     sources = [(p, re.sub(r"/\*.*?\*/", lambda m: "\n" * m[0].count("\n"), Path(p).read_text("utf-8"), flags=re.S)) for p in paths]
-    tokens = {}
+    tokens, several = {}, set()
     for _, css in sources:
         for name, value in re.findall(r"(--[\w-]+)\s*:\s*([^;{}]+)", css):
-            tokens.setdefault(name, value.strip())  # The first value wins: usually :root, before any dark theme.
+            # The first value wins: usually :root, before any dark theme.
+            if tokens.setdefault(name, value.strip()) != value.strip():
+                several.add(name)
     results = []
     for path, css in sources:
         for rule in re.finditer(r"([^{};]+)\{([^{}]*)\}", css):
@@ -120,10 +133,17 @@ def check_css(paths, minimum):
             back = styles.get("background-color") or styles.get("background")
             if "color" not in styles or not back:
                 continue
-            front, back = (first_color(resolve(v.replace("!important", ""), tokens)) for v in (styles["color"], back))
+            used = sorted(several & set(re.findall(r"--[\w-]+", styles["color"] + back)))
+            front, back = (resolve(v.replace("!important", ""), tokens) for v in (styles["color"], back))
             start = rule.start(1) + len(rule[1]) - len(rule[1].lstrip())
             place = {"file": str(path), "line": css.count("\n", 0, start) + 1, "selector": " ".join(rule[1].split())}
-            results.append({**place, **judge(front, back, minimum)})
+            if picture(back):
+                results.append({**place, "color": first_color(front), "background": back, "skipped": picture(back)})
+                continue
+            result = {**place, **judge(first_color(front), first_color(back), minimum)}
+            if used:
+                result["note"] = f"{', '.join(used)} has more than one value. This is the first. Check the other theme with pair."
+            results.append(result)
     results.sort(key=lambda r: (r.get("passes", False), r.get("ratio", 99)))
     return {"checked": sum("ratio" in r for r in results), "failing": sum(r.get("passes") is False for r in results), "pairs": results}
 

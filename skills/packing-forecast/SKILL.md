@@ -4,19 +4,22 @@ description: Builds a short packing list for a trip from the actual weather fore
 license: MIT
 compatibility: Needs Python 3.9 or newer, and access to geocoding-api.open-meteo.com and api.open-meteo.com.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Packing Forecast
 
 Pack for the weather that is coming, not for the season.
 
+The script is in this skill's own folder, so call it by its full path from there.
+
 ## Steps
 
 1. You need a place, the first day and the last day. Ask for whatever is missing. Ask too what they'll be doing, if it isn't clear: a wedding and a hike need different bags.
 2. Run `python3 scripts/forecast.py "Lisbon" 2026-05-02 2026-05-06`. If several places share the name, it lists them. Ask which one, then add `--pick <number>`.
 3. Forecasts reach 15 days ahead. For later dates the script says so. Then use what you know of the usual weather there, say plainly that it is typical weather and not a forecast, and suggest looking again closer to the day.
-4. Turn the numbers into clothes:
+4. If the script can't reach the service, say that you have no forecast and why. Offer a list for typical weather, and call it that. Never fill in numbers yourself.
+5. Turn the numbers into clothes. Round to whole degrees first:
 
 | Forecast | Pack |
 | --- | --- |
@@ -29,14 +32,14 @@ Pack for the weather that is coming, not for the season.
 | 10 mm of rain or more in a day | Waterproof shoes |
 | Wind 40 km/h and up | A windproof layer, and no umbrella |
 
-5. Count the clothes by days. Up to five days: one top a day, and one pair of trousers for every two days. Longer: pack for five and plan to do laundry.
+6. Count the clothes by days. Up to five days: one top a day, and one pair of trousers for every two days. Longer: pack for five and plan to do laundry.
 
 ## What to give them
 
 - One line on the weather: the range of highs and lows, and which days look wet
 - The list, grouped as Wear, Weather and Don't forget, and no longer than 20 items
 - Anything to decide, such as a second pair of shoes
-- The line "Weather data by Open-Meteo.com", which its license asks for
+- The line "Weather data by Open-Meteo.com", which its license asks for. Only when the script returned a forecast
 
 Keep out what everyone packs anyway, unless they asked for a full checklist. Do name medicine, chargers and travel documents once under Don't forget.
 

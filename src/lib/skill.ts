@@ -23,7 +23,7 @@ export const downloadUrl = (pack: Package) => `${SITE_URL}/packages/${pack.file}
 
 /**
  * For macOS and Linux. It downloads into a temporary folder, stops if the fingerprint is wrong, and only then
- * unpacks. The brackets keep the person's own terminal in the folder it was in.
+ * unpacks, over an older version if there is one. The brackets keep the person's own terminal in the folder it was in.
  */
 export const installCommand = (pack: Package, agent: AgentId) => {
   const { folder } = agentInfo(agent);
@@ -32,7 +32,7 @@ export const installCommand = (pack: Package, agent: AgentId) => {
     `curl -fsSLO ${downloadUrl(pack)} &&`,
     `echo "${pack.sha256}  ${pack.file}" | shasum -a 256 -c &&`,
     `mkdir -p ${folder} &&`,
-    `unzip ${pack.file} -d ${folder})`,
+    `unzip -o ${pack.file} -d ${folder})`,
   ].join("\n");
 };
 

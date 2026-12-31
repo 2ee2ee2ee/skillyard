@@ -194,6 +194,11 @@ describe("install command", () => {
     expect(statSync(join(folder, "scripts/with_server.py")).mode & 0o100).toBeTruthy();
   });
 
+  it("updates a skill that is already there without asking", () => {
+    const command = installCommand(skills.find((s) => s.slug === "csv-janitor")!.package!, "claude-code");
+    expect(run(`${command} &&\n${command}`).ok).toBe(true);
+  });
+
   it("unpacks nothing when the fingerprint is wrong", () => {
     const pack = { ...skills[0].package!, sha256: "0".repeat(64) };
     const { home, ok, output } = run(installCommand(pack, "claude-code"));

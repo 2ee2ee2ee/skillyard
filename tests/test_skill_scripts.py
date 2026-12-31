@@ -94,7 +94,7 @@ class Csv(Folder):
         self.assertEqual(found["duplicate_rows"], {"count": 1, "lines": [5]})
         self.assertEqual(found["wrong_width"], [{"line": 6, "cells": 4, "expected": 3}])
         # 25/12 can only be day first, which settles 03/04 as well.
-        self.assertEqual(found["date_columns"], [{"column": "Joined", "state": "clear", "order": "dmy", "unreadable": 0}])
+        self.assertEqual(found["date_columns"], [{"column": "Joined", "state": "clear", "order": "dmy", "proved_by": {"line": 3, "value": "25/12/2025"}, "styles": ["03/04/2026", "Mar 5, 2026"], "unreadable": 0}])
 
     def test_cleans_and_logs_without_touching_the_original(self):
         path = self.write("a.csv", self.MESSY, "cp1252")
@@ -109,6 +109,18 @@ class Csv(Folder):
         self.assertEqual(result["changes"], {"trim": 2, "date": 4, "blank": 1, "duplicate": 1})
         self.assertEqual(len(log), 8)
         self.assertEqual(result["left_alone"]["wrong_width_lines"], [6])
+        self.assertEqual(result["left_alone"]["dates_in_those_lines"], [{"line": 6, "value": "1/2/2026"}])
+
+    def test_drops_only_the_repeats_that_inspect_showed(self):
+        path = self.write("d.csv", "n,d\nx,03/04/2026\nx,2026-04-03\ny,25/12/2025\ny ,25/12/2025\n")
+        self.assertEqual(run("csv-janitor", "janitor.py", "inspect", path)["duplicate_rows"], {"count": 1, "lines": [5]})
+        self.assertEqual(self.clean(path, "--drop-duplicates")[0]["rows_out"], 3)
+
+    def test_says_when_the_date_answer_was_not_used(self):
+        path = self.write("e.csv", "d,x\n03/04/2026,1\n25/12/2025,2\n")
+        result, rows, _ = self.clean(path, "--dates", "mdy")
+        self.assertEqual(rows[1][0], "2026-04-03")
+        self.assertIn("line 3 has 25/12/2025", result["warnings"][0])
 
     def test_leaves_dates_alone_when_they_could_mean_two_things(self):
         path = self.write("b.csv", "d,x\n03/04/2026,1\n05/06/2026,2\n")
@@ -152,12 +164,21 @@ class Contrast(Folder):
         self.assertLess(self.ratio(found["suggested_color"], "#ffffff"), 4.7)
 
     def test_reads_css(self):
-        css = self.write("s.css", ":root { --ink: #888; --page: #fff }\n/* .x { color: red; background: red } */\n\n.card,\n.note { color: var(--ink); background: var(--page) }\n@media print { .ok { background: #fff url(x.png); color: var(--none, #000) } }\n.odd { color: oklch(50% 0 0); background: #fff }\n")
+        css = self.write("s.css", ":root { --ink: #888; --page: #fff }\n/* .x { color: red; background: red } */\n\n.card,\n.note { color: var(--ink); background: var(--page) }\n@media print { .ok { background: #fff; color: var(--none, #000) } }\n.odd { color: oklch(50% 0 0); background: #fff }\n")
         found = run("contrast-keeper", "contrast.py", "css", css)
         self.assertEqual((found["checked"], found["failing"], len(found["pairs"])), (2, 1, 3))
         first = found["pairs"][0]
         self.assertEqual((first["selector"], first["line"], first["ratio"]), (".card, .note", 4, 3.54))
         self.assertIn("skipped", found["pairs"][1] if "skipped" in found["pairs"][1] else found["pairs"][2])
+
+
+    def test_never_passes_what_it_cannot_see(self):
+        css = self.write("s.css", ":root{--t:#777}.dark{--t:#fff}\n.a{color:#fff;background:linear-gradient(#000,#fff)}\n.b{color:#000;background:url(white.png) #fff}\n.c{color:var(--t);background:#777}\n.d{color:#fff;background:#f59e0b}\n")
+        found = {p["selector"]: p for p in run("contrast-keeper", "contrast.py", "css", css)["pairs"]}
+        self.assertIn("gradient", found[".a"]["skipped"])
+        self.assertIn("picture", found[".b"]["skipped"])
+        self.assertIn("--t has more than one value", found[".c"]["note"])
+        self.assertGreaterEqual(self.ratio("#fff", found[".d"]["or_background"]), 4.5)
 
 
 class AltText(Folder):
@@ -176,6 +197,15 @@ class AltText(Folder):
         self.assertIn("only content of a link", by_src["p.html", 5]["problem"])
         self.assertEqual(by_src["n.md", 5]["heading"], "Setup")
         self.assertEqual(len(run("alt-text-bench", "find_images.py", self.dir, "--all")["list"]), 9)
+
+    def test_gives_the_link_the_caption_and_the_empty_words(self):
+        page = self.write("p.html", '<a href="/cancel"><img src="bin.png"></a> Cancel here.\n<img src="c.png" alt="chart"><p>Bookings by quarter</p>')
+        first, second = run("alt-text-bench", "find_images.py", page)["list"]
+        self.assertEqual((first["alone_in_link"], first["link_to"]), (True, "/cancel"))
+        self.assertIn("doesn't say what is in the picture", second["problem"])
+        self.assertEqual(second["text_after"], "Bookings by quarter")
+        note = self.write("n.md", "![](a.png)\n\n*The harbor at dawn*\n")
+        self.assertEqual(run("alt-text-bench", "find_images.py", note)["list"][0]["text_after"], "*The harbor at dawn*")
 
 
 class Citations(Folder):
@@ -198,6 +228,31 @@ class Citations(Folder):
         self.assertEqual((a["status"], a["key"], a["line"]), ("match", "a", 1))
         self.assertEqual((b["status"], b["different"], b["line"]), ("differs", ["title", "year", "first author"], 6))
         self.assertEqual(c["status"], "no_doi")
+
+    def test_a_longer_title_is_a_different_title(self):
+        for title, year, status in [("Deep learning for things nobody studied", 2015, "differs"), ("Deep learning: a review", 2015, "match"), ("", 2015, "found")]:
+            entry = {"line": 1, "key": "a", "doi": "10.1/x", "title": title or None, "year": year, "author": "LeCun"}
+            with mock.patch.object(self.tool, "get", lambda url: {"message": self.WORK}):
+                self.assertEqual(self.tool.check(entry)["status"], status)
+
+    def test_reads_round_brackets_and_joined_strings(self):
+        path = self.write("r.bib", '@article(a, title = "Deep " # "learning", doi={10.1038/nature14539})\n@article{b, title={X}, doi={10.1000/y}}\n')
+        found = list(self.tool.entries(path))
+        self.assertEqual([(e["key"], e["title"]) for e in found], [("a", "Deep learning"), ("b", "X")])
+        self.assertEqual(found[0]["doi"], "10.1038/nature14539")
+
+    def test_gives_up_early_when_nothing_answers(self):
+        path = self.write("p.md", " ".join(f"10.1000/{i}" for i in range(9)))
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            raise self.tool.URLError("blocked")
+
+        with mock.patch.object(self.tool, "get", get), mock.patch.object(self.tool.time, "sleep"), mock.patch.object(sys, "argv", ["c", str(path)]), mock.patch("builtins.print") as printed:
+            self.tool.main()
+        self.assertEqual(len(asked), 2)
+        self.assertEqual(json.loads(printed.call_args[0][0])["summary"], {"unreachable": 9})
 
     def test_finds_dois_in_text_and_tells_the_kinds_apart(self):
         path = self.write("p.md", "See (https://doi.org/10.1000/abc(1)x). Also 10.5281/zenodo.1, and 10.1234/fake.\nAgain 10.1234/fake; and 10.9999/down.\n")

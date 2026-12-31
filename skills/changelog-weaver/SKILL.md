@@ -4,12 +4,14 @@ description: Writes the next section of CHANGELOG.md from the commits made since
 license: MIT
 compatibility: Needs git and Python 3.9 or newer.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Changelog Weaver
 
 Turn commits into release notes that a customer would read.
+
+The script is in this skill's own folder, so call it by its full path from there.
 
 ## Steps
 
@@ -21,12 +23,14 @@ Turn commits into release notes that a customer would read.
    - **Ask** about any commit whose message doesn't say what changed, such as "fix stuff" or "wip". Read its diff with `git show <hash>` first. If the diff doesn't settle it either, ask. Never guess.
 4. Group what you kept under Added, Changed, Fixed, Removed and Security. Skip empty groups.
 5. Write one line per change. Say what the user can do now or what no longer goes wrong. Leave out file names, function names and ticket numbers, unless the existing changelog uses them.
-6. Put breaking changes first, and say what the reader has to do about each.
+6. Put the group with breaking changes at the top, and say what the reader has to do about each.
 7. Add the new section above the older ones. Change nothing else in the file.
 
 ## The version number
 
-Use the version the person names. Without one, use `suggested_version` from the script and say why it was suggested. It follows semantic versioning: a breaking change raises the first number, a feature the second, anything else the third.
+Use the version the person names. Without one, use `suggested_version` from the script and say why it was suggested. It follows semantic versioning: a breaking change raises the first number, a feature the second, anything else the third. Before 1.0.0 a breaking change raises the second. When `suggested_version` is empty, because there is no tag or its name isn't a plain version, ask, and write `Unreleased` as the heading until you know.
+
+Write the number the way the older headings do, with or without the "v". Use today's date, and say so.
 
 ## What to report back
 
@@ -38,8 +42,8 @@ Use the version the person names. Without one, use `suggested_version` from the 
 
 | Commit | Line in the changelog |
 | --- | --- |
-| `feat(export): stream rows to csv` | Exports of large tables no longer run out of memory. |
-| `fix: tz offset off by one` | Reminders arrive at the right hour after the clocks change. |
+| `feat(export): add a CSV option` | You can now export a list as CSV. |
+| `fix: login loop when the password has a space` | Signing in works again with a password that has a space in it. |
 | `chore: bump eslint` | Left out: a tool for developers. |
 
 ## Limits

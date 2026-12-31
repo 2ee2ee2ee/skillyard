@@ -3,7 +3,7 @@
     "slug": "changelog-weaver",
     "name": "Changelog Weaver",
     "publisher": "skillyard",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "updated": "2026-12-31",
     "category": "operations",
     "tags": ["git", "release notes", "changelog"],
@@ -20,7 +20,8 @@
       { "id": "write", "scope": ["CHANGELOG.md"], "reason": "Adds the new section. Nothing else is edited." },
       { "id": "shell", "scope": ["python3 scripts/commits.py", "git log", "git describe", "git show"], "reason": "Lists the commits since the last tag. Its script only reads history." }
     ],
-    "changes": ["First release."]
+    "tried": "We installed it on December 31, 2026 with the command on this page, Claude Code found it, and a Claude agent followed it to answer the example above.",
+    "changes": ["The examples no longer claim more than the commit says.", "It asks for a version when there is no tag to count from."]
   },
   {
     "slug": "systematic-debugging",
@@ -46,13 +47,14 @@
     "notes": [
       { "check": "secrets", "text": "SKILL.md shows a macOS example that prints whether a signing identity is set and lists its name. It is there to explain logging, and it reads no key." }
     ],
+    "tried": "We installed it on December 31, 2026 with the command on this page, Claude Code found it, and a Claude agent followed it to answer the example above.",
     "changes": ["Copied from version 7.1.0 of the Superpowers collection. No file was changed. The license was copied in from the top of that repository."]
   },
   {
     "slug": "alt-text-bench",
     "name": "Alt Text Bench",
     "publisher": "skillyard",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "updated": "2026-12-31",
     "category": "design",
     "tags": ["accessibility", "images", "alt text"],
@@ -68,13 +70,14 @@
       { "id": "write", "scope": ["alt-text-review.csv"], "reason": "Saves its drafts to one file for you to check. It edits pages only after you say so." },
       { "id": "shell", "scope": ["python3 scripts/find_images.py"], "reason": "Lists the images and what is wrong with their alt text." }
     ],
-    "changes": ["First release."]
+    "tried": "We installed it on December 31, 2026 with the command on this page, Claude Code found it, and a Claude agent followed it to answer the example above.",
+    "changes": ["It catches words such as \"chart\" or \"logo\" that describe nothing.", "It shows the caption, and where a linked image leads."]
   },
   {
     "slug": "decision-distiller",
     "name": "Decision Distiller",
     "publisher": "skillyard",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "updated": "2026-12-31",
     "category": "writing",
     "tags": ["meetings", "notes", "tasks"],
@@ -89,7 +92,8 @@
       { "id": "read", "scope": ["the transcript you share"], "reason": "Reads it to the end, because the last word on a point is the one that counts." },
       { "id": "write", "scope": ["notes/*.md"], "reason": "Saves the result, and only when you ask for a file." }
     ],
-    "changes": ["First release."]
+    "tried": "We installed it on December 31, 2026 with the command on this page, Claude Code found it, and a Claude agent followed it to answer the example above.",
+    "changes": ["Tasks and open questions come with a quote too.", "It points out when \"next Friday\" could mean two dates."]
   },
   {
     "slug": "webapp-testing",
@@ -114,13 +118,14 @@
       { "id": "shell", "scope": ["python3 scripts/with_server.py", "the server command you use", "the test script"], "reason": "Starts your server, runs the test and stops the server." },
       { "id": "browser", "scope": ["localhost", "HTML files on your disk"], "reason": "Clicks and types in the app, in a browser with no window." }
     ],
+    "tried": "We installed it on December 31, 2026 with the command on this page, and Claude Code found it. Its server helper ran. The browser part needs Playwright, and we haven't tried it.",
     "changes": ["Copied from commit 719bc4d of Anthropic's skills repository. No file was changed."]
   },
   {
     "slug": "citation-checker",
     "name": "Citation Checker",
     "publisher": "skillyard",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "updated": "2026-12-31",
     "category": "research",
     "tags": ["references", "doi", "papers"],
@@ -137,13 +142,14 @@
       { "id": "network", "scope": ["api.crossref.org", "doi.org"], "reason": "Looks up each DOI. It sends the DOI and nothing else from your paper." },
       { "id": "shell", "scope": ["python3 scripts/check_refs.py"], "reason": "Does the looking up and the comparing." }
     ],
-    "changes": ["First release."]
+    "tried": "We installed it on December 31, 2026 with the command on this page, and Claude Code found it. The checks ran on saved replies from Crossref. We haven't tried them against the live service.",
+    "changes": ["A made-up title that contains a real one is now caught.", "Retracted papers are listed on their own, even when everything else matches.", "It stops early when Crossref can't be reached, and says what to do."]
   },
   {
     "slug": "csv-janitor",
     "name": "CSV Janitor",
     "publisher": "skillyard",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "updated": "2026-12-31",
     "category": "data",
     "tags": ["csv", "cleaning", "spreadsheets"],
@@ -160,13 +166,14 @@
       { "id": "write", "scope": ["a clean copy", "a log of the changes"], "reason": "Both are new files. The script refuses to overwrite anything." },
       { "id": "shell", "scope": ["python3 scripts/janitor.py"], "reason": "Does the checking and the cleaning." }
     ],
-    "changes": ["First release."]
+    "tried": "We installed it on December 31, 2026 with the command on this page, Claude Code found it, and a Claude agent followed it to answer the example above.",
+    "changes": ["It only drops the repeated rows that it showed you first.", "It says when your answer about dates doesn't fit the file, and which value settles a column.", "It names the dates it had to leave alone in broken rows."]
   },
   {
     "slug": "contrast-keeper",
     "name": "Contrast Keeper",
     "publisher": "skillyard",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "updated": "2026-12-31",
     "category": "design",
     "tags": ["accessibility", "color", "design tokens"],
@@ -181,7 +188,8 @@
       { "id": "read", "scope": ["*.css", "the components that use them"], "reason": "Finds which text color sits on which background." },
       { "id": "shell", "scope": ["python3 scripts/contrast.py"], "reason": "Calculates the ratios. It changes no file." }
     ],
-    "changes": ["First release."]
+    "tried": "We installed it on December 31, 2026 with the command on this page, Claude Code found it, and a Claude agent followed it to answer the example above.",
+    "changes": ["Text over a gradient or a picture is never counted as passing.", "It offers a new background as well as a new text color.", "It says when a color has another value for a dark theme."]
   },
   {
     "slug": "verification-before-completion",
@@ -202,6 +210,7 @@
       { "id": "read", "scope": ["your project"], "reason": "Checks the work against the plan." },
       { "id": "shell", "scope": ["your test, lint and build commands", "git diff"], "reason": "Runs the check that proves the claim." }
     ],
+    "tried": "We installed it on December 31, 2026 with the command on this page, Claude Code found it, and a Claude agent followed it to answer the example above.",
     "changes": ["Copied from version 7.1.0 of the Superpowers collection. No file was changed. The license was copied in from the top of that repository."]
   },
   {
@@ -223,20 +232,21 @@
       { "id": "read", "scope": ["the notes you share"], "reason": "Uses them as the source for the update." },
       { "id": "network", "scope": ["Slack, mail, calendar and Drive, if you connected them"], "reason": "Its guides tell the agent to look there for news. The skill has no code and no connection of its own." }
     ],
+    "tried": "We installed it on December 31, 2026 with the command on this page, Claude Code found it, and a Claude agent followed it to answer the example above.",
     "changes": ["Copied from commit 719bc4d of Anthropic's skills repository. No file was changed."]
   },
   {
     "slug": "packing-forecast",
     "name": "Packing Forecast",
     "publisher": "skillyard",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "updated": "2026-12-31",
     "category": "everyday",
     "tags": ["travel", "weather", "lists"],
     "license": "MIT",
     "summary": "Packs for the weather that is coming: a short list built on the forecast for your place and dates.",
     "about": "Gets the daily forecast for where you're going, turns it into clothes, and keeps the list short. If the trip is too far ahead for a forecast, it says so.",
-    "prompt": "What should I pack for Lisbon from May 2 to May 6? I'll mostly be walking around.",
+    "prompt": "What should I pack for Lisbon this weekend? I'll mostly be walking around.",
     "outputs": ["One line on the weather, with the wet days named", "A list of 20 items at most", "Anything you have to decide, such as a second pair of shoes"],
     "limits": ["Forecasts reach 15 days ahead, and past a week they show a trend and little more.", "The free weather service is for non-commercial use."],
     "needs": "Python 3.9 or newer, and an internet connection",
@@ -244,13 +254,14 @@
       { "id": "network", "scope": ["geocoding-api.open-meteo.com", "api.open-meteo.com"], "reason": "Finds the place and gets its forecast. It sends the place and the dates." },
       { "id": "shell", "scope": ["python3 scripts/forecast.py"], "reason": "Asks for the forecast and prints it." }
     ],
-    "changes": ["First release."]
+    "tried": "We installed it on December 31, 2026 with the command on this page, and Claude Code found it. The script ran on saved replies. We haven't tried it against the live weather service.",
+    "changes": ["It says so when it has no forecast, and never credits the weather service for a guess.", "No more gaps between the temperature bands."]
   },
   {
     "slug": "chart-picker",
     "name": "Chart Picker",
     "publisher": "skillyard",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "updated": "2026-12-31",
     "category": "data",
     "tags": ["charts", "visualization", "reports"],
@@ -262,6 +273,7 @@
     "limits": ["It chooses the chart. Drawing it is up to the tool you already use."],
     "needs": null,
     "permissions": [],
-    "changes": ["First release."]
+    "tried": "We installed it on December 31, 2026 with the command on this page, Claude Code found it, and a Claude agent followed it to answer the example above.",
+    "changes": ["It answers right away and names the question it assumed.", "It warns when one scale would flatten the small groups."]
   }
 ]

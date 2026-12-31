@@ -42,7 +42,7 @@ describe("directory", () => {
   it("shows every required field on a card", () => {
     render(<Directory skills={[findSkill("changelog-weaver")!]} />);
     const card = cards()[0];
-    for (const text of ["Changelog Weaver", "Skillyard", "Verified", "MIT", "git, release notes, changelog", "1.0.0", "Free"]) {
+    for (const text of ["Changelog Weaver", "Skillyard", "Verified", "MIT", "git, release notes, changelog", findSkill("changelog-weaver")!.version, "Free"]) {
       expect(within(card).getByText(text)).toBeInTheDocument();
     }
     expect(card).toHaveTextContent("Claude Code, Codex, Gemini CLI, Cursor");

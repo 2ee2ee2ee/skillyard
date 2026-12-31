@@ -4,12 +4,14 @@ description: Checks text and background colors against the WCAG 2.2 contrast min
 license: MIT
 compatibility: Needs Python 3.9 or newer.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Contrast Keeper
 
 Measure contrast instead of judging it by eye, and suggest the smallest change that passes.
+
+The script is in this skill's own folder, so call it by its full path from there.
 
 ## Steps
 
@@ -24,8 +26,9 @@ Measure contrast instead of judging it by eye, and suggest the smallest change t
 | Icons, input borders, focus rings and other parts needed to use the page | 3 |
 | Disabled controls, decoration, logos | None |
 
-4. For each pair that fails, use the suggested color. It keeps the hue and moves the lightness only as far as it has to.
-5. When a failing color is a token, find everywhere else it is used before you suggest a new value. A fix on one background can break another, so check every pair the token is part of.
+4. For each pair that fails, the script gives two ways out: `suggested_color` for the text, or `or_background`. Each keeps the hue and moves the lightness only as far as it has to. Offer the one that changes the design least: on a colored button that is usually the background.
+5. Work through the `skipped` ones too. Convert `oklch()` and similar notations to hex yourself, say that you did, and check them with `pair`.
+6. When a failing color is a token, find everywhere else it is used before you suggest a new value. A fix on one background can break another, so check every pair the token is part of.
 
 ## What to report
 
@@ -35,6 +38,7 @@ Change files only when asked.
 
 ## Limits
 
-- It reads hex, `rgb()`, `hsl()` and the CSS color names black, white and transparent. It lists other notations as skipped.
+- It reads hex, `rgb()`, `hsl()` and the CSS color names black, white and transparent. It lists other notations, gradients and pictures as skipped.
+- When a token has a second value, for a dark theme for example, the list uses the first and says so.
 - See-through colors are blended with the background when both are known. Text over a photo or a gradient has to be checked by eye at its worst spot.
 - Passing the minimum isn't the same as easy to read. Thin type often needs more.

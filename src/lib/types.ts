@@ -59,6 +59,8 @@ export interface Skill {
   version: string;
   updated: string;
   changes: string[];
+  /** What somebody really did with it before it was listed, and what nobody has tried. */
+  tried?: string;
   /** Null until the files have been checked and packed. */
   package: Package | null;
   featured?: boolean;
