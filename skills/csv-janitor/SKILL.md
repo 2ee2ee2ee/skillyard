@@ -4,7 +4,7 @@ description: Cleans a messy CSV file without touching the original - encoding, d
 license: MIT
 compatibility: Needs Python 3.9 or newer.
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # CSV Janitor
@@ -15,10 +15,10 @@ The script is in this skill's own folder, so call it by its full path from there
 
 ## Steps
 
-1. Look first: `python3 scripts/janitor.py inspect <file.csv>`. It changes nothing. It reports the encoding, the delimiter, blank and duplicate rows, rows with the wrong number of cells, and for each date column an example of every way its dates are written.
+1. Look first: `python3 scripts/janitor.py inspect <file.csv>`. It changes nothing. It reports the encoding, the delimiter, blank and duplicate rows, rows with the wrong number of cells, and for each date column an example of every way its dates are written, broken rows aside.
 2. Tell the person what it found, in a few lines. Ask only what the file can't answer:
    - A column marked `ambiguous` holds dates like 03/04/2026 that read either way. Ask whether the day or the month comes first.
-   - A `clear` column with a `proved_by` was settled by that one value, such as 25/12/2025. Say so, and ask if the rest reads the same way.
+   - A `clear` column with a `proved_by` was settled by that one value, such as 25/12/2025. Say so, and ask if the rest reads the same way. On a no, stop: the script would still read them all in that one order. The person has to say which rows differ.
    - A `mixed` column has values that only work day first and others that only work month first. `--dates` can't settle it. Ask where the file came from.
    - Exact duplicate rows can be real, as in two equal payments on one day. Ask before you drop them.
 3. Clean: `python3 scripts/janitor.py clean <file.csv> --out <clean.csv> --log <changes.csv>`, and add what they answered:

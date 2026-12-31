@@ -4,7 +4,7 @@ description: Checks text and background colors against the WCAG 2.2 contrast min
 license: MIT
 compatibility: Needs Python 3.9 or newer.
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # Contrast Keeper
@@ -26,7 +26,9 @@ The script is in this skill's own folder, so call it by its full path from there
 | Icons, input borders, focus rings and other parts needed to use the page | 3 |
 | Disabled controls, decoration, logos | None |
 
-4. For each pair that fails, the script gives two ways out: `suggested_color` for the text, or `or_background`. Each keeps the hue and moves the lightness only as far as it has to. Offer the one that changes the design least: on a colored button that is usually the background.
+   The script measures against 4.5 unless you say otherwise. For the rows with a 3, check the pair again with `--min 3`.
+
+4. For each pair that fails, the script gives up to two ways out: `suggested_color` for the text, and `or_background` when both colors are solid. Each keeps the hue and moves the lightness only as far as it has to. Offer the one that changes the design least: on a colored button that is usually the background.
 5. Work through the `skipped` ones too. Convert `oklch()` and similar notations to hex yourself, say that you did, and check them with `pair`.
 6. When a failing color is a token, find everywhere else it is used before you suggest a new value. A fix on one background can break another, so check every pair the token is part of.
 

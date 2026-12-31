@@ -229,6 +229,10 @@ class Citations(Folder):
         self.assertEqual((b["status"], b["different"], b["line"]), ("differs", ["title", "year", "first author"], 6))
         self.assertEqual(c["status"], "no_doi")
 
+    def test_reads_the_name_of_a_group_whole(self):
+        path = self.write("g.bib", "@software{p, author={{The pandas development team}}, title={Pandas}, year={2020}}\n")
+        self.assertEqual([e["author"] for e in self.tool.entries(path)], ["The pandas development team"])
+
     def test_a_longer_title_is_a_different_title(self):
         for title, year, status in [("Deep learning for things nobody studied", 2015, "differs"), ("Deep learning: a review", 2015, "match"), ("", 2015, "found")]:
             entry = {"line": 1, "key": "a", "doi": "10.1/x", "title": title or None, "year": year, "author": "LeCun"}

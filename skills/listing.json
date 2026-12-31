@@ -3,7 +3,7 @@
     "slug": "changelog-weaver",
     "name": "Changelog Weaver",
     "publisher": "skillyard",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "updated": "2026-12-31",
     "category": "operations",
     "tags": ["git", "release notes", "changelog"],
@@ -21,7 +21,9 @@
       { "id": "shell", "scope": ["python3 scripts/commits.py", "git log", "git describe", "git show"], "reason": "Lists the commits since the last tag. Its script only reads history." }
     ],
     "tried": "We installed it on December 31, 2026 with the command on this page, Claude Code found it, and a Claude agent followed it to answer the example above.",
-    "changes": ["The examples no longer claim more than the commit says.", "It asks for a version when there is no tag to count from."]
+    "changes": [
+      "It writes what is clear right away and adds your answers later."
+    ]
   },
   {
     "slug": "systematic-debugging",
@@ -109,7 +111,10 @@
     "about": "Teaches an agent to test a web app on your own machine with Playwright. A helper script starts your servers, waits until they answer, runs the test and shuts them down again.",
     "prompt": "Start the app and check that the sign-up form shows an error for a wrong email address.",
     "outputs": ["A small Playwright script for what you asked", "Screenshots of the page along the way", "Messages from the browser's console"],
-    "limits": [ "Two of its example files save to a folder that exists only in Claude's own sandbox. Change that path to use them elsewhere."],
+    "limits": [
+      "Two of its example files save to a folder that exists only in Claude's own sandbox. Change that path to use them elsewhere.",
+      "After our test on Linux, a server started with npm was still running. Look at the port when you're done."
+    ],
     "needs": "Python, with Playwright and its Chromium browser installed",
     "permissions": [
       { "id": "read", "scope": ["your web app's files"], "reason": "Finds the buttons and fields to use." },
@@ -118,14 +123,14 @@
       { "id": "shell", "scope": ["python3 scripts/with_server.py", "the server command you use", "the test script"], "reason": "Starts your server, runs the test and stops the server." },
       { "id": "browser", "scope": ["localhost", "HTML files on your disk"], "reason": "Clicks and types in the app, in a browser with no window." }
     ],
-    "tried": "We installed it on December 31, 2026 with the command on this page, and Claude Code found it. Its server helper ran. The browser part needs Playwright, and we haven't tried it.",
+    "tried": "We installed it on December 31, 2026 with the command on this page, and Claude Code found it. A Claude agent followed it to write the test for the example above, and the test ran in a real browser.",
     "changes": ["Copied from commit 719bc4d of Anthropic's skills repository. No file was changed."]
   },
   {
     "slug": "citation-checker",
     "name": "Citation Checker",
     "publisher": "skillyard",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "updated": "2026-12-31",
     "category": "research",
     "tags": ["references", "doi", "papers"],
@@ -142,14 +147,16 @@
       { "id": "network", "scope": ["api.crossref.org", "doi.org"], "reason": "Looks up each DOI. It sends the DOI and nothing else from your paper." },
       { "id": "shell", "scope": ["python3 scripts/check_refs.py"], "reason": "Does the looking up and the comparing." }
     ],
-    "tried": "We installed it on December 31, 2026 with the command on this page, and Claude Code found it. The checks ran on made-up replies in the shape Crossref documents. We haven't tried them against the live service.",
-    "changes": ["A made-up title that contains a real one is now caught.", "Retracted papers are listed on their own, even when everything else matches.", "It stops early when Crossref can't be reached, and says what to do."]
+    "tried": "We installed it on December 31, 2026 with the command on this page, Claude Code found it, and a Claude agent followed it to answer the example above. Its script asked the real Crossref and doi.org.",
+    "changes": [
+      "The name of a group, such as a development team, is read whole."
+    ]
   },
   {
     "slug": "csv-janitor",
     "name": "CSV Janitor",
     "publisher": "skillyard",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "updated": "2026-12-31",
     "category": "data",
     "tags": ["csv", "cleaning", "spreadsheets"],
@@ -167,13 +174,15 @@
       { "id": "shell", "scope": ["python3 scripts/janitor.py"], "reason": "Does the checking and the cleaning." }
     ],
     "tried": "We installed it on December 31, 2026 with the command on this page, Claude Code found it, and a Claude agent followed it to answer the example above.",
-    "changes": ["It only drops the repeated rows that it showed you first.", "It says when your answer about dates doesn't fit the file, and which value settles a column.", "It names the dates it had to leave alone in broken rows."]
+    "changes": [
+      "It says what to do when the dates in one column don't all read the same way."
+    ]
   },
   {
     "slug": "contrast-keeper",
     "name": "Contrast Keeper",
     "publisher": "skillyard",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "updated": "2026-12-31",
     "category": "design",
     "tags": ["accessibility", "color", "design tokens"],
@@ -189,7 +198,10 @@
       { "id": "shell", "scope": ["python3 scripts/contrast.py"], "reason": "Calculates the ratios. It changes no file." }
     ],
     "tried": "We installed it on December 31, 2026 with the command on this page, Claude Code found it, and a Claude agent followed it to answer the example above.",
-    "changes": ["Text over a gradient or a picture is never counted as passing.", "It offers a new background as well as a new text color.", "It says when a color has another value for a dark theme."]
+    "changes": [
+      "It says how to check large text and icons, which need a ratio of 3 and not 4.5.",
+      "It no longer promises a new background when there can't be one."
+    ]
   },
   {
     "slug": "verification-before-completion",
@@ -239,7 +251,7 @@
     "slug": "packing-forecast",
     "name": "Packing Forecast",
     "publisher": "skillyard",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "updated": "2026-12-31",
     "category": "everyday",
     "tags": ["travel", "weather", "lists"],
@@ -254,8 +266,11 @@
       { "id": "network", "scope": ["geocoding-api.open-meteo.com", "api.open-meteo.com"], "reason": "Finds the place and gets its forecast. It sends the place and the dates." },
       { "id": "shell", "scope": ["python3 scripts/forecast.py"], "reason": "Asks for the forecast and prints it." }
     ],
-    "tried": "We installed it on December 31, 2026 with the command on this page, and Claude Code found it. The script ran on made-up replies. We haven't tried it against the live weather service.",
-    "changes": ["It says so when it has no forecast, and never credits the weather service for a guess.", "No more gaps between the temperature bands."]
+    "tried": "We installed it on December 31, 2026 with the command on this page, Claude Code found it, and a Claude agent followed it to answer the example above. Its script got a real forecast for Lisbon.",
+    "changes": [
+      "Heavy rain counts even when the chance of rain looks low. A real forecast for Lisbon showed that gap.",
+      "Without a forecast it still gives you a list, for typical weather."
+    ]
   },
   {
     "slug": "chart-picker",

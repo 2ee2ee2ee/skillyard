@@ -89,7 +89,10 @@ def entries(path):
             doi = DOI.search(fields.get("doi", "") or fields.get("url", ""))
             year = re.search(r"\d{4}", fields.get("year", "") or fields.get("date", ""))
             author = re.split(r"\s+and\s+", fields.get("author", ""))[0]
-            family = author.split(",")[0] if "," in author else (author.split() or [""])[-1]
+            if author.startswith("{") and author.endswith("}"):
+                family = author[1:-1]  # A group, such as {The pandas development team}, has no family name.
+            else:
+                family = author.split(",")[0] if "," in author else (author.split() or [""])[-1]
             yield {"line": line, "key": key, "doi": tidy_doi(doi[0]) if doi else None, "title": fields.get("title"), "year": int(year[0]) if year else None, "author": family or None}
         return
     seen = set()

@@ -26,6 +26,11 @@ shape those services document, not the live services.
 What has been tried with each skill, and what hasn't, is the `tried` line in `skills/listing.json`. Each page shows it.
 Update that line whenever a skill changes.
 
+After each deploy, GitHub runs `.github/workflows/try-skills.yml` on Linux and on macOS. It opens every skill page on the
+live site, installs the skill with the command it finds there, and then runs Citation Checker against the real Crossref,
+Packing Forecast against the real forecast, and the Webapp Testing example in a real browser. The scripts are in
+`tests/live/`.
+
 ## Run it
 
 You need Node.js 20.11 or newer.

@@ -4,7 +4,7 @@ description: Checks that the references in a paper exist and match what they cla
 license: MIT
 compatibility: Needs Python 3.9 or newer, and access to api.crossref.org and doi.org.
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # Citation Checker

@@ -4,7 +4,7 @@ description: Writes the next section of CHANGELOG.md from the commits made since
 license: MIT
 compatibility: Needs git and Python 3.9 or newer.
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # Changelog Weaver
@@ -20,7 +20,7 @@ The script is in this skill's own folder, so call it by its full path from there
 3. Sort the commits:
    - **Keep** what a user of the project would notice: new behavior, changed behavior, fixes, removals, security fixes.
    - **Leave out** refactors, tests, formatting, build changes and dependency bumps, unless one of them changes what a user sees.
-   - **Ask** about any commit whose message doesn't say what changed, such as "fix stuff" or "wip". Read its diff with `git show <hash>` first. If the diff doesn't settle it either, ask. Never guess.
+   - **Ask** about any commit whose message doesn't say what changed, such as "fix stuff" or "wip". Read its diff with `git show <hash>` first. If the diff doesn't settle it either, ask. Never guess. Write the rest of the section meanwhile, and add the answer when it comes.
 4. Group what you kept under Added, Changed, Fixed, Removed and Security. Skip empty groups.
 5. Write one line per change. Say what the user can do now or what no longer goes wrong. Leave out file names, function names and ticket numbers, unless the existing changelog uses them.
 6. Put the group with breaking changes at the top, and say what the reader has to do about each.
