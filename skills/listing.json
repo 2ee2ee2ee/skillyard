@@ -10,6 +10,7 @@
     "license": "MIT",
     "featured": true,
     "summary": "Turns the commits since your last release into notes that a customer can read.",
+    "plain": "When a team changes its app, this writes the list of what is new for the people who use it. It only makes sense if you keep your project's history in git, a tool programmers use to record changes.",
     "about": "Reads the commits since your last tag, drops the ones customers don't care about, and groups the rest under Added, Changed and Fixed, in the style your changelog already has.",
     "prompt": "Write the changelog for the next release.",
     "outputs": ["A new section at the top of CHANGELOG.md, with the version and the date", "The commits it left out, with a reason for each", "A question, not a guess, when a commit doesn't say what it changed"],
@@ -20,7 +21,7 @@
       { "id": "write", "scope": ["CHANGELOG.md"], "reason": "Adds the new section. Nothing else is edited." },
       { "id": "shell", "scope": ["python3 scripts/commits.py", "git log", "git describe", "git show"], "reason": "Lists the commits since the last tag. Its script only reads history." }
     ],
-    "tried": "We installed it on December 31, 2026 with the command on this page, Claude Code found it, and a Claude agent followed it to answer the example above.",
+    "tried": { "version": "1.0.2", "text": "We installed it on December 31, 2026 with the command on this page, Claude Code found it, and a Claude agent followed it to answer the example above." },
     "changes": [
       "It writes what is clear right away and adds your answers later."
     ]
@@ -36,6 +37,7 @@
     "license": "MIT",
     "featured": true,
     "summary": "Makes an agent find the cause of a bug before it is allowed to try a fix.",
+    "plain": "For people who write software. When something in a program breaks, it makes your AI find the reason first, so it doesn't change things at random and hope.",
     "about": "A four-step routine: gather evidence, compare with code that works, test one idea at a time, and only then fix it, with a failing test first. It comes with notes on tracing a bad value back to its source and on tests that depend on timing.",
     "prompt": "This test fails about one time in five. Find out why before you change anything.",
     "outputs": ["The cause, with the evidence for it", "A test that fails because of the bug", "One fix, at the source and not at the symptom"],
@@ -49,7 +51,7 @@
     "notes": [
       { "check": "secrets", "text": "SKILL.md shows a macOS example that prints whether a signing identity is set and lists its name. It is there to explain logging, and it reads no key." }
     ],
-    "tried": "We installed it on December 31, 2026 with the command on this page, Claude Code found it, and a Claude agent followed it to answer the example above.",
+    "tried": { "version": "7.1.0", "text": "We installed it on December 31, 2026 with the command on this page, Claude Code found it, and a Claude agent followed it to answer the example above." },
     "changes": ["Copied from version 7.1.0 of the Superpowers collection. No file was changed. The license was copied in from the top of that repository."]
   },
   {
@@ -62,6 +64,7 @@
     "tags": ["accessibility", "images", "alt text"],
     "license": "MIT",
     "summary": "Finds images with missing or weak alt text and drafts better ones from the picture and the page.",
+    "plain": "Pictures on a web page can carry a short description that is read aloud to people who can't see them. This finds the pictures without a good one and drafts it. You need to have the page's files on your computer.",
     "about": "Good alt text depends on why an image is on the page. This skill reads the heading and the words around each image before it writes anything, and leaves decoration empty.",
     "prompt": "Draft alt text for the images in docs/. Don't change the pages yet.",
     "outputs": ["One CSV with the file, the line, the draft and how sure it is", "Decorative images marked for an empty alt", "Charts and diagrams set aside for a person to describe"],
@@ -72,7 +75,7 @@
       { "id": "write", "scope": ["alt-text-review.csv"], "reason": "Saves its drafts to one file for you to check. It edits pages only after you say so." },
       { "id": "shell", "scope": ["python3 scripts/find_images.py"], "reason": "Lists the images and what is wrong with their alt text." }
     ],
-    "tried": "We installed it on December 31, 2026 with the command on this page, Claude Code found it, and a Claude agent followed it to answer the example above.",
+    "tried": { "version": "1.0.1", "text": "We installed it on December 31, 2026 with the command on this page, Claude Code found it, and a Claude agent followed it to answer the example above." },
     "changes": ["It catches words such as \"chart\" or \"logo\" that describe nothing.", "It shows the caption, and where a linked image leads."]
   },
   {
@@ -85,6 +88,7 @@
     "tags": ["meetings", "notes", "tasks"],
     "license": "MIT",
     "summary": "Pulls decisions, owners and open questions out of a meeting transcript, with a quote behind each one.",
+    "plain": "Give it the written record of a meeting. You get back what was decided, who does what, and what is still open, each with the words somebody said. You don't need to know any code.",
     "about": "A summary says what people talked about. This says what changed because they did, and it knows the difference between a decision and an idea that everyone liked.",
     "prompt": "What did we decide in this meeting, and who does what by when?",
     "outputs": ["Decisions, each with a short quote and where it was said", "Tasks with an owner and a date", "Questions that nobody settled"],
@@ -94,7 +98,7 @@
       { "id": "read", "scope": ["the transcript you share"], "reason": "Reads it to the end, because the last word on a point is the one that counts." },
       { "id": "write", "scope": ["notes/*.md"], "reason": "Saves the result, and only when you ask for a file." }
     ],
-    "tried": "We installed it on December 31, 2026 with the command on this page, Claude Code found it, and a Claude agent followed it to answer the example above.",
+    "tried": { "version": "1.0.1", "text": "We installed it on December 31, 2026 with the command on this page, Claude Code found it, and a Claude agent followed it to answer the example above." },
     "changes": ["Tasks and open questions come with a quote too.", "It points out when \"next Friday\" could mean two dates."]
   },
   {
@@ -108,6 +112,7 @@
     "license": "Apache-2.0",
     "featured": true,
     "summary": "Lets an agent start your local web app, click through it in a real browser and see what happens.",
+    "plain": "For people who build websites. Your AI opens the site you are building on your own computer, clicks through it like a visitor, and tells you what doesn't work.",
     "about": "Teaches an agent to test a web app on your own machine with Playwright. A helper script starts your servers, waits until they answer, runs the test and shuts them down again.",
     "prompt": "Start the app and check that the sign-up form shows an error for a wrong email address.",
     "outputs": ["A small Playwright script for what you asked", "Screenshots of the page along the way", "Messages from the browser's console"],
@@ -123,7 +128,7 @@
       { "id": "shell", "scope": ["python3 scripts/with_server.py", "the server command you use", "the test script"], "reason": "Starts your server, runs the test and stops the server." },
       { "id": "browser", "scope": ["localhost", "HTML files on your disk"], "reason": "Clicks and types in the app, in a browser with no window." }
     ],
-    "tried": "We installed it on December 31, 2026 with the command on this page, and Claude Code found it. A Claude agent followed it to write the test for the example above, and the test ran in a real browser.",
+    "tried": { "version": "719bc4d", "text": "We installed it on December 31, 2026 with the command on this page, and Claude Code found it. A Claude agent followed it to write the test for the example above, and the test ran in a real browser." },
     "changes": ["Copied from commit 719bc4d of Anthropic's skills repository. No file was changed."]
   },
   {
@@ -137,6 +142,7 @@
     "license": "MIT",
     "featured": true,
     "summary": "Looks up every DOI in a paper and shows which references are wrong, retracted or don't exist.",
+    "plain": "For essays and papers. It looks up the references that carry a DOI, the number that identifies a published article, and tells you which ones don't exist, don't match or were withdrawn.",
     "about": "Made-up references look real until somebody checks. This skill asks the public Crossref records about every DOI and compares the title, the year and the first author with what your file says.",
     "prompt": "Check the references in refs.bib before I submit.",
     "outputs": ["References that don't exist, or that point to a different work", "Retractions and corrections, at the top", "The ones nobody could check, listed apart"],
@@ -147,7 +153,7 @@
       { "id": "network", "scope": ["api.crossref.org", "doi.org"], "reason": "Looks up each DOI. It sends the DOI and nothing else from your paper." },
       { "id": "shell", "scope": ["python3 scripts/check_refs.py"], "reason": "Does the looking up and the comparing." }
     ],
-    "tried": "We installed it on December 31, 2026 with the command on this page, Claude Code found it, and a Claude agent followed it to answer the example above. Its script asked the real Crossref and doi.org.",
+    "tried": { "version": "1.0.2", "text": "We installed it on December 31, 2026 with the command on this page, Claude Code found it, and a Claude agent followed it to answer the example above. Its script asked the real Crossref and doi.org." },
     "changes": [
       "The name of a group, such as a development team, is read whole."
     ]
@@ -163,6 +169,7 @@
     "license": "MIT",
     "featured": true,
     "summary": "Fixes dates, encodings, stray spaces and duplicate rows, and logs every change it makes.",
+    "plain": "A CSV is a table saved as plain text, which Excel and Google Sheets can both save. This repairs messy ones, such as mixed date styles and rows that appear twice, in a new file. Your original stays as it was.",
     "about": "Cleans a CSV into a new file and leaves a record of every cell it changed, so nobody has to take the result on trust. When 03/04 could be March or April, it asks.",
     "prompt": "Clean up customers.csv. Show me what is wrong with it first.",
     "outputs": ["A clean copy in UTF-8, with dates as 2026-04-03", "A log with the line, the column, and the value before and after", "Rows it couldn't repair, with their line numbers"],
@@ -173,7 +180,7 @@
       { "id": "write", "scope": ["a clean copy", "a log of the changes"], "reason": "Both are new files. The script refuses to overwrite anything." },
       { "id": "shell", "scope": ["python3 scripts/janitor.py"], "reason": "Does the checking and the cleaning." }
     ],
-    "tried": "We installed it on December 31, 2026 with the command on this page, Claude Code found it, and a Claude agent followed it to answer the example above.",
+    "tried": { "version": "1.0.2", "text": "We installed it on December 31, 2026 with the command on this page, Claude Code found it, and a Claude agent followed it to answer the example above." },
     "changes": [
       "It says what to do when the dates in one column don't all read the same way."
     ]
@@ -188,6 +195,7 @@
     "tags": ["accessibility", "color", "design tokens"],
     "license": "MIT",
     "summary": "Measures your colors against the WCAG contrast rules and finds the nearest shade that passes.",
+    "plain": "Some text is hard to read because its color is too close to the background. This measures the colors of a website you are making and suggests the nearest ones that people can read.",
     "about": "Measures contrast instead of judging it by eye. For a pair that fails, it keeps the hue and moves the lightness only as far as it has to.",
     "prompt": "Check the text colors in styles.css for contrast and suggest fixes.",
     "outputs": ["Every pair with its ratio and the minimum it needs", "The closest color that passes, for each one that doesn't", "The pairs a script can't judge, such as text over a photo"],
@@ -197,7 +205,7 @@
       { "id": "read", "scope": ["*.css", "the components that use them"], "reason": "Finds which text color sits on which background." },
       { "id": "shell", "scope": ["python3 scripts/contrast.py"], "reason": "Calculates the ratios. It changes no file." }
     ],
-    "tried": "We installed it on December 31, 2026 with the command on this page, Claude Code found it, and a Claude agent followed it to answer the example above.",
+    "tried": { "version": "1.0.2", "text": "We installed it on December 31, 2026 with the command on this page, Claude Code found it, and a Claude agent followed it to answer the example above." },
     "changes": [
       "It says how to check large text and icons, which need a ratio of 3 and not 4.5.",
       "It no longer promises a new background when there can't be one."
@@ -213,6 +221,7 @@
     "tags": ["testing", "honesty", "workflow"],
     "license": "MIT",
     "summary": "Stops an agent from saying \"done\" until it has run the check that proves it.",
+    "plain": "For people who let an AI write code. It stops the AI from saying that something works before it has really tried it.",
     "about": "One rule, spelled out: evidence before claims. Before an agent says that tests pass or a bug is fixed, it has to run the command, read the output and show it.",
     "prompt": "Finish the export feature. Show me the test output before you call it done.",
     "outputs": ["The command it ran and what came back", "A claim that matches the output", "The real state, when something still fails"],
@@ -222,7 +231,7 @@
       { "id": "read", "scope": ["your project"], "reason": "Checks the work against the plan." },
       { "id": "shell", "scope": ["your test, lint and build commands", "git diff"], "reason": "Runs the check that proves the claim." }
     ],
-    "tried": "We installed it on December 31, 2026 with the command on this page, Claude Code found it, and a Claude agent followed it to answer the example above.",
+    "tried": { "version": "7.1.0", "text": "We installed it on December 31, 2026 with the command on this page, Claude Code found it, and a Claude agent followed it to answer the example above." },
     "changes": ["Copied from version 7.1.0 of the Superpowers collection. No file was changed. The license was copied in from the top of that repository."]
   },
   {
@@ -235,6 +244,7 @@
     "tags": ["status updates", "newsletter", "faq"],
     "license": "Apache-2.0",
     "summary": "Writes team updates, company newsletters and FAQ answers in formats that busy people read.",
+    "plain": "Give it your rough notes and it writes the weekly update, the newsletter or the answer to a common question for your team. You don't need to know any code.",
     "about": "Four short guides for writing at work: weekly progress, plans and problems, a company newsletter, answers to common questions, and everything else. The agent picks the one that fits.",
     "prompt": "Write this week's progress, plans and problems update for the mobile team.",
     "outputs": ["An update that takes a minute to read, with numbers where there are some", "A question, when the team or the week isn't clear"],
@@ -244,7 +254,7 @@
       { "id": "read", "scope": ["the notes you share"], "reason": "Uses them as the source for the update." },
       { "id": "network", "scope": ["Slack, mail, calendar and Drive, if you connected them"], "reason": "Its guides tell the agent to look there for news. The skill has no code and no connection of its own." }
     ],
-    "tried": "We installed it on December 31, 2026 with the command on this page, Claude Code found it, and a Claude agent followed it to answer the example above.",
+    "tried": { "version": "719bc4d", "text": "We installed it on December 31, 2026 with the command on this page, Claude Code found it, and a Claude agent followed it to answer the example above." },
     "changes": ["Copied from commit 719bc4d of Anthropic's skills repository. No file was changed."]
   },
   {
@@ -257,6 +267,7 @@
     "tags": ["travel", "weather", "lists"],
     "license": "MIT",
     "summary": "Packs for the weather that is coming: a short list built on the forecast for your place and dates.",
+    "plain": "Tell it where you are going and when. It looks up the weather and gives you a short packing list. You don't need to know any code, but Python has to be on your computer.",
     "about": "Gets the daily forecast for where you're going, turns it into clothes, and keeps the list short. If the trip is too far ahead for a forecast, it says so.",
     "prompt": "What should I pack for Lisbon this weekend? I'll mostly be walking around.",
     "outputs": ["One line on the weather, with the wet days named", "A list of 20 items at most", "Anything you have to decide, such as a second pair of shoes"],
@@ -266,7 +277,7 @@
       { "id": "network", "scope": ["geocoding-api.open-meteo.com", "api.open-meteo.com"], "reason": "Finds the place and gets its forecast. It sends the place and the dates." },
       { "id": "shell", "scope": ["python3 scripts/forecast.py"], "reason": "Asks for the forecast and prints it." }
     ],
-    "tried": "We installed it on December 31, 2026 with the command on this page, Claude Code found it, and a Claude agent followed it to answer the example above. Its script got a real forecast for Lisbon.",
+    "tried": { "version": "1.0.2", "text": "We installed it on December 31, 2026 with the command on this page, Claude Code found it, and a Claude agent followed it to answer the example above. Its script got a real forecast for Lisbon." },
     "changes": [
       "Heavy rain counts even when the chance of rain looks low. A real forecast for Lisbon showed that gap.",
       "Without a forecast it still gives you a list, for typical weather."
@@ -282,13 +293,14 @@
     "tags": ["charts", "visualization", "reports"],
     "license": "MIT",
     "summary": "Chooses a chart from the question you want answered, and names the one that would mislead.",
+    "plain": "Tell it what you want to show, and it says which kind of chart to use and which one would give people the wrong idea. You don't need to know any code, and it touches nothing on your computer.",
     "about": "Starts from the question and not from the data. It gives you one chart with a reason, and says why the tempting choice would mislead.",
     "prompt": "I have monthly sign-ups for nine countries over two years. How should I show them?",
     "outputs": ["One chart, with what goes on each axis", "The reason in a sentence", "The common choice to avoid, and why"],
     "limits": ["It chooses the chart. Drawing it is up to the tool you already use."],
     "needs": null,
     "permissions": [],
-    "tried": "We installed it on December 31, 2026 with the command on this page, Claude Code found it, and a Claude agent followed it to answer the example above.",
+    "tried": { "version": "1.0.1", "text": "We installed it on December 31, 2026 with the command on this page, Claude Code found it, and a Claude agent followed it to answer the example above." },
     "changes": ["It answers right away and names the question it assumed.", "It warns when one scale would flatten the small groups."]
   }
 ]

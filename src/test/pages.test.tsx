@@ -1,7 +1,8 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import HomePage from "@/app/page";
+import { ReportButton } from "@/components/report-button";
 import { Directory } from "@/components/directory";
 import { SiteHeader } from "@/components/site-header";
 import { SkillDetail } from "@/components/skill-detail";
@@ -42,7 +43,7 @@ describe("directory", () => {
   it("shows every required field on a card", () => {
     render(<Directory skills={[findSkill("changelog-weaver")!]} />);
     const card = cards()[0];
-    for (const text of ["Changelog Weaver", "Skillyard", "Verified", "MIT", "git, release notes, changelog", findSkill("changelog-weaver")!.version, "Free"]) {
+    for (const text of ["Changelog Weaver", "Skillyard", "Files checked", "MIT", "git, release notes, changelog", findSkill("changelog-weaver")!.version, "Free"]) {
       expect(within(card).getByText(text)).toBeInTheDocument();
     }
     expect(card).toHaveTextContent("Claude Code, Codex, Gemini CLI, Cursor");
@@ -55,7 +56,7 @@ describe("directory", () => {
     render(<Directory skills={skills} />);
     expect(cards()).toHaveLength(skills.length);
     await userEvent.click(screen.getByRole("button", { name: "Filters" }));
-    await userEvent.click(screen.getByRole("checkbox", { name: "Verified only" }));
+    await userEvent.click(screen.getByRole("checkbox", { name: "Files checked" }));
     await userEvent.click(screen.getByRole("radio", { name: "Free" }));
     await userEvent.click(screen.getByRole("checkbox", { name: /^Codex/ }));
     expect(cards()).toHaveLength(skills.length);
@@ -78,7 +79,7 @@ describe("directory", () => {
     expect(cards()).toHaveLength(0);
     await userEvent.click(screen.getByRole("button", { name: "Drop No network, see 1" }));
     expect(cards()).toHaveLength(1);
-    await userEvent.click(screen.getByRole("button", { name: /^Verified only/ }));
+    await userEvent.click(screen.getByRole("button", { name: /^Files checked/ }));
     expect(window.location.search).toBe("?category=everyday");
   });
 
@@ -120,7 +121,7 @@ describe("directory", () => {
     expect(dialog.getByRole("button", { name: "Copy prompt" })).toBeInTheDocument();
     await user.keyboard("{ArrowLeft}{ArrowLeft}");
     expect(dialog.getByRole("heading", { level: 2 })).toHaveTextContent("Chart Picker");
-    expect(dialog.getByText("Verified")).toBeInTheDocument();
+    expect(dialog.getByText("Files checked")).toBeInTheDocument();
     await user.click(dialog.getByRole("button", { name: "Close" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
@@ -160,12 +161,20 @@ describe("header", () => {
 });
 
 describe("skill page", () => {
-  it("says at the top whether a skill is verified", () => {
+  it("says where a skill is from, that its files were checked and that it was tried, each on its own", () => {
     openSkill("changelog-weaver");
-    expect(screen.getAllByText("Verified")[0]).toBeInTheDocument();
+    for (const text of ["Original", "Files checked", "Tried", "Source: written for this site", "Files: checks passed", "Use: tried in Claude Code"]) {
+      expect(screen.getByText(text)).toBeInTheDocument();
+    }
+    cleanup();
+    // What was tried is one version. A newer one starts from nothing.
+    render(<SkillDetail skill={{ ...findSkill("webapp-testing")!, version: "next" }} skillMd="" />);
+    for (const text of ["Copied unchanged", "This version not tried", "Use: this version hasn't been tried", "Version 719bc4d"]) {
+      expect(screen.getByText(text)).toBeInTheDocument();
+    }
     cleanup();
     render(<SkillDetail skill={{ ...skills[0], package: null }} skillMd="" />);
-    expect(screen.queryByText("Verified")).not.toBeInTheDocument();
+    expect(screen.queryByText("Files checked")).not.toBeInTheDocument();
     expect(screen.getAllByText("Not checked yet")[0]).toBeInTheDocument();
     expect(screen.getByText(/^Not ready to install/)).toBeInTheDocument();
     expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
@@ -198,14 +207,17 @@ describe("skill page", () => {
     await user.click(screen.getByRole("checkbox", { name: /read the license and permissions/ }));
     await user.selectOptions(screen.getByLabelText("for"), "Cursor");
     const command = installCommand(skill.package!, "cursor");
-    expect(document.querySelector("code.select-all")!.textContent).toBe(command);
+    expect(document.querySelector(".command code")!.textContent).toBe(command);
     expect(screen.getByRole("link", { name: /^Download the \.zip/ })).toHaveAttribute("href", downloadUrl(skill.package!));
     await user.click(screen.getByRole("button", { name: "Copy install command" }));
     expect(await navigator.clipboard.readText()).toBe(command);
     expect(screen.getByRole("button", { name: "Copied" })).toBeInTheDocument();
-    expect(screen.getByText(/delete ~\/\.cursor\/skills\/webapp-testing/)).toBeInTheDocument();
+    expect(screen.getByLabelText("Remove command")).toHaveTextContent("rm -r ~/.cursor/skills/webapp-testing");
+    await user.selectOptions(screen.getByLabelText("on"), "Windows");
+    expect(document.querySelector(".command code")!.textContent).toBe(installCommand(skill.package!, "cursor", "windows"));
+    expect(screen.getByLabelText("Remove command")).toHaveTextContent('Remove-Item -Recurse -Force "$HOME/.cursor/skills/webapp-testing"');
     await user.click(screen.getByRole("checkbox", { name: /read the license and permissions/ }));
-    expect(document.querySelector("code.select-all")).toBeNull();
+    expect(document.querySelector(".command")).toBeNull();
     expect(screen.queryByRole("link", { name: /^Download the \.zip/ })).not.toBeInTheDocument();
   });
 
@@ -217,18 +229,50 @@ describe("skill page", () => {
     expect(screen.getByLabelText("for")).toHaveValue("gemini-cli");
   });
 
-  it("takes a report without sending it", async () => {
+  it("answers in plain words what it reaches", () => {
+    openSkill("packing-forecast");
+    const plain = within(screen.getByRole("region", { name: "In plain words" }));
+    expect(plain.getByText("Does it use the internet?").nextSibling).toHaveTextContent("Yes, it contacts: geocoding-api.open-meteo.com, api.open-meteo.com.");
+    expect(plain.getByText("Does it want my passwords?").nextSibling).toHaveTextContent("No");
+    cleanup();
+    openSkill("chart-picker");
+    expect(screen.getByText("Does it run programs?").nextSibling).toHaveTextContent("No.");
+  });
+
+  it("opens a report on GitHub, filled in", async () => {
+    const opened = vi.fn();
+    vi.stubGlobal("open", opened);
     openSkill("csv-janitor");
     await userEvent.click(screen.getByRole("button", { name: "Report this skill" }));
-    await userEvent.click(screen.getByRole("button", { name: "Send report" }));
+    await userEvent.click(screen.getByRole("button", { name: "Continue on GitHub" }));
     expect(screen.getByRole("alert")).toHaveTextContent("Choose what's wrong.");
     await userEvent.click(screen.getByRole("radio", { name: "Something else" }));
-    await userEvent.click(screen.getByRole("button", { name: "Send report" }));
+    await userEvent.click(screen.getByRole("button", { name: "Continue on GitHub" }));
     expect(screen.getByRole("alert")).toHaveTextContent("Say what happened");
-    await userEvent.type(screen.getByLabelText("Details"), "The log is empty");
-    await userEvent.click(screen.getByRole("button", { name: "Send report" }));
-    expect(screen.getByText("Report recorded")).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText(/^Details/), "The log is empty");
+    expect(opened).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Continue on GitHub" }));
+    const which = `CSV Janitor ${findSkill("csv-janitor")!.version}`;
+    expect(Object.fromEntries(new URL(opened.mock.calls[0][0]).searchParams)).toEqual({
+      template: "report-skill.yml",
+      title: `Report: ${which}`,
+      skill: which,
+      reason: "Something else",
+      details: "The log is empty",
+    });
+    expect(screen.getByText(/Nothing is sent until you press Create/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Done" }));
     expect(document.querySelector("dialog")).not.toHaveAttribute("open");
+  });
+
+  it("sends only security reports the private way, once there is one", async () => {
+    const opened = vi.fn();
+    vi.stubGlobal("open", opened);
+    render(<ReportButton skill={findSkill("csv-janitor")!} privateRoute />);
+    await userEvent.click(screen.getByRole("button", { name: "Report this skill" }));
+    await userEvent.click(screen.getByRole("radio", { name: /takes credentials/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Continue" }));
+    expect(opened).not.toHaveBeenCalled();
+    expect(screen.getByRole("link", { name: "Open the private form" })).toHaveAttribute("href", expect.stringMatching(/\/security\/advisories\/new$/));
   });
 });

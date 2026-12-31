@@ -41,7 +41,11 @@ export interface Skill {
   slug: string;
   name: string;
   author: Author;
+  /** Written for this site, or copied unchanged from its publisher's repository. */
+  origin: "original" | "copied" | "submitted";
   summary: string;
+  /** The same for somebody who has never written code. */
+  plain: string;
   about: string;
   /** A request to try. */
   prompt: string;
@@ -59,8 +63,8 @@ export interface Skill {
   version: string;
   updated: string;
   changes: string[];
-  /** What somebody really did with it before it was listed, and what nobody has tried. */
-  tried?: string;
+  /** What somebody really did with it, and with which version. It says nothing about a later one. */
+  tried?: { version: string; text: string };
   /** Null until the files have been checked and packed. */
   package: Package | null;
   featured?: boolean;

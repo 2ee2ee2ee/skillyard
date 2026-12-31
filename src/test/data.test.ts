@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, statSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -8,7 +8,7 @@ import { AGENTS, LICENSES, PERMISSIONS, categoryInfo } from "@/data/reference";
 import { skillMd, skills } from "@/data/skills";
 import { PRINTS } from "@/art/prints";
 import { activeFilters, countOptions, filterSkills, NO_FILTERS, parseFilters, toQuery, waysBack } from "@/lib/search";
-import { describeAccess, installCommand, isVerified } from "@/lib/skill";
+import { describeAccess, installCommand, removeCommand, filesChecked } from "@/lib/skill";
 import type { Skill } from "@/lib/types";
 
 const names = (list: Skill[]) => list.map((s) => s.slug);
@@ -40,11 +40,12 @@ describe("listing", () => {
     expect(skill.prompt).toMatch(/^[^`#]{20,}$/);
     expect(skill.outputs.length).toBeGreaterThanOrEqual(2);
     expect(skillMd(skill.slug)).toContain(`name: ${skill.slug}`);
+    expect(skill.plain.length).toBeGreaterThan(40);
   });
 
-  it("only features verified skills, and knows an unchecked one", () => {
-    expect(skills.filter((s) => s.featured).every(isVerified)).toBe(true);
-    expect(isVerified(unchecked)).toBe(false);
+  it("only features checked skills, and knows an unchecked one", () => {
+    expect(skills.filter((s) => s.featured).every(filesChecked)).toBe(true);
+    expect(filesChecked(unchecked)).toBe(false);
   });
 });
 
@@ -92,11 +93,11 @@ describe("filters", () => {
     expect(filterSkills(skills, { ...NO_FILTERS, q: "zzz" })).toEqual([]);
   });
 
-  it("applies price and verified", () => {
+  it("applies price and checked files", () => {
     const list = [...skills, paid, unchecked];
     expect(names(filterSkills(list, { ...NO_FILTERS, price: "paid" }))).toEqual(["paid-one"]);
     expect(filterSkills(list, { ...NO_FILTERS, price: "free" })).toHaveLength(list.length - 1);
-    expect(names(filterSkills(list, { ...NO_FILTERS, verifiedOnly: true }))).not.toContain("unchecked-one");
+    expect(names(filterSkills(list, { ...NO_FILTERS, checkedOnly: true }))).not.toContain("unchecked-one");
   });
 
   it("widens within a group and narrows across groups", () => {
@@ -116,12 +117,12 @@ describe("filters", () => {
   });
 
   it("offers ways back from an empty list that really bring results", () => {
-    const f = { ...NO_FILTERS, categories: ["everyday" as const], avoid: ["network" as const], verifiedOnly: true };
+    const f = { ...NO_FILTERS, categories: ["everyday" as const], avoid: ["network" as const], checkedOnly: true };
     expect(filterSkills(skills, f)).toEqual([]);
     const ways = waysBack(skills, f);
     expect(ways.length).toBeGreaterThan(0);
     for (const way of ways) expect(filterSkills(skills, { ...f, ...way.without })).toHaveLength(way.count);
-    expect(activeFilters(f).map((a) => a.label)).toEqual(["No network", "Verified only"]);
+    expect(activeFilters(f).map((a) => a.label)).toEqual(["No network", "Files checked"]);
   });
 
   it("shows counts that match what choosing the option gives", () => {
@@ -135,7 +136,7 @@ describe("filters", () => {
       expect(filterSkills(list, { ...f, categories: [id as never] }).length).toBe(count);
     }
     expect(counts.price).toEqual({ any: 3, free: 2, paid: 1 });
-    expect(counts.verified).toBe(1);
+    expect(counts.checked).toBe(1);
   });
 
   it("sorts", () => {
@@ -151,7 +152,7 @@ describe("filters", () => {
       worksWith: ["claude-code" as const, "cursor" as const],
       categories: ["code" as const],
       price: "paid" as const,
-      verifiedOnly: true,
+      checkedOnly: true,
       avoid: ["network" as const, "browser" as const],
       savedOnly: true,
       sort: "name" as const,
@@ -197,6 +198,24 @@ describe("install command", () => {
   it("updates a skill that is already there without asking", () => {
     const command = installCommand(skills.find((s) => s.slug === "csv-janitor")!.package!, "claude-code");
     expect(run(`${command} &&\n${command}`).ok).toBe(true);
+  });
+
+  it.each(AGENTS)("removes from $label exactly what was installed", (agent) => {
+    const [one, two] = ["csv-janitor", "chart-picker"].map((slug) => skills.find((s) => s.slug === slug)!);
+    const both = `${installCommand(one.package!, agent.id)} &&\n${installCommand(two.package!, agent.id)}`;
+    const { home, ok } = run(`${both} &&\n${removeCommand(one.slug, agent.id)}`);
+    expect(ok).toBe(true);
+    expect(readdirSync(join(home, agent.folder.slice(2)))).toEqual([two.slug]);
+  });
+
+  // GitHub runs these for real on Windows after each deploy. See tests/live/install.py.
+  it("compares the fingerprint on Windows before it unpacks", () => {
+    const pack = skills[0].package!;
+    const command = installCommand(pack, "claude-code", "windows");
+    expect(command).toContain(pack.sha256);
+    expect(command.indexOf("Get-FileHash")).toBeLessThan(command.indexOf("Expand-Archive"));
+    expect(command).toContain('"$HOME/.claude/skills"');
+    expect(command).not.toContain("~");
   });
 
   it("unpacks nothing when the fingerprint is wrong", () => {

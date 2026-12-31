@@ -3,6 +3,13 @@ import type { AgentId, CategoryId, LicenseId, PermissionId } from "@/lib/types";
 /** Placeholder brand. Change it here and it changes everywhere. */
 export const SITE_NAME = "Skillyard";
 export const REPO_URL = "https://github.com/2ee2ee2ee/skillyard";
+export const SUBMISSIONS_URL = `${REPO_URL}/issues?q=${encodeURIComponent("is:issue label:submission")}`;
+/**
+ * Whether the repository takes private reports: Settings, Advanced Security, Private vulnerability reporting on GitHub.
+ * Turn this on only after that, because the address below doesn't work without it.
+ */
+export const PRIVATE_REPORTS: boolean = false;
+export const PRIVATE_REPORT_URL = `${REPO_URL}/security/advisories/new`;
 /** Where the packages are downloaded from. Has to be the full address, because the install command uses it. */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://2ee2ee2ee.github.io/skillyard").replace(/\/+$/, "");
 

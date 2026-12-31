@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 
 /**
- * Small conveniences kept in this browser only: saved skills and the agent last chosen.
+ * Small conveniences kept in this browser only: saved skills, and the agent and system last chosen.
  * Storage can be blocked or full, so every read and write has to be allowed to fail.
  */
 function store<T>(key: string, empty: T, valid: (value: unknown) => value is T) {
@@ -73,3 +73,17 @@ export function toggleSaved(slug: string) {
 
 export const useAgent = () => useSyncExternalStore(agent.subscribe, agent.get, () => agent.empty);
 export const rememberAgent = agent.set;
+
+export type System = "unix" | "windows";
+export const SYSTEMS: { id: System; label: string; terminal: string }[] = [
+  { id: "unix", label: "macOS or Linux", terminal: "Terminal" },
+  { id: "windows", label: "Windows", terminal: "PowerShell" },
+];
+
+const system = store<string>("skillyard.system", "", (value): value is string => typeof value === "string");
+// Until somebody chooses, go by the computer they are on.
+const currentSystem = (): System =>
+  SYSTEMS.find(({ id }) => id === system.get())?.id ?? (/Windows/.test(window.navigator.userAgent) ? "windows" : "unix");
+
+export const useSystem = () => useSyncExternalStore<System>(system.subscribe, currentSystem, () => "unix");
+export const rememberSystem = system.set;

@@ -5,7 +5,7 @@ license, its source and exactly what it can touch before the install command app
 
 Live site: https://2ee2ee2ee.github.io/skillyard/
 
-The 12 skills are real and free. Submitting and reporting are still a demo. "Skillyard" is a placeholder name: change
+The 12 skills are real and free. Anyone can submit one or report a problem, through GitHub. "Skillyard" is a placeholder name: change
 `SITE_NAME` in `src/data/reference.ts`.
 
 ## The skills
@@ -23,8 +23,8 @@ The scripts of the original skills need Python 3.9 or newer and no other package
 Citation Checker asks Crossref and doi.org, and Packing Forecast asks Open-Meteo. Their tests use made-up replies in the
 shape those services document, not the live services.
 
-What has been tried with each skill, and what hasn't, is the `tried` line in `skills/listing.json`. Each page shows it.
-Update that line whenever a skill changes.
+What has been tried with each skill is the `tried` line in `skills/listing.json`, with the version it was tried on. When
+a skill gets a new version, its page says that this version hasn't been tried until you update that line.
 
 After each deploy, GitHub runs `.github/workflows/try-skills.yml` on Linux and on macOS. It opens every skill page on the
 live site, installs the skill with the command it finds there, and then runs Citation Checker against the real Crossref,
@@ -64,17 +64,15 @@ Pages.
 Install commands and downloads use the full address of the site. If yours lives elsewhere, set it when you build:
 `NEXT_PUBLIC_SITE_URL=https://example.com npm run build`.
 
-Every page says that submitting and reporting are a demo (`src/components/demo-notice.tsx`). Keep that until they work.
-
 ## Pages
 
 | Address | What it does |
 | --- | --- |
 | `/` | Search, the drying yard, categories, featured skills, how the checks work |
-| `/skills` | Search, filter by category, agent, price and verified only, cross out unwanted access, and sort. Filters stay in the address, so a filtered list can be shared. |
+| `/skills` | Search, filter by category, agent, price and checked files, cross out unwanted access, and sort. Filters stay in the address, so a filtered list can be shared. |
 | `/skills?saved=1` | The skills saved in this browser |
-| `/skills/[slug]` | README, the full SKILL.md, license, permissions, install command and download, file checks, fingerprint, changelog, report button |
-| `/submit` | Four steps: details, license and ownership, permissions, review |
+| `/skills/[slug]` | What it does in plain words, how to start and how to remove it, README, the full SKILL.md, license, permissions, install command and download, file checks, fingerprint, changelog, report button |
+| `/submit` | Four steps: details, license and ownership, permissions, review. The last one opens GitHub with the answers filled in. |
 
 ## Small things that help
 
@@ -84,14 +82,14 @@ Every page says that submitting and reporting are a demo (`src/components/demo-n
 - **No dead ends.** When nothing matches, the page says which filter to drop and how many skills that brings back.
 - **`/`** jumps to the search box.
 
-"Fill in an example" on `/submit` fills the form so you can click through it quickly. It leaves the two declarations
-for you to tick.
+"Fill in an example" on `/submit` fills the form so you can click through it quickly. Its link leads nowhere.
 
-## Rules the prototype enforces
+## Rules the site enforces
 
 - **License and permissions come first.** The install command and the download link aren't on the page until the reader confirms they have read both.
 - **No checks, no install.** A skill without a checked package can't be installed.
-- **The Verified badge needs three things:** a known source, files that passed every check, and a fingerprint. See `isVerified` in `src/lib/skill.ts`. It is not a promise that a skill is good or can do no harm.
+- **No badge stands for everything.** Where a skill comes from, whether its files passed the checks and whether somebody
+  has used it are three separate facts, each with its version. None of them promises that a skill is good or can do no harm.
 - **All access is specific.** Each permission names its files, hosts, commands or variables, with a reason.
 - **Files are shown as plain text.** The SKILL.md on a page is never rendered, so it can't run code or call another server.
 - **No invented numbers.** Nobody has counted downloads or collected ratings, so the site shows neither.
@@ -116,16 +114,39 @@ These checks look for patterns. They are not antivirus, and the packages aren't 
 ## How installing works
 
 The command downloads the zip into a temporary folder, compares its SHA-256, and only then unpacks it into the agent's
-own skills folder. It is for macOS and Linux. On Windows, people download the zip and unpack it themselves. To remove a
-skill, delete its folder.
+own skills folder. There is one command for macOS and Linux and one for PowerShell on Windows. To remove a
+skill, use the remove command on its page, which deletes that one folder.
 
-## What is still a demo
+## How submitting works
 
-- Submitting. The form keeps only the file's name and size, uploads nothing, and forgets everything when you leave.
-- Reports. They are confirmed on screen and sent nowhere.
+The site has no server, so GitHub is the inbox.
+
+1. The form on `/submit` opens a new issue here with the answers filled in. The person confirms two statements and sends
+   it from their own GitHub account. It is public.
+2. `.github/workflows/check-submission.yml` runs `scripts/check-submission.mjs`. That reads the folder behind the link
+   through GitHub's API, runs the same checks as above and answers under the issue. The answer names the commit, so it
+   says nothing about later changes.
+3. The issue gets the label `checks passed` or `needs changes`. After a fix, the submitter edits the issue or comments
+   `/check`, and it runs again. The owner of the repository can do the same.
+4. A person decides. **Nothing is listed automatically.**
+
+[All submissions](https://github.com/2ee2ee2ee/skillyard/issues?q=is%3Aissue%20label%3Asubmission) are on the issues page. To list one, copy
+its files from the commit that was checked, as described under "To add a skill" below, and close the issue. To turn one
+down, say why and close it.
+
+To try the check without an issue, put the text of one in a file, like `tests/live/submission.md`, and run
+`node scripts/check-submission.mjs --print FILE`.
+
+Reports work the same way, with the label `report`. No script answers them. For private reports, turn on "Private
+vulnerability reporting" in the repository's settings and set `PRIVATE_REPORTS` in `src/data/reference.ts`.
+
+If you copy this repository, change `REPO_URL` in `src/data/reference.ts` and create the labels `submission` and
+`report`. GitHub leaves out a form's label when it doesn't exist, and then nothing is checked.
+
+## What isn't there
+
 - Payment. The site can show a price, but every skill is free and there is no checkout.
-
-There are no accounts, database or API.
+- Accounts, a database or an API.
 
 ## The look
 
@@ -154,13 +175,15 @@ src/
     access-toggles.tsx The six stubs you can cross out
     quick-look.tsx     A skill opened over the list
     install-panel.tsx  The step that unlocks the install command
-    submit/            The four-step form and its checks
+    plain-words.tsx    The same skill for people who don't write code
+    submit/            The four-step form
   art/prints.ts        The drawings, written by scripts/draw-prints.mjs
   data/
     skills.ts          Puts the listing and the check results together
     packages.json      What the checks found, written by scripts/pack-skills.mjs
     reference.ts       Categories, agents and their folders, licenses, permissions, site name
   lib/                 Types, search and filters, wording
+    intake.mjs         How a submission or report travels to GitHub and back
   test/                Tests
 skills/                The skills themselves, plus listing.json and upstream.json
 public/packages/       The zips people install, written by scripts/pack-skills.mjs
@@ -170,9 +193,6 @@ tests/                 Tests for the skills' own scripts
 To add a skill, put its folder in `skills/`, describe it in `skills/listing.json`, and run `npm run pack-skills`. For one
 from another repository, read its license first and record its source in `skills/upstream.json`. Its page, card, counts
 and filters follow.
-
-To connect a real backend, replace the imports from `src/data/skills.ts` with your own queries. The two places that
-pretend to send something are marked with `Mock:` comments, in `submit-flow.tsx` and `report-button.tsx`.
 
 ## Third-party parts
 

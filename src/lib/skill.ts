@@ -1,14 +1,18 @@
 import { PERMISSIONS, SITE_URL, agentInfo } from "@/data/reference";
+import type { System } from "@/lib/remembered";
 import type { AgentId, Package, Permission, PermissionId, Skill } from "@/lib/types";
 
 /**
- * A package exists only for a skill whose source is known and whose files passed every check,
- * and it always carries a fingerprint. See scripts/pack-skills.mjs.
+ * A package exists only for files that passed every check, and it always carries a fingerprint. See
+ * scripts/pack-skills.mjs. This says nothing about where a skill comes from or whether anybody has used it.
  */
-export const isVerified = (skill: Skill) => skill.package !== null;
+export const filesChecked = (skill: Skill) => skill.package !== null;
 
 export const findPermission = (list: Permission[], id: PermissionId) =>
   list.find((permission) => permission.id === id);
+
+/** Whether somebody has used exactly the version that is listed. */
+export const isTried = (skill: Skill) => skill.tried?.version === skill.version;
 
 /** "Reads files, writes files and runs commands" */
 export function describeAccess(list: Permission[]) {
@@ -21,12 +25,28 @@ export function describeAccess(list: Permission[]) {
 
 export const downloadUrl = (pack: Package) => `${SITE_URL}/packages/${pack.file}`;
 
+/** PowerShell finds the user's own folder as $HOME, and takes forward slashes. */
+const onWindows = (folder: string) => folder.replace(/^~/, "$HOME");
+
 /**
- * For macOS and Linux. It downloads into a temporary folder, stops if the fingerprint is wrong, and only then
- * unpacks, over an older version if there is one. The brackets keep the person's own terminal in the folder it was in.
+ * It downloads into a temporary folder, stops if the fingerprint is wrong, and only then unpacks, over an older
+ * version if there is one. The brackets keep the person's own terminal in the folder and with the settings it had.
  */
-export const installCommand = (pack: Package, agent: AgentId) => {
+export const installCommand = (pack: Package, agent: AgentId, system: System = "unix") => {
   const { folder } = agentInfo(agent);
+  if (system === "windows") {
+    return [
+      "& {",
+      `$ErrorActionPreference = "Stop"`,
+      `$zip = Join-Path ([IO.Path]::GetTempPath()) "${pack.file}"`,
+      `Invoke-WebRequest -UseBasicParsing "${downloadUrl(pack)}" -OutFile $zip`,
+      `if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne "${pack.sha256}") { throw "The fingerprint is wrong. Nothing was installed." }`,
+      `Expand-Archive $zip -DestinationPath "${onWindows(folder)}" -Force`,
+      `Remove-Item $zip`,
+      `"${pack.file}: OK"`,
+      "}",
+    ].join("\n");
+  }
   return [
     `(cd "$(mktemp -d)" &&`,
     `curl -fsSLO ${downloadUrl(pack)} &&`,
@@ -34,6 +54,12 @@ export const installCommand = (pack: Package, agent: AgentId) => {
     `mkdir -p ${folder} &&`,
     `unzip -o ${pack.file} -d ${folder})`,
   ].join("\n");
+};
+
+/** Installing only adds one folder, so this undoes all of it. */
+export const removeCommand = (slug: string, agent: AgentId, system: System = "unix") => {
+  const { folder } = agentInfo(agent);
+  return system === "windows" ? `Remove-Item -Recurse -Force "${onWindows(folder)}/${slug}"` : `rm -r ${folder}/${slug}`;
 };
 
 export const formatPrice = (price: number) => (price === 0 ? "Free" : `$${price}`);

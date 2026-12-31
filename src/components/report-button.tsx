@@ -1,28 +1,42 @@
 "use client";
 
-import { Flag, X } from "lucide-react";
+import { Check, Copy, Flag, X } from "lucide-react";
 import { useRef, useState } from "react";
+import { useCopy } from "@/components/copy-block";
+import { PRIVATE_REPORTS, PRIVATE_REPORT_URL, REPO_URL } from "@/data/reference";
+import { issueAddress } from "@/lib/intake.mjs";
+import type { Skill } from "@/lib/types";
 
-const REASONS = [
-  "It does something it didn't declare",
-  "It looks like malware or takes credentials",
-  "It copies someone else's work",
-  "The description is misleading",
-  "Something else",
+const OTHER = "Something else";
+const REASONS: { label: string; /** Better told in private first. */ security?: boolean }[] = [
+  { label: "It does something it didn't declare", security: true },
+  { label: "It looks like malware or takes credentials", security: true },
+  { label: "It copies someone else's work" },
+  { label: "The description is misleading" },
+  { label: OTHER },
 ];
 
-export function ReportButton({ skillName }: { skillName: string }) {
+/** The site has no server, so a report opens on GitHub, filled in, and the person sends it from their own account. */
+export function ReportButton({ skill, privateRoute = PRIVATE_REPORTS }: { skill: Skill; privateRoute?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [reason, setReason] = useState<string | null>(null);
   const [details, setDetails] = useState("");
   const [error, setError] = useState<"reason" | "details" | null>(null);
-  const [done, setDone] = useState(false);
+  const [opened, setOpened] = useState(false);
+
+  const which = `${skill.name} ${skill.version}`;
+  const inPrivate = privateRoute && Boolean(REASONS.find((option) => option.label === reason)?.security);
+  const address = inPrivate
+    ? PRIVATE_REPORT_URL
+    : issueAddress(REPO_URL, "report-skill.yml", `Report: ${which}`, { skill: which, reason: reason ?? "", details: details.trim() });
+  // GitHub's private form can't be filled in from here, so the text goes along on the clipboard.
+  const { state: copied, copy } = useCopy([which, reason, details.trim()].filter(Boolean).join("\n\n"));
 
   const open = () => {
     setReason(null);
     setDetails("");
     setError(null);
-    setDone(false);
+    setOpened(false);
     dialog.current?.showModal();
   };
   const close = () => dialog.current?.close();
@@ -30,9 +44,10 @@ export function ReportButton({ skillName }: { skillName: string }) {
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
     if (!reason) return setError("reason");
-    if (reason === "Something else" && !details.trim()) return setError("details");
+    if (reason === OTHER && !details.trim()) return setError("details");
     setError(null);
-    setDone(true); // Mock: a real build would post the report here.
+    setOpened(true);
+    if (!inPrivate) window.open(address, "_blank", "noopener,noreferrer");
   };
 
   return (
@@ -50,40 +65,57 @@ export function ReportButton({ skillName }: { skillName: string }) {
       >
         <div className="flex items-start justify-between gap-4">
           <h2 id="report-title" className="text-xl">
-            {done ? "Report recorded" : `Report ${skillName}`}
+            {opened ? "Finish on GitHub" : `Report ${skill.name}`}
           </h2>
           <button type="button" aria-label="Close" className="-mt-2 -mr-2 rounded-md p-2.5 hover:bg-raised" onClick={close}>
             <X size={22} aria-hidden="true" />
           </button>
         </div>
 
-        {done ? (
+        {opened ? (
           <div role="status">
             <p className="mt-3">
-              In the finished directory a reviewer would look at this and could pause installs while they check. This is a
-              prototype, so your report wasn&apos;t sent to anyone.
+              {inPrivate
+                ? "This kind of report goes to the site's owner in private. Copy your text, open GitHub and paste it there. Nothing is sent until you send it there."
+                : "GitHub opened in a new tab with your report. Nothing is sent until you press Create there. The answer comes under the same issue."}
             </p>
-            <button type="button" className="btn btn-main mt-5" onClick={close}>
-              Done
-            </button>
+            <div className="mt-5 flex flex-wrap gap-3">
+              {inPrivate && (
+                <button type="button" className="btn btn-quiet" onClick={copy}>
+                  {copied === "copied" ? <Check size={17} aria-hidden="true" /> : <Copy size={17} aria-hidden="true" />}
+                  {copied === "copied" ? "Copied" : "Copy my text"}
+                </button>
+              )}
+              <a href={address} target="_blank" rel="noreferrer" className="btn btn-main">
+                {inPrivate ? "Open the private form" : "Open GitHub again"}
+              </a>
+              <button type="button" className="btn btn-quiet" onClick={close}>
+                Done
+              </button>
+            </div>
+            {copied === "failed" && <p className="mt-3 text-alert">Your browser blocked copying. Go back and copy your text yourself.</p>}
           </div>
         ) : (
           <form onSubmit={submit} noValidate>
-            <p className="mt-2 text-soft">This form is a demo. Nobody receives what you write here.</p>
+            <p className="mt-2 text-soft">
+              {inPrivate
+                ? "You send it on GitHub, from your own account. Only the site's owner can read it."
+                : "You send it on GitHub, from your own account, and it is public. Leave out passwords, keys and anything private."}
+            </p>
             <fieldset className="mt-4" aria-describedby={error === "reason" ? "reason-error" : undefined}>
               <legend className="mb-1 font-bold">What&apos;s wrong?</legend>
-              {REASONS.map((option) => (
-                <label key={option} className="flex min-h-11 items-center gap-3">
+              {REASONS.map(({ label }) => (
+                <label key={label} className="flex min-h-11 items-center gap-3">
                   <input
                     type="radio"
                     name="reason"
-                    checked={reason === option}
+                    checked={reason === label}
                     onChange={() => {
-                      setReason(option);
+                      setReason(label);
                       setError(null);
                     }}
                   />
-                  {option}
+                  {label}
                 </label>
               ))}
               {error === "reason" && (
@@ -93,12 +125,13 @@ export function ReportButton({ skillName }: { skillName: string }) {
               )}
             </fieldset>
             <label htmlFor="report-details" className="mt-4 mb-1 block font-bold">
-              Details{reason !== "Something else" && <span className="font-normal text-soft"> (optional)</span>}
+              Details{reason !== OTHER && <span className="font-normal text-soft"> (optional)</span>}
             </label>
             <textarea
               id="report-details"
               rows={4}
               className="field"
+              maxLength={600}
               value={details}
               aria-invalid={error === "details"}
               aria-describedby={error === "details" ? "details-error" : undefined}
@@ -114,7 +147,7 @@ export function ReportButton({ skillName }: { skillName: string }) {
             )}
             <div className="mt-5 flex flex-wrap gap-3">
               <button type="submit" className="btn btn-main">
-                Send report
+                {inPrivate ? "Continue" : "Continue on GitHub"}
               </button>
               <button type="button" className="btn btn-quiet" onClick={close}>
                 Cancel

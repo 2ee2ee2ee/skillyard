@@ -1,6 +1,6 @@
 import { AGENTS, CATEGORIES, PERMISSIONS, agentInfo, categoryInfo, permissionInfo } from "@/data/reference";
 import type { AgentId, CategoryId, PermissionId, Skill } from "@/lib/types";
-import { isVerified } from "@/lib/skill";
+import { filesChecked } from "@/lib/skill";
 
 export const SORTS = [
   { id: "picked", label: "Suggested" },
@@ -17,7 +17,7 @@ export interface Filters {
   worksWith: AgentId[];
   categories: CategoryId[];
   price: PriceFilter;
-  verifiedOnly: boolean;
+  checkedOnly: boolean;
   /** Access the reader has crossed out. Skills that ask for any of it are left out. */
   avoid: PermissionId[];
   savedOnly: boolean;
@@ -29,7 +29,7 @@ export const NO_FILTERS: Filters = {
   worksWith: [],
   categories: [],
   price: "any",
-  verifiedOnly: false,
+  checkedOnly: false,
   avoid: [],
   savedOnly: false,
   sort: "picked",
@@ -63,7 +63,7 @@ export function matches(skill: Skill, f: Filters, saved: readonly string[] = [])
     (f.worksWith.length === 0 || f.worksWith.some((id) => skill.worksWith.includes(id))) &&
     (f.categories.length === 0 || f.categories.includes(skill.category)) &&
     (f.price === "any" || (f.price === "free") === (skill.price === 0)) &&
-    (!f.verifiedOnly || isVerified(skill)) &&
+    (!f.checkedOnly || filesChecked(skill)) &&
     !skill.permissions.some((permission) => f.avoid.includes(permission.id)) &&
     (!f.savedOnly || saved.includes(skill.slug))
   );
@@ -86,7 +86,7 @@ export function countOptions(skills: Skill[], f: Filters, saved?: readonly strin
   return {
     worksWith: Object.fromEntries(AGENTS.map((a) => [a.id, count({ worksWith: [a.id] })])) as Record<AgentId, number>,
     price: { any: count({ price: "any" }), free: count({ price: "free" }), paid: count({ price: "paid" }) },
-    verified: count({ verifiedOnly: true }),
+    checked: count({ checkedOnly: true }),
     categories: Object.fromEntries(CATEGORIES.map((c) => [c.id, count({ categories: [c.id] })])) as Record<
       CategoryId,
       number
@@ -113,7 +113,7 @@ export const activeFilters = (f: Filters): ActiveFilter[] => [
     without: { worksWith: drop(f.worksWith, id) },
   })),
   ...(f.price === "any" ? [] : [{ key: "price", label: f.price === "free" ? "Free" : "Paid", without: { price: "any" as const } }]),
-  ...(f.verifiedOnly ? [{ key: "verified", label: "Verified only", without: { verifiedOnly: false } }] : []),
+  ...(f.checkedOnly ? [{ key: "checked", label: "Files checked", without: { checkedOnly: false } }] : []),
 ];
 
 /** For an empty list: the single things to give up that would bring results back, best first. */
@@ -143,7 +143,7 @@ export function parseFilters(params: URLSearchParams): Filters {
     worksWith: pick(params.get("works"), AGENTS),
     categories: pick(params.get("category"), CATEGORIES),
     price: price === "free" || price === "paid" ? price : "any",
-    verifiedOnly: params.get("verified") === "1",
+    checkedOnly: params.get("verified") === "1",
     avoid: pick(params.get("avoid"), PERMISSIONS),
     savedOnly: params.get("saved") === "1",
     sort: pick(params.get("sort"), SORTS)[0] ?? "picked",
@@ -158,7 +158,7 @@ export function toQuery(f: Filters) {
   if (f.avoid.length) params.set("avoid", f.avoid.join(","));
   if (f.worksWith.length) params.set("works", f.worksWith.join(","));
   if (f.price !== "any") params.set("price", f.price);
-  if (f.verifiedOnly) params.set("verified", "1");
+  if (f.checkedOnly) params.set("verified", "1");
   if (f.sort !== "picked") params.set("sort", f.sort);
   return params.toString().replaceAll("%2C", ",");
 }

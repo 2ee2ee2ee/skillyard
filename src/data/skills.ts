@@ -26,6 +26,7 @@ function packageOf(slug: string): Package | null {
 export const skills: Skill[] = listing.map(({ publisher, permissions, ...item }) => ({
   ...item,
   author: publishers[publisher],
+  origin: publisher === "skillyard" ? "original" : "copied",
   permissions: permissions as Skill["permissions"],
   category: item.category as Skill["category"],
   license: item.license as Skill["license"],

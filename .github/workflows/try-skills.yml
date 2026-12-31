@@ -1,6 +1,6 @@
 name: Try the skills
 
-# Installs every skill from the live site and uses the ones that need the internet or a browser.
+# Installs and removes every skill from the live site and uses the ones that need the internet or a browser.
 # It runs after each deploy of the site, and when the test itself changes. It needs no secrets and gets no access.
 on:
   workflow_run:
@@ -48,3 +48,25 @@ jobs:
           export PATH="$PWD/venv/bin:$PATH"
           cd repo/tests/live/signup
           python ~/.claude/skills/webapp-testing/scripts/with_server.py --server "npm run dev" --port 5173 -- python ../signup_form.py
+
+  # The same install and remove commands in PowerShell, and the tests of the skills' own scripts.
+  windows:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Get the tests
+        run: git clone --quiet --depth 1 "https://github.com/$GITHUB_REPOSITORY" repo
+      - name: Get Playwright and its browser
+        run: |
+          python -m venv venv
+          venv/Scripts/python -m pip install --quiet playwright
+          venv/Scripts/python -m playwright install chromium
+      - name: Install and remove all skills the way a visitor does
+        run: venv/Scripts/python repo/tests/live/install.py
+      - name: The skills' own scripts
+        if: success() || failure()
+        run: cd repo && python -m unittest discover tests

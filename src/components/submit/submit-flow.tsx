@@ -1,9 +1,9 @@
 "use client";
 
 import { Check } from "lucide-react";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { type Draft, type Errors, emptyDraft, exampleDraft, validate } from "./draft";
+import { SUBMISSIONS_URL } from "@/data/reference";
+import { type Draft, type Errors, emptyDraft, exampleDraft, submissionAddress, validate } from "./draft";
 import { DetailsStep, OwnershipStep, PermissionsStep, ReviewStep } from "./steps";
 
 const STEPS = ["Details", "License and ownership", "Permissions", "Review"];
@@ -13,7 +13,7 @@ export function SubmitFlow() {
   const [draft, setDraft] = useState<Draft>(emptyDraft);
   const [step, setStep] = useState(0);
   const [errors, setErrors] = useState<Errors>({});
-  const [sent, setSent] = useState(false);
+  const [opened, setOpened] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
 
@@ -22,10 +22,10 @@ export function SubmitFlow() {
     if (!moved.current) return;
     heading.current?.focus({ preventScroll: true });
     heading.current?.scrollIntoView({ block: "start" });
-  }, [step, sent]);
+  }, [step, opened]);
 
   // Leaving or reloading would lose what was typed, so let the browser ask first.
-  const dirty = !sent && JSON.stringify(draft) !== JSON.stringify(emptyDraft());
+  const dirty = JSON.stringify(draft) !== JSON.stringify(emptyDraft());
   useEffect(() => {
     if (!dirty) return;
     const warn = (event: BeforeUnloadEvent) => event.preventDefault();
@@ -59,42 +59,51 @@ export function SubmitFlow() {
       return;
     }
     if (step < REVIEW) return goTo(step + 1);
+    // Called straight from the press, so browsers let the new tab open. If one doesn't, the next page has a link.
+    window.open(submissionAddress(draft), "_blank", "noopener,noreferrer");
     moved.current = true;
-    setSent(true); // Mock: a real build would upload the package here.
+    setOpened(true);
   };
 
-  if (sent) {
+  if (opened) {
     return (
       <div className="max-w-2xl">
         <h1 ref={heading} tabIndex={-1} className="font-display text-3xl outline-none sm:text-5xl">
-          {draft.name.trim()} is ready for its checks
+          Finish on GitHub
         </h1>
-        <p className="mt-5 text-lg text-soft">
-          This is where the prototype stops. Nothing was uploaded and the skill isn&apos;t listed. In the finished
-          directory, these would come next:
+        <p className="mt-5 text-lg">
+          GitHub opened in a new tab with your answers. Nothing is sent until you tick the two boxes there and press Create.
         </p>
-        <ol className="mt-6 list-decimal space-y-3 pl-6 marker:font-bold">
-          <li>A script checks every file for undeclared network use, commands, password lookups and hidden text.</li>
-          <li>Someone compares the files with the place you say they come from.</li>
-          <li>The package gets a fingerprint, so nobody can change it without being noticed.</li>
-          <li>The skill is listed, with the Verified badge.</li>
+        <h2 className="mt-8 text-xl">What happens after that</h2>
+        <ol className="mt-3 list-decimal space-y-3 pl-6 marker:font-bold">
+          <li>A script reads the files behind your link, without running them, and answers under your issue, usually within a few minutes.</li>
+          <li>If something needs fixing, the answer says what. Fix it, comment <code>/check</code>, and it looks again.</li>
+          <li>When the checks pass, a person reads the skill and decides whether to list it. The decision appears under the same issue.</li>
         </ol>
         <div className="mt-8 flex flex-wrap gap-3">
-          <Link href="/skills" className="btn btn-main">
-            Browse skills
-          </Link>
+          <a href={submissionAddress(draft)} target="_blank" rel="noreferrer" className="btn btn-main">
+            Open GitHub again
+          </a>
+          <button type="button" className="btn btn-quiet" onClick={() => setOpened(false)}>
+            Back to my answers
+          </button>
           <button
             type="button"
             className="btn btn-quiet"
             onClick={() => {
               setDraft(emptyDraft());
-              setSent(false);
+              setOpened(false);
               goTo(0);
             }}
           >
             Submit another skill
           </button>
         </div>
+        <p className="mt-6">
+          <a href={SUBMISSIONS_URL} className="text-link">
+            See all submissions
+          </a>
+        </p>
       </div>
     );
   }
@@ -104,7 +113,7 @@ export function SubmitFlow() {
   return (
     <>
       <h1 className="font-display text-3xl sm:text-5xl">Submit a skill</h1>
-      <p className="mt-3 max-w-[62ch] text-soft">This form is a demo of how submitting will work. Nothing you enter is sent or kept.</p>
+      <p className="mt-3 max-w-[62ch] text-soft">Anyone can. A script checks the files, and a person decides what is listed. You need the skill in a public GitHub repository and a GitHub account to send it. Nothing leaves this page before the last step.</p>
       <div className="mt-6 grid items-start gap-8 lg:grid-cols-[14.5rem_minmax(0,46rem)] lg:gap-14">
         <ol className="flex gap-2 lg:flex-col lg:gap-1" aria-label="Steps">
           {STEPS.map((label, index) => (
@@ -158,7 +167,7 @@ export function SubmitFlow() {
           {step === 0 && <DetailsStep {...props} />}
           {step === 1 && <OwnershipStep {...props} />}
           {step === 2 && <PermissionsStep {...props} />}
-          {step === REVIEW && <ReviewStep draft={draft} goTo={goTo} />}
+          {step === REVIEW && <ReviewStep draft={draft} errors={errors} goTo={goTo} />}
 
           <div className="flex flex-wrap gap-3 border-t border-line pt-6">
             {step > 0 && (
@@ -167,7 +176,7 @@ export function SubmitFlow() {
               </button>
             )}
             <button type="submit" className="btn btn-main">
-              {step === REVIEW ? "Submit skill" : "Continue"}
+              {step === REVIEW ? "Continue on GitHub" : "Continue"}
             </button>
           </div>
         </form>

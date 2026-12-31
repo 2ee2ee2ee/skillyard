@@ -3,8 +3,8 @@
 import { Check, Copy, Download } from "lucide-react";
 import { useState } from "react";
 import { useCopy } from "@/components/copy-block";
-import { AGENTS, agentInfo } from "@/data/reference";
-import { rememberAgent, useAgent } from "@/lib/remembered";
+import { AGENTS } from "@/data/reference";
+import { SYSTEMS, rememberAgent, rememberSystem, useAgent, useSystem } from "@/lib/remembered";
 import { downloadUrl, formatSize, installCommand } from "@/lib/skill";
 import type { Package, Skill } from "@/lib/types";
 
@@ -18,19 +18,30 @@ export function InstallPanel({ skill, pack }: { skill: Skill; pack: Package }) {
   const remembered = useAgent();
   // Start with the agent chosen last time, if this skill works with it.
   const agent = (agents.find((option) => option.id === remembered) ?? agents[0]).id;
+  const system = useSystem();
+  const terminal = SYSTEMS.find((option) => option.id === system)!.terminal;
   const [accepted, setAccepted] = useState(false);
-  const command = installCommand(pack, agent);
+  const command = installCommand(pack, agent, system);
   const { state: copied, copy } = useCopy(command);
-  const home = `${agentInfo(agent).folder}/${skill.slug}`;
 
   return (
     <>
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-xl">Install</h2>
+      <h2 className="text-xl">Install</h2>
+      <div className="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-2 max-[24rem]:grid-cols-1">
         <span className="flex items-center gap-2">
-          <label htmlFor="agent">for</label>
-          <select id="agent" className="field agent-field" value={agent} onChange={(event) => rememberAgent(event.target.value)}>
+          <label htmlFor="agent" className="min-w-6">for</label>
+          <select id="agent" className="field agent-field min-w-0 flex-1" value={agent} onChange={(event) => rememberAgent(event.target.value)}>
             {agents.map((option) => (
+              <option key={option.id} value={option.id}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </span>
+        <span className="flex items-center gap-2">
+          <label htmlFor="system" className="min-w-6">on</label>
+          <select id="system" className="field agent-field min-w-0 flex-1" value={system} onChange={(event) => rememberSystem(event.target.value)}>
+            {SYSTEMS.map((option) => (
               <option key={option.id} value={option.id}>
                 {option.label}
               </option>
@@ -70,9 +81,9 @@ export function InstallPanel({ skill, pack }: { skill: Skill; pack: Package }) {
         ) : copied === "failed" ? (
           "Your browser blocked copying. Select the command and copy it yourself."
         ) : copied === "copied" ? (
-          <>Paste it into Terminal. To remove the skill later, delete {home}.</>
+          <>Paste it into {terminal} and press Enter. Then start your agent again.</>
         ) : (
-          <>The command is for macOS and Linux. On Windows, unpack the .zip into {agentInfo(agent).folder.slice(2)} in your user folder.</>
+          <>The command is for {terminal}. Further down is <a href="#remove" className="underline underline-offset-2">how to remove it</a>.</>
         )}
       </p>
     </>

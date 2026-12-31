@@ -3,7 +3,6 @@ import "@fontsource-variable/archivo/wdth.css";
 import "@fontsource-variable/jetbrains-mono";
 import "@fontsource/dela-gothic-one/latin.css";
 import "./globals.css";
-import { DemoNotice } from "@/components/demo-notice";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SITE_NAME } from "@/data/reference";
@@ -26,7 +25,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
-        <DemoNotice />
         <SiteHeader />
         <main id="main" className="flex-1">
           {children}

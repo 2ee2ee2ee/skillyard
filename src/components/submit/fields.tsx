@@ -32,7 +32,7 @@ export function Field({
     <div>
       <label htmlFor={id} className="mb-1.5 block font-bold">
         {label}
-        {hint && <span className="block font-normal text-soft">{hint}</span>}
+        {hint && <span className="block font-normal text-soft [overflow-wrap:anywhere]">{hint}</span>}
       </label>
       {children}
       <ErrorText id={id} errors={errors} />

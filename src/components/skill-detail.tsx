@@ -2,6 +2,7 @@ import { CircleCheck, Clock, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { PromptBlock } from "@/components/copy-block";
 import { InstallPanel } from "@/components/install-panel";
+import { PlainWords } from "@/components/plain-words";
 import { Hung, SkillPrint } from "@/components/print";
 import { ReportButton } from "@/components/report-button";
 import { SaveButton } from "@/components/save-button";
@@ -10,7 +11,7 @@ import { TrustStatus } from "@/components/trust-status";
 import { AGENTS, categoryInfo } from "@/data/reference";
 import { skills } from "@/data/skills";
 import { directoryLink } from "@/lib/search";
-import { formatDate, formatPrice, formatSize } from "@/lib/skill";
+import { formatDate, formatPrice, formatSize, isTried } from "@/lib/skill";
 import type { Skill } from "@/lib/types";
 
 /** `skillMd` is the file the agent reads, word for word. */
@@ -41,7 +42,7 @@ export function SkillDetail({ skill, skillMd }: { skill: Skill; skillMd: string 
               {skill.author.name}
             </Link>
           </span>
-          <TrustStatus skill={skill} />
+          <TrustStatus skill={skill} full />
           <span className="font-semibold">{formatPrice(skill.price)}</span>
           {skill.author.url && (
             <a href={skill.author.url} className="text-link inline-flex items-center gap-1.5 py-1">
@@ -69,11 +70,13 @@ export function SkillDetail({ skill, skillMd }: { skill: Skill; skillMd: string 
         </SkillLabel>
         <div className="mt-3 flex flex-wrap gap-3">
           <SaveButton skill={skill} wide />
-          <ReportButton skillName={skill.name} />
+          <ReportButton skill={skill} />
         </div>
       </aside>
 
       <div className="min-w-0 space-y-12 lg:col-start-1">
+        <PlainWords skill={skill} />
+
         <section aria-labelledby="readme" className="prose">
           <h2 id="readme" className="font-display mb-4 text-2xl">
             README
@@ -132,7 +135,6 @@ export function SkillDetail({ skill, skillMd }: { skill: Skill; skillMd: string 
             </div>
           </dl>
           <p className="mt-3 max-w-[62ch] text-soft">
-            {skill.tried ? `${skill.tried} ` : ""}
             Codex, Gemini CLI and Cursor document support for this file format, and nobody has tried it there yet.
           </p>
           <ul aria-label="Tags" className="mt-5 flex flex-wrap gap-2">
@@ -204,45 +206,73 @@ function nearby(skill: Skill) {
   ].slice(0, 6);
 }
 
+/** Three separate facts, each with the version it is about, so that none of them stands in for another. */
 function SecuritySection({ skill }: { skill: Skill }) {
   const pack = skill.package;
+  const [source, ...checks] = pack?.checks ?? [];
   return (
     <section aria-labelledby="security">
-      <h2 id="security" className="font-display mb-4 text-2xl">
-        Security
+      <h2 id="security" className="font-display text-2xl">
+        What we know about it
       </h2>
-      <div className="rounded-lg bg-panel p-5 sm:p-6">
-        <h3 className={`flex items-center gap-2.5 text-lg ${pack ? "text-ok" : "text-label"}`}>
-          {pack ? <CircleCheck size={22} aria-hidden="true" /> : <Clock size={22} aria-hidden="true" />}
-          {pack ? "File checks passed" : "Not checked yet"}
-        </h3>
-        {pack && (
-          <>
-            <p className="mt-1 text-soft">
-              Version {skill.version}, checked {formatDate(pack.checkedOn)}
-            </p>
-            <dl className="mt-4">
-              {pack.checks.map((check) => (
+      <p className="mt-2 mb-4 max-w-[62ch] text-soft">Three separate things. Passing one says nothing about the others.</p>
+      <div className="space-y-6 rounded-lg bg-panel p-5 sm:p-6">
+        {source && (
+          <Fact good title={skill.origin === "original" ? "Source: written for this site" : "Source: copied unchanged"} about={`Version ${skill.version}`}>
+            <p className="[overflow-wrap:anywhere]">{source.detail}</p>
+          </Fact>
+        )}
+
+        <Fact
+          good={pack !== null}
+          title={pack ? "Files: checks passed" : "Not checked yet"}
+          about={pack ? `Version ${skill.version}, checked ${formatDate(pack.checkedOn)}` : `Version ${skill.version}`}
+        >
+          {pack && (
+            <dl>
+              {checks.map((check) => (
                 <div key={check.name} className="grid gap-x-6 border-t border-line py-2.5 sm:grid-cols-[11rem_minmax(0,1fr)]">
-                  <dt className="font-semibold">{check.name}</dt>
-                  <dd className="text-soft [overflow-wrap:anywhere]">{check.detail}</dd>
+                  <dt className="font-semibold text-ink">{check.name}</dt>
+                  <dd className="[overflow-wrap:anywhere]">{check.detail}</dd>
                 </div>
               ))}
               <div className="grid gap-x-6 border-t border-line py-2.5 sm:grid-cols-[11rem_minmax(0,1fr)]">
-                <dt className="font-semibold">Fingerprint</dt>
-                <dd className="text-soft">
+                <dt className="font-semibold text-ink">Fingerprint</dt>
+                <dd>
                   <code className="[overflow-wrap:anywhere]">{pack.sha256}</code>
                   <span className="mt-1 block">SHA-256 of {pack.file}, {formatSize(pack.bytes)}. The install command compares it for you.</span>
                 </dd>
               </div>
             </dl>
-          </>
-        )}
+          )}
+        </Fact>
+
+        <Fact
+          good={isTried(skill)}
+          title={isTried(skill) ? "Use: tried in Claude Code" : "Use: this version hasn't been tried"}
+          about={skill.tried ? `Version ${skill.tried.version}` : `Version ${skill.version}`}
+        >
+          {skill.tried && <p>{skill.tried.text}</p>}
+        </Fact>
       </div>
       <p className="mt-3 max-w-[68ch] text-soft">
-        These checks look for known patterns. They aren&apos;t antivirus, and the package isn&apos;t signed by its
-        publisher. An agent can still misread instructions, so watch what it does the first time.
+        The file checks look for known patterns. They aren&apos;t antivirus. The fingerprint shows that your download is
+        the file we checked, not who wrote it or that it is harmless, and the package isn&apos;t signed by its publisher.
+        An agent can still misread instructions, so watch what it does the first time.
       </p>
     </section>
+  );
+}
+
+function Fact({ good, title, about, children }: { good: boolean; title: string; about: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <h3 className={`flex items-center gap-2.5 text-lg ${good ? "text-ok" : "text-label"}`}>
+        {good ? <CircleCheck size={22} aria-hidden="true" /> : <Clock size={22} aria-hidden="true" />}
+        {title}
+      </h3>
+      <p className="mt-1 mb-2">{about}</p>
+      <div className="text-soft">{children}</div>
+    </div>
   );
 }

@@ -883,7 +883,9 @@
 
   /* The install command: long lines scroll instead of breaking in the middle of an address. */
   .command {
-    overflow-x: auto;
+    overflow: auto;
+    /* The one for Windows is longer. The list of access above it has to stay readable. */
+    max-height: 8.5rem;
     scrollbar-width: thin;
     scrollbar-color: rgb(20 38 43 / 0.55) transparent;
     margin-top: 0.5rem;

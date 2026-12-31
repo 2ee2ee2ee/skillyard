@@ -1,4 +1,5 @@
-import { permissionInfo } from "@/data/reference";
+import { REPO_URL, agentInfo, categoryInfo, permissionInfo } from "@/data/reference";
+import { MAX_ADDRESS, issueAddress, parseSkillLink, writePermissions } from "@/lib/intake.mjs";
 import type { AgentId, CategoryId, LicenseId, PermissionId, Skill } from "@/lib/types";
 
 export interface DraftPermission {
@@ -15,17 +16,13 @@ export interface Draft {
   version: string;
   tags: string;
   worksWith: AgentId[];
-  paid: boolean;
-  price: string;
-  /** Only the name and size are kept. The file itself is never read. */
-  file: { name: string; size: number } | null;
+  /** The folder with SKILL.md in it, in a public GitHub repository. */
+  link: string;
   license: LicenseId | "";
   holder: string;
   origin: "own" | "mixed" | "";
   sources: string;
-  ownsRights: boolean;
   permissions: Record<PermissionId, DraftPermission>;
-  permissionsComplete: boolean;
 }
 
 export type Errors = Record<string, string>;
@@ -40,19 +37,15 @@ export const emptyDraft = (): Draft => ({
   version: "1.0.0",
   tags: "",
   worksWith: [],
-  paid: false,
-  price: "",
-  file: null,
+  link: "",
   license: "",
   holder: "",
   origin: "",
   sources: "",
-  ownsRights: false,
   permissions: { read: off(), write: off(), network: off(), shell: off(), secrets: off(), browser: off() },
-  permissionsComplete: false,
 });
 
-/** Fills in every answer except the two declarations, which stay with the person. */
+/** An example to click through. Its link leads nowhere, so sending it would only bring back a failed check. */
 export const exampleDraft = (): Draft => ({
   ...emptyDraft(),
   name: "Glossary Gardener",
@@ -62,7 +55,7 @@ export const exampleDraft = (): Draft => ({
   version: "1.0.0",
   tags: "docs, terminology",
   worksWith: ["claude-code", "codex-cli"],
-  file: { name: "glossary-gardener-1.0.0.zip", size: 18432 },
+  link: "https://github.com/your-name/your-skills/tree/main/skills/glossary-gardener",
   license: "MIT",
   holder: "Fern Street Studio",
   origin: "own",
@@ -82,29 +75,23 @@ export const splitList = (text: string) => [
   ),
 ];
 
-const MAX_FILE = 20 * 1024 * 1024;
-
 /** Keys are the ids of the fields they belong to, so the first one can take focus. */
 export function validate(step: number, d: Draft): Errors {
   const e: Errors = {};
   if (step === 0) {
+    if (!parseSkillLink(d.link)) e.link = "Paste the address of a folder on github.com, like the example.";
     if (!/[a-z0-9]/i.test(d.name)) e.name = "Give your skill a name.";
     if (!/[a-z0-9]/i.test(d.publisher)) e.publisher = "Say who is publishing it.";
     if (!d.summary.trim()) e.summary = "Describe what it does in one sentence.";
     if (!d.category) e.category = "Choose a category.";
     if (!/^\d+\.\d+\.\d+$/.test(d.version.trim())) e.version = "Use three numbers, like 1.0.0.";
     if (d.worksWith.length === 0) e.worksWith = "Choose at least one agent.";
-    if (d.paid && !(Number(d.price) >= 1 && Number(d.price) <= 999)) e.price = "Enter a price from 1 to 999.";
-    if (!d.file) e.file = "Choose the .zip package.";
-    else if (!/\.zip$/i.test(d.file.name)) e.file = "The package has to be a .zip file.";
-    else if (d.file.size > MAX_FILE) e.file = "The package has to be 20 MB or smaller.";
   }
   if (step === 1) {
     if (!d.license) e.license = "Choose a license.";
     if (!d.holder.trim()) e.holder = "Name the person or company that owns the copyright.";
     if (!d.origin) e.origin = "Say where the content comes from.";
     if (d.origin === "mixed" && !d.sources.trim()) e.sources = "List each source and its license.";
-    if (!d.ownsRights) e.ownsRights = "You need to confirm this before you can submit.";
   }
   if (step === 2) {
     for (const [id, p] of Object.entries(d.permissions) as [PermissionId, DraftPermission][]) {
@@ -112,7 +99,9 @@ export function validate(step: number, d: Draft): Errors {
       if (splitList(p.scope).length === 0) e[`${id}-scope`] = `${permissionInfo(id).scopeLabel}? List at least one.`;
       if (!p.reason.trim()) e[`${id}-reason`] = "Say why the skill needs this.";
     }
-    if (!d.permissionsComplete) e.permissionsComplete = "You need to confirm this before you can submit.";
+  }
+  if (step === 3 && submissionAddress(d).length > MAX_ADDRESS) {
+    e.tooLong = "This is too long to hand over to GitHub. Shorten the reasons or the sources.";
   }
   return e;
 }
@@ -123,6 +112,28 @@ export const slugify = (text: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
+const declared = (d: Draft) =>
+  (Object.entries(d.permissions) as [PermissionId, DraftPermission][])
+    .filter(([, p]) => p.on)
+    .map(([id, p]) => ({ id, scope: splitList(p.scope), reason: p.reason.trim().replaceAll("\n", " ") }));
+
+/** Opens a new issue on GitHub with every answer filled in. The person sends it there, from their own account. */
+export const submissionAddress = (d: Draft) =>
+  issueAddress(REPO_URL, "submit-skill.yml", `Submit: ${d.name.trim()}`, {
+    link: d.link.trim(),
+    name: d.name.trim(),
+    publisher: d.publisher.trim(),
+    summary: d.summary.trim().replaceAll("\n", " "),
+    category: d.category && categoryInfo(d.category).label,
+    version: d.version.trim(),
+    works_with: d.worksWith.map((id) => agentInfo(id).label).join(", "),
+    tags: splitList(d.tags).join(", "),
+    license: d.license,
+    holder: d.holder.trim(),
+    sources: d.origin === "mixed" ? d.sources.trim() : "",
+    permissions: writePermissions(declared(d)),
+  });
+
 /** The listing this draft would become. It has no package, so it shows as not checked yet. */
 export function toSkill(d: Draft): Skill {
   const today = new Date().toLocaleDateString("en-CA");
@@ -131,6 +142,8 @@ export function toSkill(d: Draft): Skill {
     name: d.name.trim(),
     author: { handle: slugify(d.publisher), name: d.publisher.trim() },
     summary: d.summary.trim(),
+    origin: "submitted",
+    plain: "",
     about: "",
     prompt: "",
     outputs: [],
@@ -140,10 +153,8 @@ export function toSkill(d: Draft): Skill {
     tags: splitList(d.tags),
     worksWith: d.worksWith,
     license: d.license as LicenseId,
-    price: d.paid ? Number(d.price) : 0,
-    permissions: (Object.entries(d.permissions) as [PermissionId, DraftPermission][])
-      .filter(([, p]) => p.on)
-      .map(([id, p]) => ({ id, scope: splitList(p.scope), reason: p.reason.trim() })),
+    price: 0,
+    permissions: declared(d),
     version: d.version.trim(),
     updated: today,
     changes: ["First release."],

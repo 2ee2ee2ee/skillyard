@@ -1,0 +1,27 @@
+name: Report a skill
+description: Something is wrong with a skill that is listed on Skillyard.
+title: "Report: "
+labels: [report]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue is public**, with your GitHub name on it. Leave out passwords, keys and anything private.
+  - type: input
+    id: skill
+    attributes:
+      label: Skill
+      description: Its name and version, as its page shows them.
+    validations:
+      required: true
+  - type: input
+    id: reason
+    attributes:
+      label: What's wrong
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: What happened, and how somebody else can see it too.

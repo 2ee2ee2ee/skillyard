@@ -140,10 +140,10 @@ export function Directory({ skills }: { skills: Skill[] }) {
             <fieldset>
               <legend className="mb-1 font-bold">Trust</legend>
               <Choice
-                label="Verified only"
-                count={counts.verified}
-                checked={filters.verifiedOnly}
-                onChange={() => update({ verifiedOnly: !filters.verifiedOnly })}
+                label="Files checked"
+                count={counts.checked}
+                checked={filters.checkedOnly}
+                onChange={() => update({ checkedOnly: !filters.checkedOnly })}
               />
             </fieldset>
             <button type="button" className="btn btn-main sm:col-span-3 sm:justify-self-start" onClick={() => setOpen(false)}>

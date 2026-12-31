@@ -1,6 +1,7 @@
 import { SkillCard } from "@/components/skill-card";
 import { SkillLabel } from "@/components/skill-label";
 import { AGENTS, CATEGORIES, LICENSES, PERMISSIONS } from "@/data/reference";
+import { DECLARATIONS } from "@/lib/intake.mjs";
 import type { CategoryId, LicenseId } from "@/lib/types";
 import { type Draft, type DraftPermission, type Errors, toSkill } from "./draft";
 import { ErrorText, Field, Tick, invalid } from "./fields";
@@ -14,6 +15,24 @@ export interface StepProps {
 export function DetailsStep({ draft, errors, update }: StepProps) {
   return (
     <>
+      <Field
+        id="link"
+        label="Link to the skill on GitHub"
+        hint="The folder with SKILL.md in it, in a public repository, for example https://github.com/you/skills/tree/main/tide-table"
+        errors={errors}
+      >
+        <input
+          type="url"
+          className="field"
+          maxLength={400}
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          value={draft.link}
+          onChange={(event) => update({ link: event.target.value })}
+          {...invalid("link", errors)}
+        />
+      </Field>
       <Field id="name" label="Skill name" errors={errors}>
         <input
           className="field"
@@ -102,57 +121,6 @@ export function DetailsStep({ draft, errors, update }: StepProps) {
         </div>
         <ErrorText id="worksWith" errors={errors} />
       </fieldset>
-
-      <fieldset>
-        <legend className="mb-1 font-bold">Price</legend>
-        <div className="flex gap-8">
-          <Tick id="price-free" type="radio" name="paid" checked={!draft.paid} onChange={() => update({ paid: false })}>
-            Free
-          </Tick>
-          <Tick id="price-paid" type="radio" name="paid" checked={draft.paid} onChange={() => update({ paid: true })}>
-            Paid
-          </Tick>
-        </div>
-        {draft.paid && (
-          <div className="mt-2 max-w-48">
-            <Field id="price" label="Price in US dollars" errors={errors}>
-              <input
-                type="number"
-                inputMode="numeric"
-                min={1}
-                max={999}
-                className="field"
-                value={draft.price}
-                onChange={(event) => update({ price: event.target.value })}
-                {...invalid("price", errors)}
-              />
-            </Field>
-          </div>
-        )}
-      </fieldset>
-
-      <Field
-        id="file"
-        label="Package"
-        hint="A .zip file up to 20 MB. This prototype only notes its name and size, and doesn't upload it."
-        errors={errors}
-      >
-        <input
-          type="file"
-          accept=".zip,application/zip"
-          className="field file:mr-3 file:rounded file:border-0 file:bg-raised file:px-3 file:py-1 file:text-ink"
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            if (file) update({ file: { name: file.name, size: file.size } });
-          }}
-          {...invalid("file", errors)}
-        />
-        {draft.file && (
-          <p className="mt-1.5">
-            Using {draft.file.name} ({Math.max(1, Math.round(draft.file.size / 1024)).toLocaleString("en-CA")} KB)
-          </p>
-        )}
-      </Field>
     </>
   );
 }
@@ -160,7 +128,12 @@ export function DetailsStep({ draft, errors, update }: StepProps) {
 export function OwnershipStep({ draft, errors, update }: StepProps) {
   return (
     <>
-      <Field id="license" label="License" errors={errors}>
+      <Field
+        id="license"
+        label="License"
+        hint="Its full text has to be in the skill's folder or at the top of the repository."
+        errors={errors}
+      >
         <select
           className="field"
           value={draft.license}
@@ -170,7 +143,7 @@ export function OwnershipStep({ draft, errors, update }: StepProps) {
           <option value="" disabled>
             Choose one
           </option>
-          {Object.entries(LICENSES).map(([id, license]) => (
+          {Object.entries(LICENSES).filter(([id]) => id !== "Commercial").map(([id, license]) => (
             <option key={id} value={id}>
               {license.name[0].toUpperCase() + license.name.slice(1)}
             </option>
@@ -202,28 +175,21 @@ export function OwnershipStep({ draft, errors, update }: StepProps) {
           <textarea
             rows={3}
             className="field"
+            maxLength={600}
             value={draft.sources}
             onChange={(event) => update({ sources: event.target.value })}
             {...invalid("sources", errors)}
           />
         </Field>
       )}
-      <div className="border-t border-line pt-4">
-        <Tick id="ownsRights" checked={draft.ownsRights} onChange={(ownsRights) => update({ ownsRights })} errors={errors}>
-          I own this skill or have permission to publish it under this license, and it contains no copied proprietary text
-          or code.
-        </Tick>
-      </div>
     </>
   );
 }
 
 export function PermissionsStep({ draft, errors, update }: StepProps) {
-  // A changed answer needs a fresh confirmation.
   const change = (id: keyof Draft["permissions"], patch: Partial<DraftPermission>) =>
     update({
       permissions: { ...draft.permissions, [id]: { ...draft.permissions[id], ...patch } },
-      permissionsComplete: false,
     });
 
   return (
@@ -245,6 +211,7 @@ export function PermissionsStep({ draft, errors, update }: StepProps) {
                   <Field id={`${id}-scope`} label={scopeLabel} hint={`Separate with commas, for example ${scopeHint}`} errors={errors}>
                     <input
                       className="field"
+                      maxLength={200}
                       autoCapitalize="none"
                       autoCorrect="off"
                       spellCheck={false}
@@ -268,23 +235,15 @@ export function PermissionsStep({ draft, errors, update }: StepProps) {
           );
         })}
       </div>
-      <Tick
-        id="permissionsComplete"
-        checked={draft.permissionsComplete}
-        onChange={(permissionsComplete) => update({ permissionsComplete })}
-        errors={errors}
-      >
-        This list is complete. The skill makes no hidden network calls and doesn&apos;t collect credentials.
-      </Tick>
     </>
   );
 }
 
-export function ReviewStep({ draft, goTo }: { draft: Draft; goTo: (step: number) => void }) {
+export function ReviewStep({ draft, errors, goTo }: { draft: Draft; errors: Errors; goTo: (step: number) => void }) {
   const skill = toSkill(draft);
   return (
     <>
-      <p className="text-soft">This is what people will see. The badge stays off until the files have been checked.</p>
+      <p className="text-soft">This is what people will see. It says &ldquo;Not checked yet&rdquo; because the check comes after you send it.</p>
       <div className="grid items-start gap-5 md:grid-cols-2">
         <SkillCard skill={skill} preview />
         <SkillLabel
@@ -307,6 +266,19 @@ export function ReviewStep({ draft, goTo }: { draft: Draft; goTo: (step: number)
             {label}
           </button>
         ))}
+      </div>
+      <div className="border-t border-line pt-4">
+        <h3 className="font-bold">Sending it</h3>
+        <p className="mt-1">
+          The next button opens GitHub with these answers filled in. You need a GitHub account, and what you send is
+          public, with your GitHub name on it. GitHub asks you to confirm two things:
+        </p>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-soft marker:text-edge">
+          {DECLARATIONS.map((text) => (
+            <li key={text}>{text}</li>
+          ))}
+        </ul>
+        <ErrorText id="tooLong" errors={errors} />
       </div>
     </>
   );

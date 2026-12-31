@@ -1,0 +1,53 @@
+name: Check a submission
+
+# Reads a submitted skill and answers under its issue. Nothing in the issue or in the skill is ever run, and no text
+# from either reaches the shell: the script takes both from GitHub as data. The token can write to issues and nothing else.
+on:
+  issues:
+    types: [opened, edited, reopened]
+  issue_comment:
+    types: [created]
+  push:
+    branches: [main]
+    paths: ["scripts/*.mjs", "src/lib/intake.mjs", "tests/live/submission.md", ".github/workflows/check-submission.yml"]
+
+permissions: {}
+
+jobs:
+  check:
+    # A comment starts it only as "/check", from the person who submitted the skill or the owner of this repository.
+    if: >-
+      github.event_name != 'push'
+      && !github.event.issue.pull_request
+      && github.event.issue.state == 'open'
+      && contains(github.event.issue.labels.*.name, 'submission')
+      && (github.event_name == 'issues'
+        || (startsWith(github.event.comment.body, '/check')
+          && (github.event.comment.user.id == github.event.issue.user.id
+            || github.event.comment.author_association == 'OWNER')))
+    concurrency:
+      group: submission-${{ github.event.issue.number }}
+    permissions:
+      issues: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Get the script
+        run: git clone --quiet --depth 1 "https://github.com/$GITHUB_REPOSITORY" site
+      - name: Read the skill and answer
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node site/scripts/check-submission.mjs
+
+  # When the script changes, try it on a real public skill. This writes nothing anywhere.
+  try:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Get the script
+        run: git clone --quiet --depth 1 "https://github.com/$GITHUB_REPOSITORY" site
+      - name: Check a real skill, without an issue
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node site/scripts/check-submission.mjs --print site/tests/live/submission.md

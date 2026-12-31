@@ -19,8 +19,8 @@ const TASKS = [
 const CHECKS = [
   {
     art: "check-verified",
-    name: "Verified",
-    text: "We know where the files came from, they passed the file checks, and the download has a fingerprint. Miss one and there is no badge.",
+    name: "Source",
+    text: "Each page says whether the skill was written here or copied, and from which commit. Copied files have to match that commit byte for byte.",
   },
   {
     art: "check-scan",
@@ -35,7 +35,7 @@ const CHECKS = [
   {
     art: "check-report",
     name: "Reports",
-    text: "Every skill page has a report button. It is still a demo: you can fill it in, and nobody receives it.",
+    text: "Every skill page has a report button. It opens a public report on GitHub, which you send from your own account and which gets its answer there.",
   },
 ] as const;
 
@@ -152,8 +152,9 @@ export default function HomePage() {
           How checks work
         </h2>
         <p className="mt-3 max-w-[62ch] text-soft">
-          The badge says where a skill came from and that these checks passed. The checks look for patterns and aren&apos;t
-          antivirus, so read what a skill can touch before you install it.
+          Each result is for one version, and no badge stands for all of them. A page also says which version somebody has
+          really used. The checks look for patterns and aren&apos;t antivirus, so read what a skill can touch before you
+          install it.
         </p>
         <dl className="mt-8 grid gap-x-12 gap-y-9 md:grid-cols-2">
           {CHECKS.map(({ art, name, text }) => (
