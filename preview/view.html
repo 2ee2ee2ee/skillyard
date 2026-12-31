@@ -1,5 +1,5 @@
-<!doctype html><meta name="robots" content="noindex"><title>Preview frames</title><style>body{margin:0;background:#888;display:flex;gap:12px;align-items:flex-start}iframe{border:0;flex:none;background:#fff}</style><body><script>
+<!doctype html><meta name="robots" content="noindex"><title>Preview frames</title><style>body{margin:0;background:#888;display:flex;gap:12px;align-items:flex-start}iframe{border:0;flex:none;background:#fff}</style><body aria-hidden="true"><script>
 const q=new URLSearchParams(location.search);const h=q.get("h")||900;
-(q.get("p")||"/").split("|").forEach((p,i,all)=>{(q.get("w")||"375").split(",").forEach(w=>{const f=document.createElement("iframe");f.src="/skillyard/preview"+p;f.width=w;f.height=h;f.onload=()=>{const y=+(q.get("y")||0);if(y)setTimeout(()=>f.contentWindow.scrollTo({top:y,behavior:"instant"}),400);
-const d=f.contentDocument,e=d.documentElement;document.title+=` | ${p}@${w}: ${e.scrollWidth>e.clientWidth?"OVERFLOW "+e.scrollWidth:"ok"} h=${e.scrollHeight}`};document.body.append(f)})})
+(q.get("p")||"/").split("|").forEach((p,i,all)=>{(q.get("w")||"375").split(",").forEach(w=>{const f=document.createElement("iframe");f.src=(q.get("live")?"/skillyard":"/skillyard/preview")+p;f.width=+w+15;f.height=h;f.onload=()=>{const y=+(q.get("y")||0);if(y)setTimeout(()=>f.contentWindow.scrollTo({top:y,behavior:"instant"}),400);
+const d=f.contentDocument,e=d.documentElement;document.title=document.title.slice(0,150);document.title+=` | ${p}@${w}: ${e.scrollWidth>e.clientWidth?"OVERFLOW "+e.scrollWidth:"ok"} h=${e.scrollHeight}`};document.body.append(f)})})
 </script>
