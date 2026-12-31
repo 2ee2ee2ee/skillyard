@@ -1,6 +1,0 @@
-:HL["/skillyard/preview/_next/static/chunks/2imfqponyka6u.css","style"]
-:HC["/",""]
-3:[["children",{"s":"__PAGE__","h":160}]]
-2:[["children",{"s":{"n":"slug","t":"d","k":"alt-text-bench","s":[]},"h":131168,"c":"$Q3"}]]
-1:[["children",{"s":"skills","h":262208,"c":"$Q2"}]]
-0:{"b":"VehUWCkymFOD_cjK3r9K8","t":{"t":{"s":"","h":262160,"c":"$Q1"}}}
