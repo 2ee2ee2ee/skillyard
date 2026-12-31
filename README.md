@@ -30,6 +30,7 @@ After each deploy, GitHub runs `.github/workflows/try-skills.yml` on Linux and o
 live site, installs the skill with the command it finds there, and then runs Citation Checker against the real Crossref,
 Packing Forecast against the real forecast, and the Webapp Testing example in a real browser. The scripts are in
 `tests/live/`.
+On Windows it installs and removes every skill in both kinds of PowerShell, and runs the scripts' own tests.
 
 ## Run it
 
