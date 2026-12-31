@@ -20,8 +20,11 @@ Each one follows the open SKILL.md format. `skills/upstream.json` records the co
 and each package carries its license. The authors of the copied skills have nothing to do with this site.
 
 The scripts of the original skills need Python 3.9 or newer and no other packages. `npm run test:skills` tests them.
-Citation Checker asks Crossref and doi.org, and Packing Forecast asks Open-Meteo. Their tests use saved replies in the
+Citation Checker asks Crossref and doi.org, and Packing Forecast asks Open-Meteo. Their tests use made-up replies in the
 shape those services document, not the live services.
+
+Every skill was installed with its own command and used on a small project before it was listed. What was tried, and
+what wasn't, is the `tried` line in `skills/listing.json`, and each page shows it.
 
 ## Run it
 
@@ -123,6 +126,13 @@ There are no accounts, database or API.
 
 The site is a yard where prints hang out to dry. Each skill has its own linocut-style print, a small visual joke about
 what it does, on paper in its category's color. Permissions are always yellow tags, and crossing out is always red pencil.
+
+The yard moves like something hung outside. The mouse shakes the print it touches, the line sinks under it, the
+neighbors sway, and quick strokes past the prints make wind. A breeze comes by every ten seconds or so. While the mouse
+is on a print, its picture plays a small act: the owl looks around, the cat winks, the broom sweeps. On a phone the
+prints swing when the line is slid. `src/lib/swing.ts` has the physics, `src/components/use-swing.ts` listens to the
+mouse, and the acts are in `globals.css` under `.act`. All of it stays off for people who ask their system for less
+motion.
 
 The prints are drawn by `scripts/draw-prints.mjs`, which writes `src/art/prints.ts`. To add or change one, edit the
 script and run `node scripts/draw-prints.mjs`. A skill without a print gets a blank sheet.

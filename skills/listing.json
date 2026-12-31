@@ -142,7 +142,7 @@
       { "id": "network", "scope": ["api.crossref.org", "doi.org"], "reason": "Looks up each DOI. It sends the DOI and nothing else from your paper." },
       { "id": "shell", "scope": ["python3 scripts/check_refs.py"], "reason": "Does the looking up and the comparing." }
     ],
-    "tried": "We installed it on December 31, 2026 with the command on this page, and Claude Code found it. The checks ran on saved replies from Crossref. We haven't tried them against the live service.",
+    "tried": "We installed it on December 31, 2026 with the command on this page, and Claude Code found it. The checks ran on made-up replies in the shape Crossref documents. We haven't tried them against the live service.",
     "changes": ["A made-up title that contains a real one is now caught.", "Retracted papers are listed on their own, even when everything else matches.", "It stops early when Crossref can't be reached, and says what to do."]
   },
   {
@@ -254,7 +254,7 @@
       { "id": "network", "scope": ["geocoding-api.open-meteo.com", "api.open-meteo.com"], "reason": "Finds the place and gets its forecast. It sends the place and the dates." },
       { "id": "shell", "scope": ["python3 scripts/forecast.py"], "reason": "Asks for the forecast and prints it." }
     ],
-    "tried": "We installed it on December 31, 2026 with the command on this page, and Claude Code found it. The script ran on saved replies. We haven't tried it against the live weather service.",
+    "tried": "We installed it on December 31, 2026 with the command on this page, and Claude Code found it. The script ran on made-up replies. We haven't tried it against the live weather service.",
     "changes": ["It says so when it has no forecast, and never credits the weather service for a guess.", "No more gaps between the temperature bands."]
   },
   {

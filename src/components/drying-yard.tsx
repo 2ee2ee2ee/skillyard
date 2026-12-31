@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { YARD } from "@/art/prints";
 import { AccessToggles } from "@/components/access-toggles";
 import { Hung, SkillPrint } from "@/components/print";
+import { useSwing } from "@/components/use-swing";
 import { directoryLink } from "@/lib/search";
 import type { PermissionId, Skill } from "@/lib/types";
 
@@ -17,6 +18,8 @@ const TILT = [-3, 2, -1, 4, -2, 1, 3, -4, 1, -2, 3, -1, 2, -3, 4, 1, -2, 3];
 /** Every skill's print on a drying line. Crossing out a kind of access drops the prints that need it. */
 export function DryingYard({ skills }: { skills: Pinned[] }) {
   const [avoid, setAvoid] = useState<PermissionId[]>([]);
+  const yard = useRef<HTMLDivElement>(null);
+  useSwing(yard, avoid);
   const stays = (skill: Pinned) => !skill.access.some((id) => avoid.includes(id));
   const left = skills.filter(stays).length;
   const lines = Array.from({ length: Math.ceil(skills.length / PER_LINE) }, (_, i) =>
@@ -42,7 +45,7 @@ export function DryingYard({ skills }: { skills: Pinned[] }) {
         </div>
       </div>
 
-      <div className="yard">
+      <div ref={yard} className="yard">
         <svg viewBox="0 0 120 120" aria-hidden="true" className="yard-moon">
           <path d={YARD.moon} fill="#3b7f86" />
         </svg>
@@ -76,7 +79,6 @@ export function DryingYard({ skills }: { skills: Pinned[] }) {
                         {
                           "--drop": 4 * t * (1 - t),
                           "--tilt": `${TILT[n % TILT.length]}deg`,
-                          "--n": n,
                         } as React.CSSProperties
                       }
                     >

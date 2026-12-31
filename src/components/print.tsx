@@ -18,11 +18,31 @@ export function Print({ name, paper, className = "" }: { name: PrintName; paper:
       style={{ background: paper }}
     >
       <path d={marks} fill={INKS.k} opacity=".24" transform="translate(-12 -12) scale(1.2)" />
-      {pieces.map(([ink, d], index) => (
-        <path key={index} d={d} fill={INKS[ink]} transform={ink === "k" ? undefined : "translate(1 -.8)"} />
-      ))}
+      <Pieces list={pieces} />
     </svg>
   );
+}
+
+type Piece = (typeof PRINTS)[PrintName]["pieces"][number];
+
+/** Pieces that belong to the same moving part share a group. See .act in globals.css. */
+function Pieces({ list }: { list: Piece[] }) {
+  const groups: { act?: string; pieces: Piece[] }[] = [];
+  for (const piece of list) {
+    const last = groups.at(-1);
+    if (last && last.act === piece[2]) last.pieces.push(piece);
+    else groups.push({ act: piece[2], pieces: [piece] });
+  }
+  return groups.map(({ act, pieces }, index) => {
+    const paths = pieces.map(([ink, d], i) => (
+      <path key={i} d={d} fill={INKS[ink]} transform={ink === "k" ? undefined : "translate(1 -.8)"} />
+    ));
+    return (
+      <g key={index} className={act && `act ${act}`}>
+        {paths}
+      </g>
+    );
+  });
 }
 
 /** A picture with no paper behind it. */

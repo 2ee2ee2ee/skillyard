@@ -65,7 +65,7 @@ function SkillLinks({ current }: { current?: "browse" | "saved" }) {
 /** A luggage tag: what's inside is written on the outside. */
 function TagMark() {
   return (
-    <svg viewBox="0 0 30 36" aria-hidden="true" className="h-8 w-7 -rotate-6 max-[22.4rem]:hidden sm:h-9 sm:w-8">
+    <svg viewBox="0 0 30 36" aria-hidden="true" className="tag-mark h-8 w-7 -rotate-6 max-[22.4rem]:hidden sm:h-9 sm:w-8">
       <path d="M15 9C12 4 17 .6 20.4 3.4" fill="none" stroke="var(--color-ink)" strokeWidth="1.8" />
       <path fill="var(--color-label)" fillRule="evenodd" d="M9.2 5.4 21 5 28 13.2 27.2 34.4 2.6 35 2 13.6ZM15 8.6 12.3 10.4 12.6 13.4 15.2 14.6 17.8 13 17.6 9.8Z" />
       <path fill="var(--color-label-ink)" d="M7 18.8 23 18.2 23 21.4 7 21.8ZM7 25.2 18.6 24.8 18.6 28 7 28.4Z" />

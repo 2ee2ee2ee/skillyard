@@ -105,6 +105,9 @@ const curve = (p0, p1, p2, p3, steps = 9) =>
     return [0, 1].map((k) => u ** 3 * p0[k] + 3 * u * u * t * p1[k] + 3 * u * t * t * p2[k] + t ** 3 * p3[k]);
   });
 
+/** Pieces that move together when the picture comes to life. How they move is in globals.css, under .act. */
+const part = (name, ...pieces) => pieces.map(([ink, d]) => [ink, d, name]);
+
 const art = {
   // A weaver bird working ribbon through a loom.
   "changelog-weaver": () => [
@@ -118,27 +121,28 @@ const art = {
     strip("r", curve([97, 58], [116, 56], [112, 40], [92, 34]), 5, 3),
     poly("k", [[36, 26], [20, 38], [17, 45], [32, 43], [46, 38]]),
     oval("k", 58, 31, 25, 13, -8),
-    oval("k", 80, 21, 11),
-    poly("r", [[89, 17], [104, 25], [88, 27]]),
     poly("w", [[40, 27], [66, 27], [58, 37], [46, 38]]),
     strip("k", [[46, 30], [58, 33]], 2),
-    oval("w", 82, 19, 3),
+    ...part("peck", oval("k", 80, 21, 11), poly("r", [[89, 17], [104, 25], [88, 27]]), oval("w", 82, 19, 3)),
     strip("k", [[56, 42], [55, 48]], 3),
     strip("k", [[66, 41], [67, 48]], 3),
   ],
   // A bloodhound with its nose on a table of cells.
   "systematic-debugging": () => [
     ...[0, 1, 2, 3].flatMap((c) => [0, 1].map((r) => rect((c + r) % 2 ? "w" : "k", 10 + c * 25, 84 + r * 14, 24, 13))),
-    strip("k", curve([20, 50], [4, 40], [8, 20], [20, 16]), 7, 3),
+    ...part("wag", strip("k", curve([20, 50], [4, 40], [8, 20], [20, 16]), 7, 3)),
     poly("r", [[18, 46], [40, 36], [66, 38], [74, 52], [68, 66], [30, 68], [16, 60]]),
     rect("r", 20, 58, 9, 27),
     rect("r", 34, 58, 8, 27),
     rect("r", 58, 58, 9, 27),
-    poly("r", [[62, 38], [82, 34], [98, 50], [108, 68], [106, 80], [92, 80], [78, 66], [66, 60]]),
-    poly("k", [[70, 34], [82, 36], [84, 58], [78, 74], [68, 70], [64, 50]]),
-    oval("k", 104, 77, 7, 6),
-    oval("w", 93, 54, 3.6),
-    oval("k", 94, 55, 1.8),
+    ...part(
+      "sniff",
+      poly("r", [[62, 38], [82, 34], [98, 50], [108, 68], [106, 80], [92, 80], [78, 66], [66, 60]]),
+      poly("k", [[70, 34], [82, 36], [84, 58], [78, 74], [68, 70], [64, 50]]),
+      oval("k", 104, 77, 7, 6),
+      oval("w", 93, 54, 3.6),
+      oval("k", 94, 55, 1.8),
+    ),
     strip("w", [[62, 37], [66, 50], [64, 60]], 4),
   ],
   // A framed landscape on an easel, with a caption slip under it.
@@ -149,7 +153,7 @@ const art = {
     strip("k", [[60, 80], [60, 106]], 5),
     rect("k", 14, 18, 92, 62, -1),
     rect("b", 21, 25, 78, 48, -1),
-    oval("y", 80, 38, 9),
+    ...part("sunrise", oval("y", 80, 38, 9)),
     poly("w", [[21, 73], [44, 38], [62, 73]]),
     poly("k", [[44, 38], [62, 73], [47, 73], [50, 58]]),
     poly("r", [[50, 73], [72, 50], [99, 73]]),
@@ -169,7 +173,7 @@ const art = {
     oval("r", 57, 80, 7, 6),
     poly("r", [[60, 84], [64, 91], [54, 86]]),
     oval("k", 50, 91, 3),
-    poly("y", [[98, 66], [105, 80], [98, 88], [91, 80]]),
+    ...part("drip", poly("y", [[98, 66], [105, 80], [98, 88], [91, 80]])),
     rect("k", 84, 98, 28, 5),
     poly("k", [[88, 103], [108, 103], [104, 113], [92, 113]]),
     poly("k", [[30, 100], [66, 100], [74, 114], [22, 114]]),
@@ -186,23 +190,23 @@ const art = {
     ...[[50, 66], [60, 66], [70, 66], [55, 74], [65, 74]].map(([x, y]) => poly("w", [[x - 3, y - 2], [x + 3, y - 2], [x, y + 3]], 0.3)),
     oval("w", 47, 43, 13),
     oval("w", 73, 43, 13),
-    oval("k", 49, 44, 6),
-    oval("k", 71, 44, 6),
-    oval("y", 51, 42, 2),
-    oval("y", 73, 42, 2),
+    ...part("blink", oval("k", 49, 44, 6), oval("k", 71, 44, 6), oval("y", 51, 42, 2), oval("y", 73, 42, 2)),
     poly("y", [[55, 48], [65, 48], [60, 60]]),
     strip("y", [[50, 86], [50, 91]], 4),
     strip("y", [[70, 86], [70, 91]], 4),
   ],
   // A broom, and the cells it has just moved.
   "csv-janitor": () => [
-    ...[[8, 66], [24, 58], [10, 86], [28, 78], [6, 104], [26, 98]].map(([x, y], i) => rect(["w", "r", "k", "w", "r", "k"][i], x, y, 13, 9, -24 + i * 13)),
-    strip("k", [[108, 8], [76, 60]], 7),
-    poly("r", [[62, 52], [86, 66], [82, 76], [55, 60]]),
-    poly("y", [[56, 60], [83, 76], [72, 112], [30, 90]]),
-    strip("k", [[60, 66], [40, 92]], 2.6),
-    strip("k", [[67, 71], [51, 100]], 2.6),
-    strip("k", [[75, 75], [62, 106]], 2.6),
+    ...[[8, 66], [24, 58], [10, 86], [28, 78], [6, 104], [26, 98]].flatMap(([x, y], i) => part(i % 2 ? "dust-a" : "dust-b", rect(["w", "r", "k", "w", "r", "k"][i], x, y, 13, 9, -24 + i * 13))),
+    ...part(
+      "sweep",
+      strip("k", [[108, 8], [76, 60]], 7),
+      poly("r", [[62, 52], [86, 66], [82, 76], [55, 60]]),
+      poly("y", [[56, 60], [83, 76], [72, 112], [30, 90]]),
+      strip("k", [[60, 66], [40, 92]], 2.6),
+      strip("k", [[67, 71], [51, 100]], 2.6),
+      strip("k", [[75, 75], [62, 106]], 2.6),
+    ),
     ...[88, 97, 106].map((y, i) => rect("w", 88, y, 12, 7, i - 1)),
     ...[88, 97, 106].map((y, i) => rect("w", 102, y, 12, 7, 1 - i)),
   ],
@@ -214,8 +218,7 @@ const art = {
     poly("r", [[92, 20], [80, 28], [94, 36]]),
     oval("y", 39, 54, 11, 8, 14),
     oval("k", 39, 54, 3, 7),
-    oval("g", 81, 54, 11, 8, -14),
-    oval("k", 81, 54, 3, 7),
+    ...part("wink", oval("g", 81, 54, 11, 8, -14), oval("k", 81, 54, 3, 7)),
     poly("r", [[52, 68], [68, 68], [60, 77]]),
     strip("w", [[60, 77], [52, 85], [44, 82]], 3),
     strip("k", [[60, 77], [68, 85], [76, 82]], 3),
@@ -240,9 +243,7 @@ const art = {
     poly("g", [[68, 13], [78, 4], [78, 17]]),
     strip("k", [[60, 80], [58, 90]], 4),
     strip("k", [[70, 78], [71, 88]], 4),
-    rect("w", 6, 14, 18, 12, -5),
-    poly("w", [[16, 24], [24, 24], [26, 32]]),
-    strip("r", [[10, 20], [20, 19]], 3),
+    ...part("squawk", rect("w", 6, 14, 18, 12, -5), poly("w", [[16, 24], [24, 24], [26, 32]]), strip("r", [[10, 20], [20, 19]], 3)),
   ],
   // One receipt that got away from us.
   "verification-before-completion": () => [
@@ -253,30 +254,22 @@ const art = {
     ...[32, 41, 50].flatMap((y) => [strip("k", [[38, y], [56, y - 1]], 2.8), strip("k", [[64, y - 1], [72, y - 1]], 2.8)]),
     strip("r", [[38, 62], [54, 61]], 5),
     strip("r", [[62, 61], [73, 60]], 5),
-    oval("y", 96, 44, 14),
-    oval("k", 96, 44, 9.5),
-    oval("y", 96, 44, 7),
-    oval("y", 100, 74, 11),
-    oval("k", 100, 74, 7),
-    oval("y", 100, 74, 5),
-    oval("r", 14, 92, 10),
-    oval("k", 14, 92, 6),
-    oval("r", 14, 92, 4),
+    ...part("hop-a", oval("y", 96, 44, 14), oval("k", 96, 44, 9.5), oval("y", 96, 44, 7)),
+    ...part("hop-b", oval("y", 100, 74, 11), oval("k", 100, 74, 7), oval("y", 100, 74, 5)),
+    ...part("hop-c", oval("r", 14, 92, 10), oval("k", 14, 92, 6), oval("r", 14, 92, 4)),
   ],
   // A suitcase with its own weather.
   "packing-forecast": () => [
     oval("y", 84, 26, 17),
-    ...[0, 45, 90, 270, 315].map((a) => {
+    ...[0, 45, 90, 270, 315].flatMap((a) => {
       const r = ((a - 10) * Math.PI) / 180;
-      return strip("y", [[84 + 21 * Math.cos(r), 26 + 21 * Math.sin(r)], [84 + 29 * Math.cos(r), 26 + 29 * Math.sin(r)]], 4, 2);
+      return part("rays", strip("y", [[84 + 21 * Math.cos(r), 26 + 21 * Math.sin(r)], [84 + 29 * Math.cos(r), 26 + 29 * Math.sin(r)]], 4, 2));
     }),
     oval("w", 36, 30, 16, 13),
     oval("w", 54, 26, 17, 15),
     oval("w", 68, 34, 13, 10),
     rect("w", 28, 30, 48, 14),
-    strip("k", [[34, 48], [31, 56]], 3.4),
-    strip("k", [[48, 48], [45, 56]], 3.4),
-    strip("k", [[62, 48], [59, 56]], 3.4),
+    ...part("rain", strip("k", [[34, 48], [31, 56]], 3.4), strip("k", [[48, 48], [45, 56]], 3.4), strip("k", [[62, 48], [59, 56]], 3.4)),
     poly("k", [[44, 72], [46, 60], [74, 60], [76, 72], [70, 72], [69, 66], [51, 66], [50, 72]]),
     rect("r", 16, 70, 88, 42),
     rect("k", 30, 70, 8, 42),
@@ -293,15 +286,9 @@ const art = {
     strip("k", curve([62, 84], [70, 70], [84, 66], [90, 50]), 4),
     poly("g", [[58, 70], [44, 76], [36, 68], [48, 64]]),
     poly("g", [[64, 72], [78, 80], [86, 72], [74, 66]]),
-    oval("w", 30, 32, 19),
-    slice("r", 30, 32, 19, -90, 40),
-    slice("k", 30, 32, 19, 40, 130),
-    oval("k", 63, 24, 17),
-    slice("y", 63, 24, 17, -120, 100),
-    oval("w", 63, 24, 6),
-    oval("r", 94, 42, 17),
-    slice("w", 94, 42, 17, 200, 290),
-    slice("k", 94, 42, 17, 290, 340),
+    ...part("turn-a", oval("w", 30, 32, 19), slice("r", 30, 32, 19, -90, 40), slice("k", 30, 32, 19, 40, 130)),
+    ...part("turn-b", oval("k", 63, 24, 17), slice("y", 63, 24, 17, -120, 100), oval("w", 63, 24, 6)),
+    ...part("turn-c", oval("r", 94, 42, 17), slice("w", 94, 42, 17, 200, 290), slice("k", 94, 42, 17, 290, 340)),
     poly("k", [[42, 82], [80, 82], [74, 114], [48, 114]]),
     ...[[50, 100], [57, 94], [64, 98], [70, 90]].map(([x, y]) => rect("w", x, y, 5, 110 - y)),
   ],
@@ -313,12 +300,8 @@ const art = {
     strip("k", [[43, 54], [43, 60]], 2.4),
     rect("w", 38, 68, 44, 13),
     rect("r", 48, 86, 24, 9),
-    poly("r", [[8, 10], [44, 10], [38, 40], [26, 66], [24, 100], [8, 102]]),
-    poly("r", [[112, 10], [76, 10], [82, 40], [94, 66], [96, 100], [112, 102]]),
-    strip("k", [[20, 14], [18, 98]], 2.4),
-    strip("k", [[32, 14], [27, 54]], 2.4),
-    strip("k", [[100, 14], [102, 98]], 2.4),
-    strip("k", [[88, 14], [93, 54]], 2.4),
+    ...part("curtain-l", poly("r", [[8, 10], [44, 10], [38, 40], [26, 66], [24, 100], [8, 102]]), strip("k", [[20, 14], [18, 98]], 2.4), strip("k", [[32, 14], [27, 54]], 2.4)),
+    ...part("curtain-r", poly("r", [[112, 10], [76, 10], [82, 40], [94, 66], [96, 100], [112, 102]]), strip("k", [[100, 14], [102, 98]], 2.4), strip("k", [[88, 14], [93, 54]], 2.4)),
     ...[14, 30, 46, 62, 78, 94].map((x) => slice("w", x + 6, 10, 8, 0, 180)),
     rect("k", 2, 102, 116, 10),
     rect("w", 8, 105, 104, 3),
@@ -518,10 +501,10 @@ const prints = Object.fromEntries(
     const marks = chatter();
     // Join neighbours that share an ink, to keep the markup small.
     const pieces = [];
-    for (const [ink, d] of draw()) {
+    for (const [ink, d, act] of draw()) {
       const last = pieces.at(-1);
-      if (last?.[0] === ink) last[1] += d;
-      else pieces.push([ink, d]);
+      if (last?.[0] === ink && last[2] === act) last[1] += d;
+      else pieces.push(act ? [ink, d, act] : [ink, d]);
     }
     return [name, { marks, pieces }];
   }),
@@ -532,7 +515,7 @@ writeFileSync(
   `// Drawn by scripts/draw-prints.mjs. Change the shapes there and run it again.\n` +
     `export type Ink = ${Object.keys(INK).map((k) => `"${k}"`).join(" | ")};\n\n` +
     `export const INKS: Record<Ink, string> = ${JSON.stringify(INK, null, 2)};\n\n` +
-    `export const PRINTS = ${JSON.stringify(prints)} as unknown as Record<\n  ${Object.keys(art).map((n) => `| "${n}"`).join("\n  ")},\n  { marks: string; pieces: [Ink, string][] }\n>;\n\n` +
+    `export const PRINTS = ${JSON.stringify(prints)} as unknown as Record<\n  ${Object.keys(art).map((n) => `| "${n}"`).join("\n  ")},\n  { marks: string; pieces: [Ink, string, string?][] }\n>;\n\n` +
     `export const YARD = ${JSON.stringify(yard(), null, 2)};\n`,
 );
 console.log(`${Object.keys(prints).length} prints, ${Math.round(JSON.stringify(prints).length / 1024)} KB`);
