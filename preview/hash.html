@@ -1,3 +1,0 @@
-<!doctype html><meta name="robots" content="noindex"><title>hash</title><body><pre id=o></pre><script>
-(async()=>{let ok=0,bad=0;for(const l of (await (await fetch("sums.txt?"+Date.now())).text()).trim().split("\n")){const [sum,name]=l.split(/\s+/);const r=await fetch("/skillyard/packages/"+name+"?"+Date.now());const h=[...new Uint8Array(await crypto.subtle.digest("SHA-256",await r.arrayBuffer()))].map(b=>b.toString(16).padStart(2,"0")).join("");const same=h===sum;same?ok++:bad++;o.textContent+=`${same?"OK ":"BAD"} ${r.status} ${name}\n`}document.title=`hash ok=${ok} bad=${bad}`})()
-</script>

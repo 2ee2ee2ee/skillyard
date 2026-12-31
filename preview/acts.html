@@ -1,5 +1,0 @@
-<!doctype html><meta name="robots" content="noindex"><title>acts</title><style>body{margin:0;background:#174751}iframe{position:absolute;left:-3000px}#g{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;width:1500px}</style><body><iframe id=f width=1500 height=900 src="index.html"></iframe><div id=g></div><script>
-f.onload=async()=>{const d=f.contentDocument;for(const l of d.querySelectorAll('link[rel=stylesheet],style'))document.head.append(l.cloneNode(true));await new Promise(r=>setTimeout(r,1500));
-const svgs=[...d.querySelectorAll(".line li .sheet svg")];let n=0;
-for(const t of [0,160,330,520,700,1000]){for(const s of svgs){const h=document.createElement("div");h.dataset.acting="true";h.append(s.cloneNode(true));g.append(h);h.getAnimations({subtree:true}).forEach(a=>{a.pause();a.currentTime=t;n++})}}document.title="acts "+n}
-</script>
