@@ -1,5 +1,6 @@
 """Open every skill page on the live site, tick the box, take the install command off the page and run it."""
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -29,7 +30,8 @@ with sync_playwright() as p:
         run = subprocess.run(["bash", "-c", command], capture_output=True, text=True, timeout=120)
         there = (SKILLS / slug / "SKILL.md").is_file()
         good = locked and run.returncode == 0 and ": OK" in run.stdout and there
-        print("ok  " if good else "FAIL", slug)
+        version = re.search(r"-([^-]+)\.zip", command)[1]
+        print("ok  " if good else "FAIL", slug, version)
         if not good:
             failed.append(slug)
             print(f"locked before the tick: {locked}, exit {run.returncode}, SKILL.md there: {there}\n{command}\n{run.stdout}{run.stderr}")
