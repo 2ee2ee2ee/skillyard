@@ -4,7 +4,7 @@ name: Try the skills
 # It runs after each deploy of the site, and when the test itself changes. It needs no secrets and gets no access.
 on:
   workflow_run:
-    workflows: ["pages build and deployment"]
+    workflows: [pages-build-deployment]
     types: [completed]
   push:
     branches: [main]
