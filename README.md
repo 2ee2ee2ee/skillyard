@@ -23,8 +23,8 @@ The scripts of the original skills need Python 3.9 or newer and no other package
 Citation Checker asks Crossref and doi.org, and Packing Forecast asks Open-Meteo. Their tests use made-up replies in the
 shape those services document, not the live services.
 
-Every skill was installed with its own command and used on a small project before it was listed. What was tried, and
-what wasn't, is the `tried` line in `skills/listing.json`, and each page shows it.
+What has been tried with each skill, and what hasn't, is the `tried` line in `skills/listing.json`. Each page shows it.
+Update that line whenever a skill changes.
 
 ## Run it
 
