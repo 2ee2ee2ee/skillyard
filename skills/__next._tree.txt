@@ -1,5 +1,5 @@
-:HL["/skillyard/_next/static/chunks/1k4e9vsoe852p.css","style"]
+:HL["/skillyard/_next/static/chunks/0bclk4j9e1hvm.css","style"]
 :HC["/",""]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"skills","h":64,"c":"$Q2"}]]
-0:{"b":"lF5jytw_n7_6B6t1l3kiv","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
+0:{"b":"wOKUeIMX693UZhD6RSZ0M","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
