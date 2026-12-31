@@ -7,40 +7,42 @@ import { SkillShelf } from "@/components/skill-shelf";
 import { CATEGORIES } from "@/data/reference";
 import { skills } from "@/data/skills";
 import { directoryLink } from "@/lib/search";
-import { describeAccess, examplePrompt, outputs } from "@/lib/skill";
+import { describeAccess } from "@/lib/skill";
 
 const TASKS = [
   { label: "Write release notes", q: "release notes" },
   { label: "Clean up a spreadsheet", q: "spreadsheets" },
   { label: "Check references", q: "references" },
-  { label: "Pack for a trip", q: "travel" },
+  { label: "Pack for a trip", q: "trip" },
 ];
 
 const CHECKS = [
   {
     art: "check-verified",
     name: "Verified",
-    text: "The badge needs a confirmed publisher, a scan that passed and a signed package. Miss one and there is no badge.",
+    text: "We know where the files came from, they passed the file checks, and the download has a fingerprint. Miss one and there is no badge.",
   },
   {
     art: "check-scan",
-    name: "Malware scan",
-    text: "Each version is checked for malware, credential theft and network calls it didn't declare. Until it passes, nobody can install it.",
+    name: "File checks",
+    text: "A script reads every file for network calls, commands and password lookups that weren't declared, and for hidden text. A skill that fails isn't listed.",
   },
   {
     art: "check-signed",
-    name: "Signed package",
-    text: "The publisher signs with their own key, so you can tell if a file changed after it was published.",
+    name: "Fingerprint",
+    text: "The install command compares the download with the SHA-256 on its page. If a single byte changed, it stops before it unpacks anything.",
   },
   {
     art: "check-report",
     name: "Reports",
-    text: "Every skill page has a report button, for undeclared behavior, copied work or a misleading description.",
+    text: "Every skill page has a report button. It is still a demo: you can fill it in, and nobody receives it.",
   },
 ] as const;
 
 export default function HomePage() {
   const [spotlight, ...featured] = skills.filter((skill) => skill.featured);
+  // Two lines of six. A longer listing hangs its first twelve here and the rest under Browse.
+  const hanging = skills.slice(0, 12);
 
   return (
     <>
@@ -62,7 +64,7 @@ export default function HomePage() {
       </section>
 
       <DryingYard
-        skills={skills.slice(0, 12).map(({ slug, name, category, permissions }) => ({
+        skills={hanging.map(({ slug, name, category, permissions }) => ({
           slug,
           name,
           category,
@@ -131,10 +133,10 @@ export default function HomePage() {
             <p className="mt-3 text-lg">{spotlight.summary}</p>
             <p className="mt-1 text-soft">{describeAccess(spotlight.permissions)}.</p>
             <h4 className="mt-5 mb-2 font-bold">Ask for it like this</h4>
-            <PromptBlock prompt={examplePrompt(spotlight)} />
+            <PromptBlock prompt={spotlight.prompt} />
             <h4 className="mt-5 mb-2 font-bold">What you get</h4>
             <ul className="list-disc space-y-1 pl-5 marker:text-label">
-              {outputs(spotlight).map((line) => (
+              {spotlight.outputs.map((line) => (
                 <li key={line}>{line}</li>
               ))}
             </ul>
@@ -150,8 +152,8 @@ export default function HomePage() {
           How checks work
         </h2>
         <p className="mt-3 max-w-[62ch] text-soft">
-          This is how the checks are meant to work. In this demo every result is a sample, and no real package has been
-          scanned or signed.
+          The badge says where a skill came from and that these checks passed. The checks look for patterns and aren&apos;t
+          antivirus, so read what a skill can touch before you install it.
         </p>
         <dl className="mt-8 grid gap-x-12 gap-y-9 md:grid-cols-2">
           {CHECKS.map(({ art, name, text }) => (

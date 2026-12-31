@@ -8,7 +8,7 @@ import { SkillPrint } from "@/components/print";
 import { SaveButton } from "@/components/save-button";
 import { SkillLabel } from "@/components/skill-label";
 import { TrustStatus } from "@/components/trust-status";
-import { currentVersion, examplePrompt, formatPrice, outputs } from "@/lib/skill";
+import { formatPrice } from "@/lib/skill";
 import type { Skill } from "@/lib/types";
 
 export function QuickLook({
@@ -89,10 +89,10 @@ export function QuickLook({
               </div>
               <p className="mt-4">{skill.summary}</p>
               <h3 className="mt-5 mb-2 text-lg">Ask for it like this</h3>
-              <PromptBlock prompt={examplePrompt(skill)} />
+              <PromptBlock prompt={skill.prompt} />
               <h3 className="mt-5 mb-2 text-lg">What you get</h3>
               <ul className="list-disc space-y-1.5 pl-5">
-                {outputs(skill).map((line) => (
+                {skill.outputs.map((line) => (
                   <li key={line}>{line}</li>
                 ))}
               </ul>
@@ -100,7 +100,7 @@ export function QuickLook({
             <div className="min-w-0">
               <SkillLabel
                 title={<h3 className="text-lg">What it can touch</h3>}
-                subtitle={`Version ${currentVersion(skill)}`}
+                subtitle={`Version ${skill.version}`}
                 license={skill.license}
                 permissions={skill.permissions}
               />

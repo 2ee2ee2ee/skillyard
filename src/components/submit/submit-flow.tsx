@@ -74,10 +74,10 @@ export function SubmitFlow() {
           directory, these would come next:
         </p>
         <ol className="mt-6 list-decimal space-y-3 pl-6 marker:font-bold">
-          <li>The package is scanned for malware, credential theft and undeclared network calls.</li>
-          <li>You sign the package with your own key.</li>
-          <li>Your identity as the publisher is confirmed, once for all your skills.</li>
-          <li>The skill is listed. It gets the Verified badge when all three checks are done.</li>
+          <li>A script checks every file for undeclared network use, commands, password lookups and hidden text.</li>
+          <li>Someone compares the files with the place you say they come from.</li>
+          <li>The package gets a fingerprint, so nobody can change it without being noticed.</li>
+          <li>The skill is listed, with the Verified badge.</li>
         </ol>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link href="/skills" className="btn btn-main">
@@ -104,6 +104,7 @@ export function SubmitFlow() {
   return (
     <>
       <h1 className="font-display text-3xl sm:text-5xl">Submit a skill</h1>
+      <p className="mt-3 max-w-[62ch] text-soft">This form is a demo of how submitting will work. Nothing you enter is sent or kept.</p>
       <div className="mt-6 grid items-start gap-8 lg:grid-cols-[14.5rem_minmax(0,46rem)] lg:gap-14">
         <ol className="flex gap-2 lg:flex-col lg:gap-1" aria-label="Steps">
           {STEPS.map((label, index) => (

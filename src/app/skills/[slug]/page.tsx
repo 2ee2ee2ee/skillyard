@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SkillDetail } from "@/components/skill-detail";
-import { findSkill, skills } from "@/data/skills";
+import { findSkill, skillMd, skills } from "@/data/skills";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -18,5 +18,5 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function SkillPage({ params }: Props) {
   const skill = findSkill((await params).slug);
   if (!skill) notFound();
-  return <SkillDetail skill={skill} />;
+  return <SkillDetail skill={skill} skillMd={skillMd(skill.slug)} />;
 }

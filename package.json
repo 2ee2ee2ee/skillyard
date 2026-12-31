@@ -1,13 +1,15 @@
 {
   "name": "skillyard",
   "version": "1.0.0",
-  "description": "Prototype of a public directory for verified agent skills. Mock data only.",
+  "description": "A public directory of agent skills that shows what each one can touch before you install it.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "node scripts/serve.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:skills": "python3 -m unittest discover tests",
+    "pack-skills": "node scripts/pack-skills.mjs"
   },
   "license": "UNLICENSED",
   "dependencies": {
@@ -17,8 +19,7 @@
     "lucide-react": "^1.96.0",
     "next": "^16.5.3",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "react-markdown": "^10.1.0"
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
@@ -37,6 +38,6 @@
   },
   "private": true,
   "engines": {
-    "node": ">=20.9"
+    "node": ">=20.11"
   }
 }

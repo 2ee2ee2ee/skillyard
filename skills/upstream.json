@@ -1,0 +1,120 @@
+{
+  "webapp-testing": {
+    "repo": "anthropics/skills",
+    "path": "skills/webapp-testing",
+    "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+    "date": "2026-12-22",
+    "files": {
+      "LICENSE.txt": {
+        "mode": "100644",
+        "blob": "4f881c52d1f72f4cfb720e339e2d35c3058d01a9"
+      },
+      "SKILL.md": {
+        "mode": "100644",
+        "blob": "4726215301db64a0cc4d41fc3219c61f37a30f4a"
+      },
+      "examples/console_logging.py": {
+        "mode": "100644",
+        "blob": "9329b5e232ed53d944bfe95e750070117d31b9ab"
+      },
+      "examples/element_discovery.py": {
+        "mode": "100644",
+        "blob": "917ba72f52421a1b324f93ae8e38af72010a87b9"
+      },
+      "examples/static_html_automation.py": {
+        "mode": "100644",
+        "blob": "90bbedcc08cdb345c74fb938ebad02c0baf56603"
+      },
+      "scripts/with_server.py": {
+        "mode": "100755",
+        "blob": "431f2eba16b268b7f3e2ae4daae9db41c0289b6d"
+      }
+    }
+  },
+  "internal-comms": {
+    "repo": "anthropics/skills",
+    "path": "skills/internal-comms",
+    "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+    "date": "2026-12-22",
+    "files": {
+      "LICENSE.txt": {
+        "mode": "100644",
+        "blob": "4f881c52d1f72f4cfb720e339e2d35c3058d01a9"
+      },
+      "SKILL.md": {
+        "mode": "100644",
+        "blob": "56ea935b74f371bfeb4c7d3c19d5139df866e73b"
+      },
+      "examples/3p-updates.md": {
+        "mode": "100644",
+        "blob": "5329bfbf3b47035946a3995dd63025799b582f8c"
+      },
+      "examples/company-newsletter.md": {
+        "mode": "100644",
+        "blob": "4997a072b62ed7f65a9fd113903db3d9eba34b98"
+      },
+      "examples/faq-answers.md": {
+        "mode": "100644",
+        "blob": "395262a860636434593cd3c3da258000231ea4f6"
+      },
+      "examples/general-comms.md": {
+        "mode": "100644",
+        "blob": "0ea977018ca8167d39bfc9adb253f80336819578"
+      }
+    }
+  },
+  "systematic-debugging": {
+    "repo": "obra/superpowers",
+    "path": "skills/systematic-debugging",
+    "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+    "date": "2026-12-11",
+    "files": {
+      "SKILL.md": {
+        "mode": "100644",
+        "blob": "49ac00f03e8d6cd4e5bcc231baab562530e0841d"
+      },
+      "condition-based-waiting-example.ts": {
+        "mode": "100644",
+        "blob": "703a06b653160d060bbf46ab5c6e0cd7446bd592"
+      },
+      "condition-based-waiting.md": {
+        "mode": "100644",
+        "blob": "8f08dfe34600651e502bf09e0546f987c6f250f9"
+      },
+      "defense-in-depth.md": {
+        "mode": "100644",
+        "blob": "3505fb0df769b4ae1a6b52687a4f04dfaefabb3e"
+      },
+      "find-polluter.sh": {
+        "mode": "100755",
+        "blob": "985f5d08ccf8a3f2d40739cfcaf4413bb24bf1cb"
+      },
+      "root-cause-tracing.md": {
+        "mode": "100644",
+        "blob": "0e72e8f9566b7ef85e814633d1feacad9d0c5868"
+      },
+      "LICENSE": {
+        "mode": "100644",
+        "blob": "abf0390320aa14406af7a520b9b0739fdda9bf08",
+        "from": "LICENSE"
+      }
+    }
+  },
+  "verification-before-completion": {
+    "repo": "obra/superpowers",
+    "path": "skills/verification-before-completion",
+    "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+    "date": "2026-12-11",
+    "files": {
+      "SKILL.md": {
+        "mode": "100644",
+        "blob": "7d45333cc4a49c57a80df6c1fe2fa777a207afbc"
+      },
+      "LICENSE": {
+        "mode": "100644",
+        "blob": "abf0390320aa14406af7a520b9b0739fdda9bf08",
+        "from": "LICENSE"
+      }
+    }
+  }
+}

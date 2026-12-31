@@ -15,6 +15,7 @@ const types = {
   ".txt": "text/plain; charset=utf-8",
   ".svg": "image/svg+xml",
   ".woff2": "font/woff2",
+  ".zip": "application/zip",
 };
 
 if (!existsSync(join(root, "index.html"))) {

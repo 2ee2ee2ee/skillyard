@@ -69,6 +69,7 @@ export function ReportButton({ skillName }: { skillName: string }) {
           </div>
         ) : (
           <form onSubmit={submit} noValidate>
+            <p className="mt-2 text-soft">This form is a demo. Nobody receives what you write here.</p>
             <fieldset className="mt-4" aria-describedby={error === "reason" ? "reason-error" : undefined}>
               <legend className="mb-1 font-bold">What&apos;s wrong?</legend>
               {REASONS.map((option) => (

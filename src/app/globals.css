@@ -832,6 +832,36 @@
     overflow-wrap: anywhere;
   }
 
+  /* The install command: long lines scroll instead of breaking in the middle of an address. */
+  .command {
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(20 38 43 / 0.55) transparent;
+    margin-top: 0.5rem;
+    padding: 0.6rem 0.75rem;
+    border-radius: 4px;
+    background: rgb(20 38 43 / 0.1);
+    font-family: var(--font-code);
+    font-size: 0.8125rem;
+    font-variant-ligatures: none;
+    line-height: 1.45;
+  }
+
+  /* A whole file, read in place. */
+  .source {
+    overflow: auto;
+    max-height: 30rem;
+    padding: 1rem 1.25rem;
+    border-radius: 8px;
+    background: var(--color-panel);
+    font-family: var(--font-code);
+    font-size: 0.9375rem;
+    font-variant-ligatures: none;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
   .agent-field {
     width: auto;
     min-height: 2.5rem;

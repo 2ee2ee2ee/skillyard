@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { AccessToggles } from "@/components/access-toggles";
 import { CutOut } from "@/components/print";
 import { SkillShelf } from "@/components/skill-shelf";
-import { CATEGORIES, PLATFORMS } from "@/data/reference";
+import { AGENTS, CATEGORIES } from "@/data/reference";
 import { rememberAgent, useSaved } from "@/lib/remembered";
 import {
   type Filters,
@@ -19,7 +19,7 @@ import {
   filterSkills,
   waysBack,
 } from "@/lib/search";
-import type { CategoryId, PlatformId, Skill } from "@/lib/types";
+import type { AgentId, CategoryId, Skill } from "@/lib/types";
 import { useFilters } from "@/lib/use-filters";
 
 const PRICES: { id: PriceFilter; label: string }[] = [
@@ -121,9 +121,8 @@ export function Directory({ skills }: { skills: Skill[] }) {
           <AccessToggles avoid={filters.avoid} onChange={(avoid) => update({ avoid })} labelledBy="avoid" />
         </div>
         {open && (
-          <div className="mt-6 grid gap-x-8 gap-y-6 rounded-lg bg-panel p-5 sm:grid-cols-2 lg:grid-cols-4">
-            <PlatformChoices kind="agent" legend="Agent" filters={filters} counts={counts.worksWith} update={update} />
-            <PlatformChoices kind="model" legend="Model" filters={filters} counts={counts.worksWith} update={update} />
+          <div className="mt-6 grid gap-x-8 gap-y-6 rounded-lg bg-panel p-5 sm:grid-cols-3">
+            <AgentChoices filters={filters} counts={counts.worksWith} update={update} />
             <fieldset>
               <legend className="mb-1 font-bold">Price</legend>
               {PRICES.map((price) => (
@@ -132,6 +131,7 @@ export function Directory({ skills }: { skills: Skill[] }) {
                   type="radio"
                   name="price"
                   label={price.label}
+                  count={counts.price[price.id]}
                   checked={filters.price === price.id}
                   onChange={() => update({ price: price.id })}
                 />
@@ -141,11 +141,12 @@ export function Directory({ skills }: { skills: Skill[] }) {
               <legend className="mb-1 font-bold">Trust</legend>
               <Choice
                 label="Verified only"
+                count={counts.verified}
                 checked={filters.verifiedOnly}
                 onChange={() => update({ verifiedOnly: !filters.verifiedOnly })}
               />
             </fieldset>
-            <button type="button" className="btn btn-main sm:col-span-2 lg:col-span-4 lg:justify-self-start" onClick={() => setOpen(false)}>
+            <button type="button" className="btn btn-main sm:col-span-3 sm:justify-self-start" onClick={() => setOpen(false)}>
               Show {amount(results.length)}
             </button>
           </div>
@@ -225,34 +226,30 @@ function Categories({
   );
 }
 
-function PlatformChoices({
-  kind,
-  legend,
+function AgentChoices({
   filters,
   counts,
   update,
 }: {
-  kind: "agent" | "model";
-  legend: string;
   filters: Filters;
-  counts: Record<PlatformId, number>;
+  counts: Record<AgentId, number>;
   update: (change: Partial<Filters>) => void;
 }) {
   return (
     <fieldset>
-      <legend className="mb-1 font-bold">{legend}</legend>
-      {PLATFORMS.filter((p) => p.kind === kind).map((p) => {
-        const checked = filters.worksWith.includes(p.id);
+      <legend className="mb-1 font-bold">Agent</legend>
+      {AGENTS.map((agent) => {
+        const checked = filters.worksWith.includes(agent.id);
         return (
           <Choice
-            key={p.id}
-            label={p.label}
-            count={counts[p.id]}
+            key={agent.id}
+            label={agent.label}
+            count={counts[agent.id]}
             checked={checked}
             onChange={() => {
               // The install step then starts with this agent.
-              if (kind === "agent" && !checked) rememberAgent(p.id);
-              update({ worksWith: checked ? filters.worksWith.filter((id) => id !== p.id) : [...filters.worksWith, p.id] });
+              if (!checked) rememberAgent(agent.id);
+              update({ worksWith: checked ? filters.worksWith.filter((id) => id !== agent.id) : [...filters.worksWith, agent.id] });
             }}
           />
         );

@@ -1,5 +1,5 @@
 import { permissionInfo } from "@/data/reference";
-import type { CategoryId, LicenseId, PermissionId, PlatformId, Skill } from "@/lib/types";
+import type { AgentId, CategoryId, LicenseId, PermissionId, Skill } from "@/lib/types";
 
 export interface DraftPermission {
   on: boolean;
@@ -14,7 +14,7 @@ export interface Draft {
   category: CategoryId | "";
   version: string;
   tags: string;
-  worksWith: PlatformId[];
+  worksWith: AgentId[];
   paid: boolean;
   price: string;
   /** Only the name and size are kept. The file itself is never read. */
@@ -61,7 +61,7 @@ export const exampleDraft = (): Draft => ({
   category: "writing",
   version: "1.0.0",
   tags: "docs, terminology",
-  worksWith: ["claude-code", "claude", "gpt"],
+  worksWith: ["claude-code", "codex-cli"],
   file: { name: "glossary-gardener-1.0.0.zip", size: 18432 },
   license: "MIT",
   holder: "Fern Street Studio",
@@ -93,7 +93,7 @@ export function validate(step: number, d: Draft): Errors {
     if (!d.summary.trim()) e.summary = "Describe what it does in one sentence.";
     if (!d.category) e.category = "Choose a category.";
     if (!/^\d+\.\d+\.\d+$/.test(d.version.trim())) e.version = "Use three numbers, like 1.0.0.";
-    if (d.worksWith.length === 0) e.worksWith = "Choose at least one agent or model.";
+    if (d.worksWith.length === 0) e.worksWith = "Choose at least one agent.";
     if (d.paid && !(Number(d.price) >= 1 && Number(d.price) <= 999)) e.price = "Enter a price from 1 to 999.";
     if (!d.file) e.file = "Choose the .zip package.";
     else if (!/\.zip$/i.test(d.file.name)) e.file = "The package has to be a .zip file.";
@@ -123,28 +123,30 @@ export const slugify = (text: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
-/** The listing this draft would become: unscanned, unsigned and with no ratings. */
+/** The listing this draft would become. It has no package, so it shows as not checked yet. */
 export function toSkill(d: Draft): Skill {
   const today = new Date().toLocaleDateString("en-CA");
   return {
     slug: slugify(d.name),
     name: d.name.trim(),
-    author: { handle: slugify(d.publisher), name: d.publisher.trim(), verified: false },
+    author: { handle: slugify(d.publisher), name: d.publisher.trim() },
     summary: d.summary.trim(),
+    about: "",
+    prompt: "",
+    outputs: [],
+    limits: [],
+    needs: null,
     category: d.category as CategoryId,
     tags: splitList(d.tags),
     worksWith: d.worksWith,
     license: d.license as LicenseId,
     price: d.paid ? Number(d.price) : 0,
-    downloads: 0,
-    rating: 0,
-    ratingCount: 0,
     permissions: (Object.entries(d.permissions) as [PermissionId, DraftPermission][])
       .filter(([, p]) => p.on)
       .map(([id, p]) => ({ id, scope: splitList(p.scope), reason: p.reason.trim() })),
-    scan: { status: "pending", date: today },
-    signedBy: null,
-    readme: "",
-    changelog: [{ version: d.version.trim(), date: today, notes: ["First release."] }],
+    version: d.version.trim(),
+    updated: today,
+    changes: ["First release."],
+    package: null,
   };
 }

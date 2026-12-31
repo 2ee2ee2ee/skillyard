@@ -1,12 +1,11 @@
-import { CLI_NAME, LICENSES, PERMISSIONS } from "@/data/reference";
-import type { Permission, PermissionId, PlatformId, Skill } from "@/lib/types";
+import { PERMISSIONS, SITE_URL, agentInfo } from "@/data/reference";
+import type { AgentId, Package, Permission, PermissionId, Skill } from "@/lib/types";
 
-/** The badge needs all three: a confirmed publisher, a passed scan and a signed package. */
-export const isVerified = (skill: Skill) =>
-  skill.author.verified && skill.scan.status === "passed" && skill.signedBy !== null;
-
-export const currentVersion = (skill: Skill) => skill.changelog[0].version;
-export const lastUpdated = (skill: Skill) => skill.changelog[0].date;
+/**
+ * A package exists only for a skill whose source is known and whose files passed every check,
+ * and it always carries a fingerprint. See scripts/pack-skills.mjs.
+ */
+export const isVerified = (skill: Skill) => skill.package !== null;
 
 export const findPermission = (list: Permission[], id: PermissionId) =>
   list.find((permission) => permission.id === id);
@@ -20,55 +19,26 @@ export function describeAccess(list: Permission[]) {
   return text[0].toUpperCase() + text.slice(1);
 }
 
-export const installCommand = (skill: Skill, agent?: PlatformId) =>
-  `${CLI_NAME} install ${skill.author.handle}/${skill.slug}@${currentVersion(skill)}` +
-  (agent ? ` --agent ${agent}` : "");
+export const downloadUrl = (pack: Package) => `${SITE_URL}/packages/${pack.file}`;
+
+/**
+ * For macOS and Linux. It downloads into a temporary folder, stops if the fingerprint is wrong, and only then
+ * unpacks. The brackets keep the person's own terminal in the folder it was in.
+ */
+export const installCommand = (pack: Package, agent: AgentId) => {
+  const { folder } = agentInfo(agent);
+  return [
+    `(cd "$(mktemp -d)" &&`,
+    `curl -fsSLO ${downloadUrl(pack)} &&`,
+    `echo "${pack.sha256}  ${pack.file}" | shasum -a 256 -c &&`,
+    `mkdir -p ${folder} &&`,
+    `unzip ${pack.file} -d ${folder})`,
+  ].join("\n");
+};
 
 export const formatPrice = (price: number) => (price === 0 ? "Free" : `$${price}`);
 
-export const formatCount = (count: number) =>
-  count < 1000 ? String(count) : `${(count / 1000).toFixed(count < 10000 ? 1 : 0).replace(/\.0$/, "")}k`;
+export const formatSize = (bytes: number) => (bytes < 1000 ? `${bytes} B` : `${Math.round(bytes / 1000)} KB`);
 
 export const formatDate = (iso: string) =>
   new Intl.DateTimeFormat("en-CA", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
-
-export interface ScanCheck {
-  name: string;
-  detail: string;
-}
-
-/** What the scan looks for, worded for this skill's own declaration. Sample results only. */
-export function scanChecks(skill: Skill): ScanCheck[] {
-  const network = findPermission(skill.permissions, "network");
-  const secrets = findPermission(skill.permissions, "secrets");
-  return [
-    { name: "Known malware", detail: "No file matches a known malware signature." },
-    {
-      name: "Hidden network calls",
-      detail: network
-        ? `Only contacts ${network.scope.join(" and ")}, as declared.`
-        : "Makes no network calls, and declares none.",
-    },
-    {
-      name: "Credential access",
-      detail: secrets
-        ? `Only reads ${secrets.scope.join(" and ")}, as declared.`
-        : "Doesn't look for passwords, keys or tokens.",
-    },
-    { name: "Hidden instructions", detail: "No concealed text or encoded prompts in the skill's files." },
-    { name: "License file", detail: `Includes the full text of the ${LICENSES[skill.license].name}.` },
-  ];
-}
-
-const section = (readme: string, title: string) =>
-  readme.split(/^## /m).find((part) => part.startsWith(title))?.slice(title.length).trim() ?? "";
-
-/** The prompt under "Try it" in the README. */
-export const examplePrompt = (skill: Skill) => section(skill.readme, "Try it").replace(/^```\n?|\n?```$/g, "");
-
-/** The bullet points under "What you get" in the README. */
-export const outputs = (skill: Skill) =>
-  section(skill.readme, "What you get")
-    .split("\n")
-    .map((line) => line.replace(/^- /, "").replaceAll("`", ""))
-    .filter(Boolean);

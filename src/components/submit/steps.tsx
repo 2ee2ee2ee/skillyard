@@ -1,6 +1,6 @@
 import { SkillCard } from "@/components/skill-card";
 import { SkillLabel } from "@/components/skill-label";
-import { CATEGORIES, LICENSES, PERMISSIONS, PLATFORMS } from "@/data/reference";
+import { AGENTS, CATEGORIES, LICENSES, PERMISSIONS } from "@/data/reference";
 import type { CategoryId, LicenseId } from "@/lib/types";
 import { type Draft, type DraftPermission, type Errors, toSkill } from "./draft";
 import { ErrorText, Field, Tick, invalid } from "./fields";
@@ -83,20 +83,20 @@ export function DetailsStep({ draft, errors, update }: StepProps) {
       <fieldset>
         <legend className="mb-1 font-bold">Works with</legend>
         <div className="grid grid-cols-2 gap-x-4 sm:grid-cols-4">
-          {PLATFORMS.map((platform, index) => (
+          {AGENTS.map((agent, index) => (
             <Tick
-              key={platform.id}
-              id={index === 0 ? "worksWith" : `works-${platform.id}`}
-              checked={draft.worksWith.includes(platform.id)}
+              key={agent.id}
+              id={index === 0 ? "worksWith" : `works-${agent.id}`}
+              checked={draft.worksWith.includes(agent.id)}
               onChange={(checked) =>
                 update({
                   worksWith: checked
-                    ? [...draft.worksWith, platform.id]
-                    : draft.worksWith.filter((id) => id !== platform.id),
+                    ? [...draft.worksWith, agent.id]
+                    : draft.worksWith.filter((id) => id !== agent.id),
                 })
               }
             >
-              {platform.label}
+              {agent.label}
             </Tick>
           ))}
         </div>
@@ -284,7 +284,7 @@ export function ReviewStep({ draft, goTo }: { draft: Draft; goTo: (step: number)
   const skill = toSkill(draft);
   return (
     <>
-      <p className="text-soft">This is what people will see. The badge and ratings stay empty until your skill earns them.</p>
+      <p className="text-soft">This is what people will see. The badge stays off until the files have been checked.</p>
       <div className="grid items-start gap-5 md:grid-cols-2">
         <SkillCard skill={skill} preview />
         <SkillLabel

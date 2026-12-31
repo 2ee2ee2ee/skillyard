@@ -9,9 +9,9 @@ import { SiteHeader } from "@/components/site-header";
 import { SITE_NAME } from "@/data/reference";
 
 export const metadata: Metadata = {
-  title: { default: `${SITE_NAME}: a demo directory of agent skills`, template: `%s | ${SITE_NAME}` },
+  title: { default: `${SITE_NAME}: agent skills you can look over first`, template: `%s | ${SITE_NAME}` },
   description:
-    "A demo of a directory for AI agent skills, on invented data. Every skill shows its license and permissions before the install step.",
+    "A directory of free skills for AI agents. Every one shows its license, its source and what it can touch before you install it.",
 };
 
 export const viewport: Viewport = { themeColor: "#10333a", colorScheme: "dark" };

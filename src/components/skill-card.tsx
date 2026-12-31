@@ -1,12 +1,10 @@
-import { Download } from "lucide-react";
 import Link from "next/link";
 import { AccessStrip } from "@/components/access-strip";
 import { Hung, SkillPrint } from "@/components/print";
-import { Rating } from "@/components/rating";
 import { SaveButton } from "@/components/save-button";
 import { TrustStatus } from "@/components/trust-status";
-import { platformInfo } from "@/data/reference";
-import { currentVersion, formatCount, formatPrice } from "@/lib/skill";
+import { agentInfo } from "@/data/reference";
+import { formatPrice } from "@/lib/skill";
 import type { Skill } from "@/lib/types";
 
 /** `preview` shows the card without links, for a skill that isn't listed yet. */
@@ -56,7 +54,7 @@ export function SkillCard({
         <dl className="facts">
           <div>
             <dt>Works with</dt>
-            <dd>{skill.worksWith.map((id) => platformInfo(id).label).join(", ")}</dd>
+            <dd>{skill.worksWith.map((id) => agentInfo(id).label).join(", ")}</dd>
           </div>
           <div>
             <dt>License</dt>
@@ -64,7 +62,7 @@ export function SkillCard({
           </div>
           <div>
             <dt>Version</dt>
-            <dd>{currentVersion(skill)}</dd>
+            <dd>{skill.version}</dd>
           </div>
           {skill.tags.length > 0 && (
             <div>
@@ -75,18 +73,7 @@ export function SkillCard({
         </dl>
         <div className="flex min-h-11 flex-wrap items-center gap-x-4 gap-y-1">
           <span className="font-bold">{formatPrice(skill.price)}</span>
-          {preview ? (
-            <span className="text-soft">No ratings yet</span>
-          ) : (
-            <>
-              <Rating value={skill.rating} />
-              <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                <Download size={15} aria-hidden="true" />
-                {formatCount(skill.downloads)}
-                <span className="sr-only"> downloads</span>
-              </span>
-            </>
-          )}
+          {preview && <span className="text-soft">Not listed yet</span>}
           {onQuickLook && (
             <button
               type="button"

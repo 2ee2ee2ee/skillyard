@@ -53,8 +53,8 @@ it("goes from an empty form to a submitted skill, by hand", async () => {
   const card = screen.getByRole("article");
   expect(card).toHaveTextContent("Tide Table");
   expect(card).toHaveTextContent("$4");
-  expect(card).toHaveTextContent("Scan pending");
-  expect(card).toHaveTextContent("No ratings yet");
+  expect(card).toHaveTextContent("Not checked yet");
+  expect(card).toHaveTextContent("Not listed yet");
   expect(screen.getByText("tides, walks")).toBeInTheDocument();
   expect(screen.getByText("tides.example.com")).toBeInTheDocument();
   expect(screen.getByText("Tide notes, CC-BY-4.0")).toBeInTheDocument();

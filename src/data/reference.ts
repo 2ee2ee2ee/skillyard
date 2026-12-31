@@ -1,8 +1,10 @@
-import type { CategoryId, LicenseId, PermissionId, PlatformId } from "@/lib/types";
+import type { AgentId, CategoryId, LicenseId, PermissionId } from "@/lib/types";
 
 /** Placeholder brand. Change it here and it changes everywhere. */
 export const SITE_NAME = "Skillyard";
-export const CLI_NAME = "skillyard";
+export const REPO_URL = "https://github.com/2ee2ee2ee/skillyard";
+/** Where the packages are downloaded from. Has to be the full address, because the install command uses it. */
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://2ee2ee2ee.github.io/skillyard").replace(/\/+$/, "");
 
 export const PERMISSIONS: {
   id: PermissionId;
@@ -25,24 +27,21 @@ export const PERMISSIONS: {
 ];
 
 export const CATEGORIES: { id: CategoryId; label: string; blurb: string; /** Paper color of its prints. */ paper: string }[] = [
-  { id: "code", label: "Code", blurb: "Review, test and explain a codebase", paper: "#f3b83a" },
-  { id: "writing", label: "Writing", blurb: "Draft, edit and restructure text", paper: "#ef6a47" },
-  { id: "data", label: "Data", blurb: "Clean, query and chart tables", paper: "#83c5de" },
-  { id: "research", label: "Research", blurb: "Check sources and sort findings", paper: "#f0dfb8" },
-  { id: "design", label: "Design", blurb: "Accessibility and interface checks", paper: "#f3a3b8" },
-  { id: "operations", label: "Operations", blurb: "Incidents, infrastructure and releases", paper: "#8fccb2" },
-  { id: "everyday", label: "Everyday", blurb: "Receipts, trips and small chores", paper: "#b3a0e2" },
+  { id: "code", label: "Code", blurb: "Test it, debug it, prove it works", paper: "#f3b83a" },
+  { id: "writing", label: "Writing", blurb: "Updates, notes and summaries", paper: "#ef6a47" },
+  { id: "data", label: "Data", blurb: "Clean tables and chart them", paper: "#83c5de" },
+  { id: "research", label: "Research", blurb: "Check sources before you cite", paper: "#f0dfb8" },
+  { id: "design", label: "Design", blurb: "Accessible color and images", paper: "#f3a3b8" },
+  { id: "operations", label: "Operations", blurb: "Releases and routine work", paper: "#8fccb2" },
+  { id: "everyday", label: "Everyday", blurb: "Trips and small chores", paper: "#b3a0e2" },
 ];
 
-export const PLATFORMS: { id: PlatformId; label: string; kind: "agent" | "model" }[] = [
-  { id: "claude-code", label: "Claude Code", kind: "agent" },
-  { id: "codex-cli", label: "Codex CLI", kind: "agent" },
-  { id: "gemini-cli", label: "Gemini CLI", kind: "agent" },
-  { id: "cursor", label: "Cursor", kind: "agent" },
-  { id: "claude", label: "Claude", kind: "model" },
-  { id: "gpt", label: "GPT", kind: "model" },
-  { id: "gemini", label: "Gemini", kind: "model" },
-  { id: "llama", label: "Llama", kind: "model" },
+/** The folder each agent reads your own skills from, according to its documentation (checked December 31, 2026). */
+export const AGENTS: { id: AgentId; label: string; folder: string }[] = [
+  { id: "claude-code", label: "Claude Code", folder: "~/.claude/skills" },
+  { id: "codex-cli", label: "Codex", folder: "~/.agents/skills" },
+  { id: "gemini-cli", label: "Gemini CLI", folder: "~/.gemini/skills" },
+  { id: "cursor", label: "Cursor", folder: "~/.cursor/skills" },
 ];
 
 export const LICENSES: Record<LicenseId, { name: string; summary: string; url: string | null }> = {
@@ -81,4 +80,4 @@ const byId = <T extends { id: string }>(list: T[], id: string): T => {
 
 export const permissionInfo = (id: PermissionId) => byId(PERMISSIONS, id);
 export const categoryInfo = (id: CategoryId) => byId(CATEGORIES, id);
-export const platformInfo = (id: PlatformId) => byId(PLATFORMS, id);
+export const agentInfo = (id: AgentId) => byId(AGENTS, id);

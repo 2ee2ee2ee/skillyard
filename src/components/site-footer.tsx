@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { YARD } from "@/art/prints";
-import { SITE_NAME } from "@/data/reference";
+import { REPO_URL, SITE_NAME } from "@/data/reference";
 
 export function SiteFooter() {
   return (
@@ -11,13 +11,14 @@ export function SiteFooter() {
       <div className="bg-[#0b272c] text-soft">
         <div className="wrap flex flex-col gap-5 pt-6 pb-10 md:flex-row md:items-start md:justify-between">
           <p className="max-w-[58ch]">
-            {SITE_NAME} is a demo. Nothing you type is sent anywhere, and nothing you submit is kept. Saved skills stay
-            in this browser.
+            Each skill belongs to its publisher and comes under the license on its page. {SITE_NAME} keeps no record of
+            what you type or save. Saved skills stay in this browser.
           </p>
           <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2">
             <Link href="/skills" className="text-link py-1">Browse skills</Link>
             <Link href="/#checks" className="text-link py-1">How checks work</Link>
             <Link href="/submit" className="text-link py-1">Submit a skill</Link>
+            <a href={REPO_URL} className="text-link py-1">Source on GitHub</a>
           </nav>
         </div>
       </div>

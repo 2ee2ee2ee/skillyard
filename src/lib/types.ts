@@ -16,29 +16,25 @@ export type CategoryId =
   | "operations"
   | "everyday";
 
-export type PlatformId =
-  | "claude-code"
-  | "codex-cli"
-  | "gemini-cli"
-  | "cursor"
-  | "claude"
-  | "gpt"
-  | "gemini"
-  | "llama";
+export type AgentId = "claude-code" | "codex-cli" | "gemini-cli" | "cursor";
 
 export type LicenseId = "MIT" | "Apache-2.0" | "BSD-3-Clause" | "CC-BY-4.0" | "Commercial";
 
 export interface Author {
   handle: string;
   name: string;
-  /** The publisher's identity has been confirmed. */
-  verified: boolean;
+  /** Where the publisher keeps the skill. Absent for one that was only submitted. */
+  url?: string;
 }
 
-export interface Release {
-  version: string;
-  date: string;
-  notes: string[];
+/** Made by scripts/pack-skills.mjs from the files in skills/. */
+export interface Package {
+  file: string;
+  bytes: number;
+  sha256: string;
+  checkedOn: string;
+  files: { path: string; bytes: number }[];
+  checks: { name: string; detail: string }[];
 }
 
 export interface Skill {
@@ -46,22 +42,24 @@ export interface Skill {
   name: string;
   author: Author;
   summary: string;
+  about: string;
+  /** A request to try. */
+  prompt: string;
+  outputs: string[];
+  limits: string[];
+  /** What has to be installed first, or null. */
+  needs: string | null;
   category: CategoryId;
   tags: string[];
-  /** Agent apps and models the skill has been written for. */
-  worksWith: PlatformId[];
+  worksWith: AgentId[];
   license: LicenseId;
   /** US dollars. 0 means free. */
   price: number;
-  downloads: number;
-  rating: number;
-  ratingCount: number;
   permissions: Permission[];
-  scan: { status: "passed" | "pending"; date: string };
-  /** Id of the key that signed the package, or null if it is unsigned. */
-  signedBy: string | null;
+  version: string;
+  updated: string;
+  changes: string[];
+  /** Null until the files have been checked and packed. */
+  package: Package | null;
   featured?: boolean;
-  readme: string;
-  /** Newest first. The first entry is the current version. */
-  changelog: Release[];
 }

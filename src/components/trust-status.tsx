@@ -14,7 +14,7 @@ export function TrustStatus({ skill, onPaper = false }: { skill: Skill; onPaper?
   }
   return (
     <span className={`font-semibold whitespace-nowrap ${onPaper ? "text-[#a8320f]" : "text-alert"}`}>
-      {skill.scan.status === "pending" ? "Scan pending" : "Not verified"}
+      Not checked yet
     </span>
   );
 }
