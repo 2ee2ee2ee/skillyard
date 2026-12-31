@@ -1,4 +1,4 @@
 :HL["/skillyard/_next/static/chunks/1k4e9vsoe852p.css","style"]
 :HC["/",""]
 1:[["children",{"s":"__PAGE__","h":128}]]
-0:{"b":"G7ZPJf-8NQVNfG5IMzCFX","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
+0:{"b":"kEKeCEp22-ZlYhwmCob3D","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
