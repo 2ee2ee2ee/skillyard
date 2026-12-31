@@ -105,7 +105,7 @@
     "about": "Teaches an agent to test a web app on your own machine with Playwright. A helper script starts your servers, waits until they answer, runs the test and shuts them down again.",
     "prompt": "Start the app and check that the sign-up form shows an error for a wrong email address.",
     "outputs": ["A small Playwright script for what you asked", "Screenshots of the page along the way", "Messages from the browser's console"],
-    "limits": ["Playwright and its browser have to be installed first.", "Two of its example files save to a folder that exists only in Claude's own sandbox. Change that path to use them elsewhere."],
+    "limits": [ "Two of its example files save to a folder that exists only in Claude's own sandbox. Change that path to use them elsewhere."],
     "needs": "Python, with Playwright and its Chromium browser installed",
     "permissions": [
       { "id": "read", "scope": ["your web app's files"], "reason": "Finds the buttons and fields to use." },

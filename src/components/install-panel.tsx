@@ -47,7 +47,7 @@ export function InstallPanel({ skill, pack }: { skill: Skill; pack: Package }) {
           <code className="select-all">{command}</code>
         </pre>
       )}
-      <div className="mt-2 flex gap-2">
+      <div className="mt-2 flex flex-wrap gap-2">
         <button type="button" className="btn btn-dark flex-1" disabled={!accepted} aria-describedby="install-note" onClick={copy}>
           {copied === "copied" ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
           {copied === "copied" ? "Copied" : "Copy install command"}

@@ -90,7 +90,7 @@ export default function HomePage() {
                     <span className="font-display text-lg sm:text-xl">{category.label}</span>
                     <span>
                       {count}
-                      <span className="sr-only"> skills</span>
+                      <span className="sr-only"> {count === 1 ? "skill" : "skills"}</span>
                     </span>
                   </span>
                   <span className="mt-1 block leading-snug">{category.blurb}</span>

@@ -30,7 +30,7 @@ export function SkillDetail({ skill, skillMd }: { skill: Skill; skillMd: string 
             <Link href={directoryLink({ categories: [skill.category] })} className="text-link inline-block py-1 text-soft">
               {categoryInfo(skill.category).label}
             </Link>
-            <h1 className="font-display mt-1 text-[1.75rem] sm:text-5xl">{skill.name}</h1>
+            <h1 className="font-display mt-1 text-[clamp(1.25rem,7vw,1.75rem)] sm:text-5xl">{skill.name}</h1>
           </div>
           <p className="col-span-2 max-w-[56ch] text-lg sm:col-span-1 sm:self-start">{skill.summary}</p>
         </div>

@@ -77,7 +77,7 @@ export function inspect(skill, files, origin = upstream[skill.slug]) {
       if (there && file.data && gitBlob(file.data) !== there.blob) fail(`${file.path} differs from the source repository`);
       if (there && (there.mode === "100755") !== file.runnable) fail(`${file.path} has a different file mode`);
     }
-    source = `All ${files.length} files are identical to commit ${origin.commit.slice(0, 7)} of ${origin.repo}.`;
+    source = `${files.length === 2 ? "Both" : `All ${files.length}`} files are identical to commit ${origin.commit.slice(0, 7)} of ${origin.repo}.`;
   } else {
     source = "Written for Skillyard. The source is in the site's own repository.";
   }

@@ -417,7 +417,7 @@
     "checks": [
       {
         "name": "Source",
-        "detail": "All 2 files are identical to commit 522986d of obra/superpowers."
+        "detail": "Both files are identical to commit 522986d of obra/superpowers."
       },
       {
         "name": "Network",
