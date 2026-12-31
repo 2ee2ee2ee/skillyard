@@ -87,7 +87,7 @@ export default function HomePage() {
                   style={{ "--paper": category.paper } as React.CSSProperties}
                 >
                   <span className="flex items-baseline justify-between gap-2">
-                    <span className="font-display text-lg sm:text-xl">{category.label}</span>
+                    <span className="font-display text-[clamp(1rem,5.2vw,1.125rem)] sm:text-xl">{category.label}</span>
                     <span>
                       {count}
                       <span className="sr-only"> {count === 1 ? "skill" : "skills"}</span>
@@ -102,7 +102,7 @@ export default function HomePage() {
           <li>
             <Link href="/skills" className="paper-slip h-full" style={{ "--paper": "var(--color-paper)" } as React.CSSProperties}>
               <span className="flex items-baseline justify-between gap-2">
-                <span className="font-display text-lg sm:text-xl">Everything</span>
+                <span className="font-display text-[clamp(1rem,5.2vw,1.125rem)] sm:text-xl">Everything</span>
                 <span>
                   {skills.length}
                   <span className="sr-only"> skills</span>

@@ -20,7 +20,7 @@ export function SkillDetail({ skill, skillMd }: { skill: Skill; skillMd: string 
   return (
     <div className="wrap grid items-start gap-x-14 gap-y-10 pt-8 sm:pt-12 lg:grid-cols-[minmax(0,1fr)_25rem] xl:grid-cols-[minmax(0,1fr)_28rem] xl:gap-x-20 lg:grid-rows-[auto_1fr]">
       <header className="min-w-0">
-        <div className="grid grid-cols-[6.75rem_minmax(0,1fr)] items-center gap-x-5 gap-y-4 pt-3 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-x-8">
+        <div className="grid grid-cols-[6.75rem_minmax(0,1fr)] items-center gap-x-5 max-[22.4rem]:grid-cols-[5.25rem_minmax(0,1fr)] max-[22.4rem]:gap-x-4 gap-y-4 pt-3 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-x-8">
           <Hung className="-rotate-2 sm:row-span-2">
             <div className="aspect-square">
               <SkillPrint skill={skill} />
