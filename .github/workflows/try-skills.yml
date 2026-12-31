@@ -1,0 +1,50 @@
+name: Try the skills
+
+# Installs every skill from the live site and uses the ones that need the internet or a browser.
+# It runs after each deploy of the site, and when the test itself changes. It needs no secrets and gets no access.
+on:
+  workflow_run:
+    workflows: ["pages build and deployment"]
+    types: [completed]
+  push:
+    branches: [main]
+    paths: ["tests/live/**", ".github/workflows/try-skills.yml"]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: try-skills
+  cancel-in-progress: true
+
+jobs:
+  try:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - name: Get the tests
+        run: git clone --quiet --depth 1 "https://github.com/$GITHUB_REPOSITORY" repo
+      - name: Get Playwright and its browser
+        run: |
+          python3 -m venv venv
+          venv/bin/pip install --quiet playwright
+          venv/bin/python -m playwright install --with-deps chromium
+      - name: Install all skills the way a visitor does
+        run: venv/bin/python repo/tests/live/install.py
+      - name: Citation Checker, with the real Crossref
+        if: success() || failure()
+        run: venv/bin/python repo/tests/live/citations.py
+      - name: Packing Forecast, with the real forecast
+        if: success() || failure()
+        run: venv/bin/python repo/tests/live/forecast.py
+      - name: Webapp Testing, with a real browser
+        if: success() || failure()
+        run: |
+          export PATH="$PWD/venv/bin:$PATH"
+          cd repo/tests/live/signup
+          python ~/.claude/skills/webapp-testing/scripts/with_server.py --server "npm run dev" --port 5173 -- python ../signup_form.py

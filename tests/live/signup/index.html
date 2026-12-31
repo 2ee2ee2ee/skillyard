@@ -1,0 +1,2 @@
+<!doctype html><title>Sign up</title><form novalidate><label>Email <input id="email" type="email"></label><button>Sign up</button><p id="error" role="alert" hidden>Enter a valid email address.</p></form>
+<script>document.querySelector("form").onsubmit=e=>{e.preventDefault();const ok=/^\S+@\S+\.\S+$/.test(email.value);error.hidden=ok;console.log("submitted",ok)}</script>
