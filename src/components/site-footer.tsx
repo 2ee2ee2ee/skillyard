@@ -11,8 +11,8 @@ export function SiteFooter() {
       <div className="bg-[#0b272c] text-soft">
         <div className="wrap flex flex-col gap-5 pt-6 pb-10 md:flex-row md:items-start md:justify-between">
           <p className="max-w-[58ch]">
-            Each skill belongs to its publisher and comes under the license on its page. {SITE_NAME} keeps no record of
-            what you type or save. Saved skills stay in this browser.
+            Skills by other publishers are copied from their public repositories under the license on each page. Those
+            publishers don&apos;t run or endorse {SITE_NAME}. It keeps no record of what you type or save. Saved skills stay in this browser.
           </p>
           <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2">
             <Link href="/skills" className="text-link py-1">Browse skills</Link>
