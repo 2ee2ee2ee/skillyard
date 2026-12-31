@@ -351,6 +351,7 @@ Files over about 50,000 rows should be split first.`,
     downloads: 14980,
     rating: 4.6,
     ratingCount: 158,
+    featured: true,
     permissions: [
       { id: "read", scope: ["**/*.css", "tokens.json"], reason: "Reads color values and where they are used together." },
     ],

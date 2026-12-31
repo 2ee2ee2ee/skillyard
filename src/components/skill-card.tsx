@@ -27,7 +27,7 @@ export function SkillCard({
         </div>
       </Hung>
 
-      <div className="mt-3 flex min-w-0 flex-col gap-2.5 sm:mt-4">
+      <div className="card-intro">
         <div>
           <div className="flex items-start justify-between gap-3">
             <h3 className="font-display text-lg sm:text-xl">
@@ -51,27 +51,29 @@ export function SkillCard({
         <p>{skill.summary}</p>
       </div>
 
-      <div className="col-span-2 mt-3 flex flex-1 flex-col gap-2.5">
+      <div className="card-facts">
         <AccessStrip permissions={skill.permissions} />
-        <dl className="text-sm text-soft">
+        <dl className="facts">
           <div>
-            <dt className="inline">Works with </dt>
-            <dd className="inline">{skill.worksWith.map((id) => platformInfo(id).label).join(", ")}</dd>
+            <dt>Works with</dt>
+            <dd>{skill.worksWith.map((id) => platformInfo(id).label).join(", ")}</dd>
           </div>
           <div>
-            <dt className="inline">License </dt>
-            <dd className="inline">{skill.license}</dd>
-            <dt className="ml-3 inline">Version </dt>
-            <dd className="inline">{currentVersion(skill)}</dd>
+            <dt>License</dt>
+            <dd>{skill.license}</dd>
+          </div>
+          <div>
+            <dt>Version</dt>
+            <dd>{currentVersion(skill)}</dd>
           </div>
           {skill.tags.length > 0 && (
             <div>
-              <dt className="inline">Tags </dt>
-              <dd className="inline">{skill.tags.join(", ")}</dd>
+              <dt>Tags</dt>
+              <dd>{skill.tags.join(", ")}</dd>
             </div>
           )}
         </dl>
-        <div className="mt-auto flex min-h-11 flex-wrap items-center gap-x-4 gap-y-1">
+        <div className="flex min-h-11 flex-wrap items-center gap-x-4 gap-y-1">
           <span className="font-bold">{formatPrice(skill.price)}</span>
           {preview ? (
             <span className="text-soft">No ratings yet</span>

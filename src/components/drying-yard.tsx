@@ -25,15 +25,15 @@ export function DryingYard({ skills }: { skills: Pinned[] }) {
 
   return (
     <section aria-label="All skills">
-      <div className="wrap grid gap-x-10 gap-y-4 pb-6 xl:grid-cols-[minmax(0,1fr)_23rem] xl:items-end">
+      <div className="wrap grid gap-x-10 gap-y-4 pb-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
         <div className="max-w-3xl">
           <p id="cross-out" className="mb-2.5 text-lg">
             Cross out what a skill must not do.
           </p>
           <AccessToggles avoid={avoid} onChange={setAvoid} labelledBy="cross-out" />
         </div>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 xl:justify-between">
-          <p role="status" className="font-display text-xl">
+        <div className="flex items-center justify-between gap-x-5">
+          <p role="status" className="font-display text-base sm:text-xl">
             {left} of {skills.length} still hanging
           </p>
           <Link href={directoryLink({ avoid })} className="btn btn-main">
@@ -46,48 +46,55 @@ export function DryingYard({ skills }: { skills: Pinned[] }) {
         <svg viewBox="0 0 120 120" aria-hidden="true" className="yard-moon">
           <path d={YARD.moon} fill="#3b7f86" />
         </svg>
-        <svg viewBox="0 0 1440 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true" className="yard-scene">
+        <svg
+          viewBox="0 0 1440 480"
+          preserveAspectRatio="xMidYMax slice"
+          aria-hidden="true"
+          className="yard-scene"
+        >
           <path d={YARD.far} fill="#1d5660" />
           <path d={YARD.near} fill="#174751" />
           <path d={YARD.fence} fill="#0b272c" />
         </svg>
-        {lines.map((line, row) => (
-          <div key={row} className="line">
-            <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true" className="rope">
-              <path d="M0 0Q500 200 1000 0" />
-            </svg>
-            <ul>
-              {line.map((skill, i) => {
-                const t = (i + 0.5) / PER_LINE;
-                const n = row * PER_LINE + i;
-                const up = stays(skill);
-                return (
-                  <li
-                    key={skill.slug}
-                    data-fallen={!up}
-                    style={
-                      { "--drop": 4 * t * (1 - t), "--tilt": `${TILT[n % TILT.length]}deg`, "--n": n } as React.CSSProperties
-                    }
-                  >
-                    <Link
-                      href={`/skills/${skill.slug}`}
-                      title={skill.name}
-                      aria-label={skill.name}
-                      aria-hidden={!up}
-                      tabIndex={up ? undefined : -1}
+        {/* Two lines on a wide screen. On a phone they join into one that slides sideways. */}
+        <div className="lines">
+          {lines.map((line, row) => (
+            <div key={row} className="line">
+              <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true" className="rope">
+                <path d="M0 0Q500 200 1000 0" />
+              </svg>
+              <ul>
+                {line.map((skill, i) => {
+                  const t = (i + 0.5) / PER_LINE;
+                  const n = row * PER_LINE + i;
+                  const up = stays(skill);
+                  return (
+                    <li
+                      key={skill.slug}
+                      data-fallen={!up}
+                      style={
+                        {
+                          "--drop": 4 * t * (1 - t),
+                          "--tilt": `${TILT[n % TILT.length]}deg`,
+                          "--n": n,
+                        } as React.CSSProperties
+                      }
                     >
-                      <Hung>
-                        <div className="aspect-square">
-                          <SkillPrint skill={skill} />
-                        </div>
-                      </Hung>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
+                      <Link href={`/skills/${skill.slug}`} aria-hidden={!up} tabIndex={up ? undefined : -1}>
+                        <Hung>
+                          <div className="aspect-square">
+                            <SkillPrint skill={skill} />
+                          </div>
+                          <span className="caption">{skill.name}</span>
+                        </Hung>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

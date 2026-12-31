@@ -44,16 +44,16 @@ export default function HomePage() {
 
   return (
     <>
-      <section className="wrap grid gap-x-14 gap-y-6 pt-6 pb-8 sm:pt-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-end">
-        <h1 className="font-display text-[2rem] sm:text-5xl xl:text-[3.7rem]">
+      <section className="wrap grid gap-x-14 gap-y-5 pt-3 pb-4 sm:pt-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-end">
+        <h1 className="font-display text-[2rem] sm:text-5xl 2xl:text-[3.6rem]">
           Look a skill over before your agent runs it
         </h1>
         <div>
           <SearchForm />
           <p className="mt-3 flex flex-wrap gap-x-4">
             <span className="py-1.5 text-soft">Try</span>
-            {TASKS.map((task) => (
-              <Link key={task.q} href={directoryLink({ q: task.q })} className="text-link py-1.5">
+            {TASKS.map((task, i) => (
+              <Link key={task.q} href={directoryLink({ q: task.q })} className={`text-link py-1.5 ${i > 1 ? "max-sm:hidden" : ""}`}>
                 {task.label}
               </Link>
             ))}
@@ -62,7 +62,7 @@ export default function HomePage() {
       </section>
 
       <DryingYard
-        skills={skills.map(({ slug, name, category, permissions }) => ({
+        skills={skills.slice(0, 12).map(({ slug, name, category, permissions }) => ({
           slug,
           name,
           category,
@@ -70,15 +70,15 @@ export default function HomePage() {
         }))}
       />
 
-      <section className="wrap pt-14" aria-labelledby="categories">
+      <section className="wrap pt-10" aria-labelledby="categories">
         <h2 id="categories" className="font-display text-2xl sm:text-3xl">
           Browse by category
         </h2>
-        <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3 lg:grid-cols-4">
-          {CATEGORIES.map((category, i) => {
+        <ul className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          {CATEGORIES.map((category) => {
             const count = skills.filter((skill) => skill.category === category.id).length;
             return (
-              <li key={category.id} className={i === 0 ? "col-span-2 sm:col-span-1 lg:col-span-2" : ""}>
+              <li key={category.id}>
                 <Link
                   href={directoryLink({ categories: [category.id] })}
                   className="paper-slip h-full"
@@ -96,6 +96,19 @@ export default function HomePage() {
               </li>
             );
           })}
+          {/* The eighth slip, so the rows come out even at every width. */}
+          <li>
+            <Link href="/skills" className="paper-slip h-full" style={{ "--paper": "var(--color-paper)" } as React.CSSProperties}>
+              <span className="flex items-baseline justify-between gap-2">
+                <span className="font-display text-lg sm:text-xl">Everything</span>
+                <span>
+                  {skills.length}
+                  <span className="sr-only"> skills</span>
+                </span>
+              </span>
+              <span className="mt-1 block leading-snug">The whole yard, in one list</span>
+            </Link>
+          </li>
         </ul>
       </section>
 
@@ -103,7 +116,7 @@ export default function HomePage() {
         <h2 id="featured" className="font-display text-2xl sm:text-3xl">
           Featured skills
         </h2>
-        <article className="mt-9 grid items-center gap-x-12 gap-y-7 md:grid-cols-2">
+        <article className="mt-9 grid items-center gap-x-14 gap-y-7 md:grid-cols-2 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
           <Hung className="mx-auto w-full max-w-md -rotate-1 md:max-w-none">
             <div className="aspect-[5/4]">
               <SkillPrint skill={spotlight} />
@@ -128,7 +141,7 @@ export default function HomePage() {
           </div>
         </article>
         <div className="mt-14">
-          <SkillShelf skills={featured} />
+          <SkillShelf skills={featured} className="shelf-even" />
         </div>
       </section>
 

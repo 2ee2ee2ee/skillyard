@@ -12,7 +12,7 @@ export function SearchForm() {
   return (
     <form
       role="search"
-      className="flex flex-col gap-2 sm:flex-row"
+      className="flex gap-2"
       onSubmit={(event) => {
         event.preventDefault();
         const query = toQuery({ ...NO_FILTERS, q });
@@ -22,7 +22,7 @@ export function SearchForm() {
       <label htmlFor="home-search" className="sr-only">
         Search skills
       </label>
-      <div className="relative flex-1">
+      <div className="relative min-w-0 flex-1">
         <Search size={20} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-soft" />
         <input
           id="home-search"
@@ -35,7 +35,9 @@ export function SearchForm() {
         />
       </div>
       <button type="submit" className="btn btn-main min-h-13">
-        Search skills
+        <span>
+          Search<span className="max-sm:sr-only"> skills</span>
+        </span>
       </button>
     </form>
   );

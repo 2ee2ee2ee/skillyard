@@ -20,21 +20,21 @@ describe("homepage", () => {
     await userEvent.type(screen.getByRole("searchbox"), "release notes{Enter}");
     expect(push).toHaveBeenCalledWith("/skills?q=release+notes");
     expect(screen.getByRole("link", { name: /^Design/ })).toHaveAttribute("href", "/skills?category=design");
-    expect(cards()).toHaveLength(4);
+    expect(cards()).toHaveLength(5);
   });
 
   it("drops prints from the line when access is crossed out", async () => {
     render(<HomePage />);
     const yard = within(screen.getByRole("region", { name: "All skills" }));
-    expect(yard.getByRole("status")).toHaveTextContent("18 of 18 still hanging");
+    expect(yard.getByRole("status")).toHaveTextContent("12 of 12 still hanging");
     await userEvent.click(yard.getByRole("button", { name: "No network" }));
     await userEvent.click(yard.getByRole("button", { name: "No commands" }));
-    expect(yard.getByRole("status")).toHaveTextContent("11 of 18 still hanging");
-    expect(yard.getAllByRole("link", { name: /^(?!Browse)/ })).toHaveLength(11);
-    expect(yard.getByRole("link", { name: "Browse 11" })).toHaveAttribute("href", "/skills?avoid=network,shell");
+    expect(yard.getByRole("status")).toHaveTextContent("7 of 12 still hanging");
+    expect(yard.getAllByRole("link", { name: /^(?!Browse)/ })).toHaveLength(7);
+    expect(yard.getByRole("link", { name: "Browse 7" })).toHaveAttribute("href", "/skills?avoid=network,shell");
     await userEvent.click(yard.getByRole("button", { name: "No network" }));
     await userEvent.click(yard.getByRole("button", { name: "No commands" }));
-    expect(yard.getByRole("status")).toHaveTextContent("18 of 18 still hanging");
+    expect(yard.getByRole("status")).toHaveTextContent("12 of 12 still hanging");
   });
 });
 
@@ -174,7 +174,7 @@ describe("skill page", () => {
     const skill = findSkill(slug)!;
     const { container } = openSkill(slug);
     const text = container.textContent!;
-    const install = text.search(/InstallI've read|Not ready to install/);
+    const install = text.search(/Installfor|InstallI've read|Not ready to install/);
     expect(install).toBeGreaterThan(0);
     expect(text.indexOf(`License${skill.license}`)).toBeLessThan(install);
     for (const p of skill.permissions) {
@@ -187,12 +187,15 @@ describe("skill page", () => {
   it("reveals the command only after confirming, and copies it", async () => {
     const user = userEvent.setup();
     openSkill("flaky-test-finder");
+    // The button is there from the start, gray, so it is clear where installing happens.
+    expect(screen.getByRole("button", { name: "Copy install command" })).toBeDisabled();
+    expect(document.querySelector("code.select-all")).toBeNull();
     await user.click(screen.getByRole("checkbox", { name: /read the license and permissions/ }));
-    await user.selectOptions(screen.getByLabelText("Install for"), "Cursor");
+    await user.selectOptions(screen.getByLabelText("for"), "Cursor");
     const command = "skillyard install halden-works/flaky-test-finder@1.3.0 --agent cursor";
     expect(document.querySelector("code.select-all")).toHaveTextContent(command);
     expect(screen.getByText(/This skill costs \$12/)).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Copy command" }));
+    await user.click(screen.getByRole("button", { name: "Copy install command" }));
     expect(await navigator.clipboard.readText()).toBe(command);
     expect(screen.getByRole("button", { name: "Copied" })).toBeInTheDocument();
     await user.click(screen.getByRole("checkbox", { name: /read the license and permissions/ }));
@@ -204,12 +207,12 @@ describe("skill page", () => {
     window.dispatchEvent(new StorageEvent("storage", { key: null }));
     openSkill("schema-sleuth");
     await userEvent.click(screen.getByRole("checkbox"));
-    await userEvent.selectOptions(screen.getByLabelText("Install for"), "Gemini CLI");
+    await userEvent.selectOptions(screen.getByLabelText("for"), "Gemini CLI");
     screen.getByText("--agent");
     cleanup();
     openSkill("alt-text-bench");
     await userEvent.click(screen.getByRole("checkbox"));
-    expect(screen.getByLabelText("Install for")).toHaveValue("gemini-cli");
+    expect(screen.getByLabelText("for")).toHaveValue("gemini-cli");
   });
 
   it("won't install a skill whose scan is pending", () => {

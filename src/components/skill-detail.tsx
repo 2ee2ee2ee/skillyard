@@ -22,7 +22,7 @@ export function SkillDetail({ skill }: { skill: Skill }) {
   const models = worksWith(skill, "model");
 
   return (
-    <div className="wrap grid items-start gap-x-14 gap-y-10 pt-8 sm:pt-12 lg:grid-cols-[minmax(0,1fr)_26rem] lg:grid-rows-[auto_1fr]">
+    <div className="wrap grid items-start gap-x-14 gap-y-10 pt-8 sm:pt-12 lg:grid-cols-[minmax(0,1fr)_25rem] xl:grid-cols-[minmax(0,1fr)_28rem] xl:gap-x-20 lg:grid-rows-[auto_1fr]">
       <header className="min-w-0">
         <div className="grid grid-cols-[6.75rem_minmax(0,1fr)] items-center gap-x-5 gap-y-4 pt-3 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-x-8">
           <Hung className="-rotate-2 sm:row-span-2">
@@ -56,7 +56,7 @@ export function SkillDetail({ skill }: { skill: Skill }) {
       </header>
 
       {/* First in the page order, so phones show it before the README. */}
-      <aside aria-label="License, permissions and install" className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+      <aside aria-label="License, permissions and install" className="rail min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
         <SkillLabel
           title={<h2 className="text-xl">What it can touch</h2>}
           subtitle={`Version ${currentVersion(skill)}, ${formatDate(lastUpdated(skill))}`}
@@ -66,7 +66,7 @@ export function SkillDetail({ skill }: { skill: Skill }) {
         >
           <InstallPanel key={skill.slug} skill={skill} />
         </SkillLabel>
-        <div className="mt-4 flex flex-wrap gap-3">
+        <div className="mt-3 flex flex-wrap gap-3">
           <SaveButton skill={skill} wide />
           <ReportButton skillName={skill.name} />
         </div>
@@ -138,7 +138,7 @@ export function SkillDetail({ skill }: { skill: Skill }) {
         <h2 id="related" className="font-display text-2xl">
           Hanging nearby
         </h2>
-        <ul className="mt-7 grid grid-cols-3 gap-x-5 sm:gap-x-10 md:max-w-3xl">
+        <ul className="mt-7 grid grid-cols-3 gap-x-5 gap-y-8 sm:gap-x-8 lg:grid-cols-6">
           {nearby(skill).map((other) => (
             <li key={other.slug}>
               <Link href={`/skills/${other.slug}`} className="group block">
@@ -157,14 +157,14 @@ export function SkillDetail({ skill }: { skill: Skill }) {
   );
 }
 
-/** Three more skills: the same category first, then whatever hangs next to it. */
+/** Six more skills: the same category first, then whatever hangs next to it. */
 function nearby(skill: Skill) {
   const at = skills.indexOf(skill);
   const others = [...skills.slice(at + 1), ...skills.slice(0, at)];
   return [
     ...others.filter((other) => other.category === skill.category),
     ...others.filter((other) => other.category !== skill.category),
-  ].slice(0, 3);
+  ].slice(0, 6);
 }
 
 function SecuritySection({ skill }: { skill: Skill }) {
