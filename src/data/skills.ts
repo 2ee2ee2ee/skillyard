@@ -16,7 +16,7 @@ const publishers: Record<string, Author> = {
   superpowers: { handle: "obra", name: "Jesse Vincent", url: "https://github.com/obra/superpowers" },
 };
 
-const packed = packages as Record<string, Package & { skillMd: string }>;
+const packed = packages as unknown as Record<string, Package & { skillMd: string }>;
 
 function upstreamOf(slug: string): Skill["upstream"] {
   const source = (sources as Record<string, NonNullable<Skill["upstream"]>>)[slug];
@@ -40,7 +40,7 @@ export const skills: Skill[] = listing.map(({ publisher, permissions, ...item })
   agents: item.agents as Skill["agents"],
   upstream: upstreamOf(item.slug),
   // There is an install command for each of these. What was really tried in them is `agents`.
-  worksWith: AGENTS.map((agent) => agent.id),
+  installsIn: AGENTS.map((agent) => agent.id),
   package: packageOf(item.slug),
 }));
 

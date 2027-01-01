@@ -27,6 +27,16 @@ export interface Author {
   url?: string;
 }
 
+export interface Asked {
+  kind: "command" | "website" | "app" | "read" | "write" | "skill" | "install" | "wording";
+  what: string;
+  file: string;
+  line: number;
+  /** Whether the label names it. When it doesn't, `why` says what is open. */
+  clear: boolean;
+  why?: string;
+}
+
 /** Made by scripts/pack-skills.mjs from the files in skills/. */
 export interface Package {
   file: string;
@@ -35,6 +45,8 @@ export interface Package {
   checkedOn: string;
   files: { path: string; bytes: number }[];
   checks: { name: string; detail: string }[];
+  /** What the text files ask an agent to do, from scripts/instructions.mjs. */
+  instructions: { files: string[]; asked: Asked[] };
 }
 
 export interface Skill {
@@ -55,7 +67,8 @@ export interface Skill {
   needs: string | null;
   category: CategoryId;
   tags: string[];
-  worksWith: AgentId[];
+  /** The agents there is an install command for. It doesn't say that anybody tried the skill there: see `agents`. */
+  installsIn: AgentId[];
   license: LicenseId;
   /** US dollars. 0 means free. */
   price: number;

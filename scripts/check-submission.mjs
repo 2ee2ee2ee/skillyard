@@ -14,6 +14,7 @@ const LICENSES = ["MIT", "Apache-2.0", "BSD-3-Clause", "CC-BY-4.0"];
 const MAX_FILES = 100;
 const MAX_FILE = 1_000_000;
 const MAX_TOTAL = 3_000_000;
+const MAX_UNCLEAR = 15;
 const MARK = "<!-- skillyard-check -->";
 
 const INSTALLS = /\b(pip3?|uv|pipx|npm|pnpm|yarn|brew|apt|apt-get|cargo|gem|go) (install|add|i)\b|\b(npx|uvx) \S/;
@@ -148,7 +149,17 @@ export async function checkSubmission({ body, author }, { api, listed }) {
     const slug = found.folder ? found.folder.split("/").at(-1) : named;
     const result = inspect({ slug, license: license ?? "", permissions }, found.files, found.origin, quote);
     fix.push(...result.problems.map((text) => text.slice(slug.length + 2)).filter((text) => license || !text.includes("license is missing")).map((text) => `${/^[a-z]/.test(text) ? text[0].toUpperCase() + text.slice(1) : text}.`));
-    checks = result.checks;
+    const asked = result.instructions.asked;
+    const covered = asked.filter((item) => item.clear).length;
+    checks = [
+      ...result.checks,
+      {
+        name: "Instructions",
+        detail: asked.length
+          ? `Found ${asked.length} ${asked.length === 1 ? "request" : "requests"} for a command, website, file, app or other skill. The list covers ${covered} of them. The rest are for a person, below.`
+          : "Found no request for a command, website, file, app or other skill, in the wording this check knows.",
+      },
+    ];
     if (!result.problems.length) {
       const data = zip(found.files.map((file) => ({ name: `${slug}/${file.path}`, data: file.data, runnable: file.runnable })));
       pack = { sha256: sha("sha256", data), files: found.files.length };
@@ -156,13 +167,13 @@ export async function checkSubmission({ body, author }, { api, listed }) {
 
     // Not wrong in themselves, but a person should look before deciding.
     const texts = found.files.filter((file) => file.data).map((file) => ({ path: file.path, text: file.data.toString("utf8") }));
-    const allowed = permissions.find((permission) => permission.id === "network")?.scope ?? [];
-    const hosts = [...new Set(texts.filter((file) => !LICENSE_FILE.test(file.path)).flatMap((file) => [...file.text.matchAll(/https?:\/\/([\w.-]+)/g)].map((match) => match[1])))].filter((host) => !allowed.includes(host));
-    if (hosts.length) look.push(`Its files mention addresses that aren't declared: ${some(hosts)}. They may only be links to read.`);
     const installs = texts.filter((file) => INSTALLS.test(file.text)).map((file) => file.path);
     if (installs.length) look.push(`${some(installs)} may install other software, which these checks don't read.`);
     const manifests = texts.filter((file) => MANIFEST.test(file.path)).map((file) => file.path);
     if (manifests.length) look.push(`${some(manifests)} lists other packages. Nobody has checked those.`);
+    const unclear = result.instructions.asked.filter((item) => !item.clear && item.kind !== "install");
+    for (const item of unclear.slice(0, MAX_UNCLEAR)) look.push(`${quote(item.file)}, line ${item.line}: ${quote(item.what)}. ${item.why}`);
+    if (unclear.length > MAX_UNCLEAR) look.push(`There are ${unclear.length - MAX_UNCLEAR} more requests in its instructions that the list doesn't name.`);
     if (permissions.some((permission) => permission.id === "secrets")) look.push("It asks for secrets. Read every line that uses them.");
     if (found.borrowedLicense) look.push("The license comes from the top of the repository. Check that it covers this folder.");
     if (author && author.toLowerCase() !== found.owner.toLowerCase()) look.push(`${quote(author)} submitted it, and the repository belongs to ${quote(found.owner)}.`);
@@ -184,7 +195,7 @@ export async function checkSubmission({ body, author }, { api, listed }) {
     ...(passed && checks ? ["| Check | Result |", "| --- | --- |", ...checks.map((check) => `| ${check.name} | ${check.detail} |`), `| Fingerprint | \`${pack.sha256}\`, the SHA-256 of the package that these ${pack.files} files make |`, ""] : []),
     ...(look.length ? ["**For the person who decides**", "", ...look.map((text) => `- ${text}`), ""] : []),
     passed
-      ? "Next, a person reads the files and decides. Nothing is listed automatically. These checks look for known patterns and ran nothing, so passing them doesn't mean that a skill is safe."
+      ? "Next, a person reads the files and decides. Nothing is listed automatically. These checks look for known patterns and ran nothing. They aren't a security audit, and passing them doesn't mean that a skill is safe."
       : "Fix it, then edit this issue or comment `/check`, and the check runs again.",
     ...(passed ? ["", "If you change the files, comment `/check` to have them read again."] : []),
   ];

@@ -8,6 +8,7 @@ import { createHash } from "node:crypto";
 import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { readInstructions } from "./instructions.mjs";
 
 const root = join(import.meta.dirname, "..");
 const listing = JSON.parse(readFileSync(join(root, "skills/listing.json"), "utf8"));
@@ -103,9 +104,7 @@ export function inspect(skill, files, origin = upstream[skill.slug], quote = (na
     ? `Its code contacts ${join2(hosts.map(quote))}, as declared.`
     : code.length
       ? "Its code makes no network calls."
-      : allowed("network")
-        ? "It has no code. Its instructions may use apps you have connected to your agent."
-        : "It has no code, and its instructions ask for no website.";
+      : "It has no code that could make a network call.";
 
   // Commands.
   const runners = matching(code, COMMANDS);
@@ -116,9 +115,7 @@ export function inspect(skill, files, origin = upstream[skill.slug], quote = (na
     ? `${join2(runners.map(quote))} ${runners.length === 1 ? "starts" : "start"} other programs, as declared.`
     : code.length
       ? `${plural(code.length, "script")}. None starts another program.`
-      : allowed("shell")
-        ? "It has no scripts. It asks the agent to run your own commands."
-        : "It has no scripts and asks for no commands.";
+      : "It has no scripts.";
 
   // Passwords and keys. Instructions count too, because an agent follows them.
   const secretive = matching(texts, SECRETS);
@@ -129,13 +126,18 @@ export function inspect(skill, files, origin = upstream[skill.slug], quote = (na
   const hidden = [...matching(texts, INVISIBLE), ...matching(texts, PACKED), ...matching(texts.filter((file) => file.path.endsWith(".md")), /<!--/)];
   if (hidden.length) fail(`${all(hidden)} has text a reader can't see`);
 
+  // What the text asks an agent to do. Words leave room, so this raises questions for a person and never fails a skill.
+  const prose = texts.filter((file) => !CODE.test(file.path) && !LICENSE_FILE.test(file.path));
+  const instructions = { files: prose.map((file) => file.path), asked: readInstructions(prose, skill.permissions, files.map((file) => file.path)) };
+
   return {
     problems,
+    instructions,
     skillMd: main?.text ?? "",
     checks: [
       { name: "Source", detail: source },
-      { name: "Network", detail: network },
-      { name: "Commands", detail: commands },
+      { name: "Network in code", detail: network },
+      { name: "Commands in code", detail: commands },
       { name: "Passwords and keys", detail: secrets },
       { name: "Hidden text", detail: "No invisible characters, hidden comments or packed code." },
       { name: "License file", detail: `The full text of the ${skill.license} license is in the package.` },
@@ -205,15 +207,18 @@ function main() {
     const file = `${skill.slug}-${skill.version}.zip`;
     const data = zip(files.map((f) => ({ name: `${skill.slug}/${f.path}`, data: f.data, runnable: f.runnable })));
     const sha256 = sha("sha256", data);
-    const same = before[skill.slug]?.sha256 === sha256;
+    // The date moves when the files change, and also when the checks look at more or find something else.
+    const was = before[skill.slug];
+    const same = was?.sha256 === sha256 && JSON.stringify([was.checks, was.instructions]) === JSON.stringify([found.checks, found.instructions]);
     zips.set(file, data);
     packages[skill.slug] = {
       file,
       bytes: data.length,
       sha256,
-      checkedOn: same ? before[skill.slug].checkedOn : new Date().toISOString().slice(0, 10),
+      checkedOn: same ? was.checkedOn : new Date().toISOString().slice(0, 10),
       files: files.map((f) => ({ path: f.path, bytes: f.data.length })),
       checks: found.checks,
+      instructions: found.instructions,
       skillMd: found.skillMd,
     };
   }

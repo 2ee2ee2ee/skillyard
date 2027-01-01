@@ -25,7 +25,7 @@ const CHECKS = [
   {
     art: "check-scan",
     name: "File checks",
-    text: "A script reads every file for network calls, commands and password lookups that weren't declared, and for hidden text. A skill that fails isn't listed.",
+    text: "A script searches the code for access that wasn't declared, and all files for password lookups and hidden text. A skill that fails isn't listed. It also compares what the instructions ask for with the label, and shows what a person should look at.",
   },
   {
     art: "check-signed",

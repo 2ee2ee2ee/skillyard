@@ -54,7 +54,7 @@ export function SkillCard({
         <dl className="facts">
           <div>
             <dt>Installs in</dt>
-            <dd>{skill.worksWith.map((id) => agentInfo(id).label).join(", ")}</dd>
+            <dd>{skill.installsIn.map((id) => agentInfo(id).label).join(", ")}</dd>
           </div>
           <div>
             <dt>License</dt>

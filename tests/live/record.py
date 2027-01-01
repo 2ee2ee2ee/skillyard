@@ -70,8 +70,16 @@ with sync_playwright() as p:
                 elif name == "made-up":
                     check("hasn't been reviewed" in text and "1 file changed, 1 added, 1 removed" in text, f"{label}: says it isn't reviewed")
                     flag.click()
-                    page.wait_for_timeout(600)
+                    # The page glides there, and on a phone the way is long.
+                    last = None
+                    for _ in range(40):
+                        page.wait_for_timeout(250)
+                        here = page.evaluate("window.scrollY")
+                        if here == last:
+                            break
+                        last = here
                     box = row.bounding_box()
+                    print("    ", box)
                     check(box is not None and 0 <= box["y"] < 800, f"{label}: the mark at the top leads to the explanation")
                     check(page.get_by_text("Files: automatic checks passed").is_visible(), f"{label}: our checks still stand")
                 else:

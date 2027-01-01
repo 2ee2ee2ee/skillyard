@@ -14,7 +14,7 @@ export type PriceFilter = "any" | "free" | "paid";
 
 export interface Filters {
   q: string;
-  worksWith: AgentId[];
+  installsIn: AgentId[];
   categories: CategoryId[];
   price: PriceFilter;
   checkedOnly: boolean;
@@ -26,7 +26,7 @@ export interface Filters {
 
 export const NO_FILTERS: Filters = {
   q: "",
-  worksWith: [],
+  installsIn: [],
   categories: [],
   price: "any",
   checkedOnly: false,
@@ -48,7 +48,7 @@ const haystack = (skill: Skill) =>
     skill.prompt,
     ...skill.outputs,
     ...skill.tags,
-    ...skill.worksWith.map((id) => agentInfo(id).label),
+    ...skill.installsIn.map((id) => agentInfo(id).label),
   ]
     .join(" ")
     .toLowerCase();
@@ -60,7 +60,7 @@ export function matches(skill: Skill, f: Filters, saved: readonly string[] = [])
   const text = haystack(skill);
   return (
     words(f.q).every((word) => text.includes(word)) &&
-    (f.worksWith.length === 0 || f.worksWith.some((id) => skill.worksWith.includes(id))) &&
+    (f.installsIn.length === 0 || f.installsIn.some((id) => skill.installsIn.includes(id))) &&
     (f.categories.length === 0 || f.categories.includes(skill.category)) &&
     (f.price === "any" || (f.price === "free") === (skill.price === 0)) &&
     (!f.checkedOnly || filesChecked(skill)) &&
@@ -84,7 +84,7 @@ export const filterSkills = (skills: Skill[], f: Filters, saved?: readonly strin
 export function countOptions(skills: Skill[], f: Filters, saved?: readonly string[]) {
   const count = (change: Partial<Filters>) => skills.filter((s) => matches(s, { ...f, ...change }, saved)).length;
   return {
-    worksWith: Object.fromEntries(AGENTS.map((a) => [a.id, count({ worksWith: [a.id] })])) as Record<AgentId, number>,
+    installsIn: Object.fromEntries(AGENTS.map((a) => [a.id, count({ installsIn: [a.id] })])) as Record<AgentId, number>,
     price: { any: count({ price: "any" }), free: count({ price: "free" }), paid: count({ price: "paid" }) },
     checked: count({ checkedOnly: true }),
     categories: Object.fromEntries(CATEGORIES.map((c) => [c.id, count({ categories: [c.id] })])) as Record<
@@ -107,10 +107,10 @@ const drop = <T,>(list: T[], item: T) => list.filter((other) => other !== item);
 /** Everything that narrows the list, apart from the category, which has its own row. */
 export const activeFilters = (f: Filters): ActiveFilter[] => [
   ...f.avoid.map((id) => ({ key: id, label: permissionInfo(id).without, without: { avoid: drop(f.avoid, id) } })),
-  ...f.worksWith.map((id) => ({
+  ...f.installsIn.map((id) => ({
     key: id,
     label: agentInfo(id).label,
-    without: { worksWith: drop(f.worksWith, id) },
+    without: { installsIn: drop(f.installsIn, id) },
   })),
   ...(f.price === "any" ? [] : [{ key: "price", label: f.price === "free" ? "Free" : "Paid", without: { price: "any" as const } }]),
   ...(f.checkedOnly ? [{ key: "checked", label: "Files checked", without: { checkedOnly: false } }] : []),
@@ -140,7 +140,7 @@ export function parseFilters(params: URLSearchParams): Filters {
   const price = params.get("price");
   return {
     q: params.get("q") ?? "",
-    worksWith: pick(params.get("works"), AGENTS),
+    installsIn: pick(params.get("works"), AGENTS),
     categories: pick(params.get("category"), CATEGORIES),
     price: price === "free" || price === "paid" ? price : "any",
     checkedOnly: params.get("verified") === "1",
@@ -156,7 +156,7 @@ export function toQuery(f: Filters) {
   if (f.q.trim()) params.set("q", f.q);
   if (f.categories.length) params.set("category", f.categories.join(","));
   if (f.avoid.length) params.set("avoid", f.avoid.join(","));
-  if (f.worksWith.length) params.set("works", f.worksWith.join(","));
+  if (f.installsIn.length) params.set("works", f.installsIn.join(","));
   if (f.price !== "any") params.set("price", f.price);
   if (f.checkedOnly) params.set("verified", "1");
   if (f.sort !== "picked") params.set("sort", f.sort);

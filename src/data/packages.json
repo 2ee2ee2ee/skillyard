@@ -3,7 +3,7 @@
     "file": "changelog-weaver-1.0.2.zip",
     "bytes": 8101,
     "sha256": "93816cb20cc6904bbaa8136b9e743319576ba2fa79b1140c8404c290de789e9a",
-    "checkedOn": "2026-12-31",
+    "checkedOn": "2027-01-01",
     "files": [
       {
         "path": "LICENSE",
@@ -24,11 +24,11 @@
         "detail": "Written for Skillyard. The source is in the site's own repository."
       },
       {
-        "name": "Network",
+        "name": "Network in code",
         "detail": "Its code makes no network calls."
       },
       {
-        "name": "Commands",
+        "name": "Commands in code",
         "detail": "scripts/commits.py starts other programs, as declared."
       },
       {
@@ -44,13 +44,41 @@
         "detail": "The full text of the MIT license is in the package."
       }
     ],
+    "instructions": {
+      "files": [
+        "SKILL.md"
+      ],
+      "asked": [
+        {
+          "kind": "command",
+          "what": "python3 scripts/commits.py --repo <path to the repository>",
+          "file": "SKILL.md",
+          "line": 18,
+          "clear": true
+        },
+        {
+          "kind": "read",
+          "what": "CHANGELOG.md",
+          "file": "SKILL.md",
+          "line": 19,
+          "clear": true
+        },
+        {
+          "kind": "command",
+          "what": "git show <hash>",
+          "file": "SKILL.md",
+          "line": 23,
+          "clear": true
+        }
+      ]
+    },
     "skillMd": "---\nname: changelog-weaver\ndescription: Writes the next section of CHANGELOG.md from the commits made since the last release tag, in words a customer can follow. Use when someone asks for a changelog, release notes, or \"what changed since the last version\" in a git repository.\nlicense: MIT\ncompatibility: Needs git and Python 3.9 or newer.\nmetadata:\n  version: \"1.0.2\"\n---\n\n# Changelog Weaver\n\nTurn commits into release notes that a customer would read.\n\nThe script is in this skill's own folder, so call it by its full path from there.\n\n## Steps\n\n1. Run `python3 scripts/commits.py --repo <path to the repository>`. It only reads history. It prints JSON with the last tag, a suggested next version and every commit since that tag.\n2. Open `CHANGELOG.md` if there is one. Match its headings, bullet style, date format and order. If there is none, use `# Changelog`, then `## 1.4.0 - 2026-03-09` for each release.\n3. Sort the commits:\n   - **Keep** what a user of the project would notice: new behavior, changed behavior, fixes, removals, security fixes.\n   - **Leave out** refactors, tests, formatting, build changes and dependency bumps, unless one of them changes what a user sees.\n   - **Ask** about any commit whose message doesn't say what changed, such as \"fix stuff\" or \"wip\". Read its diff with `git show <hash>` first. If the diff doesn't settle it either, ask. Never guess. Write the rest of the section meanwhile, and add the answer when it comes.\n4. Group what you kept under Added, Changed, Fixed, Removed and Security. Skip empty groups.\n5. Write one line per change. Say what the user can do now or what no longer goes wrong. Leave out file names, function names and ticket numbers, unless the existing changelog uses them.\n6. Put the group with breaking changes at the top, and say what the reader has to do about each.\n7. Add the new section above the older ones. Change nothing else in the file.\n\n## The version number\n\nUse the version the person names. Without one, use `suggested_version` from the script and say why it was suggested. It follows semantic versioning: a breaking change raises the first number, a feature the second, anything else the third. Before 1.0.0 a breaking change raises the second. When `suggested_version` is empty, because there is no tag or its name isn't a plain version, ask, and write `Unreleased` as the heading until you know.\n\nWrite the number the way the older headings do, with or without the \"v\". Use today's date, and say so.\n\n## What to report back\n\n- The new section, as written to the file\n- The commits you left out, one short reason each\n- Any question from step 3\n\n## Examples\n\n| Commit | Line in the changelog |\n| --- | --- |\n| `feat(export): add a CSV option` | You can now export a list as CSV. |\n| `fix: login loop when the password has a space` | Signing in works again with a password that has a space in it. |\n| `chore: bump eslint` | Left out: a tool for developers. |\n\n## Limits\n\nCommit messages can be wrong. When a message and its diff disagree, follow the diff and mention it.\n"
   },
   "systematic-debugging": {
     "file": "systematic-debugging-7.1.0.zip",
     "bytes": 31427,
     "sha256": "07e1fd28f6257310c0c851f943e2a51143a2de2ea8a46eb0667700f6474171e6",
-    "checkedOn": "2026-12-31",
+    "checkedOn": "2027-01-01",
     "files": [
       {
         "path": "LICENSE",
@@ -87,11 +115,11 @@
         "detail": "All 7 files are identical to commit 522986d of obra/superpowers."
       },
       {
-        "name": "Network",
+        "name": "Network in code",
         "detail": "Its code makes no network calls."
       },
       {
-        "name": "Commands",
+        "name": "Commands in code",
         "detail": "find-polluter.sh starts other programs, as declared."
       },
       {
@@ -107,13 +135,81 @@
         "detail": "The full text of the MIT license is in the package."
       }
     ],
+    "instructions": {
+      "files": [
+        "SKILL.md",
+        "condition-based-waiting.md",
+        "defense-in-depth.md",
+        "root-cause-tracing.md"
+      ],
+      "asked": [
+        {
+          "kind": "command",
+          "what": "printenv IDENTITY",
+          "file": "SKILL.md",
+          "line": 95,
+          "clear": true
+        },
+        {
+          "kind": "command",
+          "what": "security list-keychains",
+          "file": "SKILL.md",
+          "line": 99,
+          "clear": true
+        },
+        {
+          "kind": "command",
+          "what": "security find-identity -v",
+          "file": "SKILL.md",
+          "line": 100,
+          "clear": true
+        },
+        {
+          "kind": "command",
+          "what": "codesign --sign \"$IDENTITY\" --verbose=4 \"$APP\"",
+          "file": "SKILL.md",
+          "line": 103,
+          "clear": true
+        },
+        {
+          "kind": "skill",
+          "what": "superpowers:test-driven-development",
+          "file": "SKILL.md",
+          "line": 177,
+          "clear": false,
+          "why": "It sends the agent to another skill, which isn't part of this package and wasn't read."
+        },
+        {
+          "kind": "skill",
+          "what": "superpowers:verification-before-completion",
+          "file": "SKILL.md",
+          "line": 189,
+          "clear": false,
+          "why": "It sends the agent to another skill, which isn't part of this package and wasn't read."
+        },
+        {
+          "kind": "command",
+          "what": "npm test 2>&1 | grep 'DEBUG git init'",
+          "file": "root-cause-tracing.md",
+          "line": 89,
+          "clear": true
+        },
+        {
+          "kind": "command",
+          "what": "find-polluter.sh '.git' 'src/**/*.test.ts'",
+          "file": "root-cause-tracing.md",
+          "line": 104,
+          "clear": true
+        }
+      ]
+    },
     "skillMd": "---\nname: systematic-debugging\ndescription: Use when encountering any bug, test failure, or unexpected behavior, before proposing fixes\n---\n\n# Systematic Debugging\n\n## Overview\n\n**Core principle:** ALWAYS find root cause before attempting fixes. Symptom fixes are failure.\n\n**Violating the letter of this process is violating the spirit of debugging.**\n\n## The Iron Law\n\n```\nNO FIXES WITHOUT ROOT CAUSE INVESTIGATION FIRST\n```\n\nIf you haven't completed Phase 1, you cannot propose fixes.\n\n## When to Use\n\nUse for ANY technical issue:\n- Test failures\n- Bugs in production\n- Unexpected behavior\n- Performance problems\n- Build failures\n- Integration issues\n\n**Use this ESPECIALLY when:**\n- Under time pressure (emergencies make guessing tempting)\n- \"Just one quick fix\" seems obvious\n- You've already tried multiple fixes\n- Previous fix didn't work\n- You don't fully understand the issue\n\n**Don't skip when:**\n- Issue seems simple (simple bugs have root causes too)\n- You're in a hurry (rushing guarantees rework)\n- Manager wants it fixed NOW (systematic is faster than thrashing)\n\n## The Four Phases\n\nYou MUST complete each phase before proceeding to the next.\n\n### Phase 1: Root Cause Investigation\n\n**BEFORE attempting ANY fix:**\n\n1. **Read Error Messages Carefully**\n   - Don't skip past errors or warnings\n   - They often contain the exact solution\n   - Read stack traces completely\n   - Note line numbers, file paths, error codes\n\n2. **Reproduce Consistently**\n   - Can you trigger it reliably?\n   - What are the exact steps?\n   - Does it happen every time?\n   - If not reproducible → gather more data, don't guess\n\n3. **Check Recent Changes**\n   - What changed that could cause this?\n   - Git diff, recent commits\n   - New dependencies, config changes\n   - Environmental differences\n\n4. **Gather Evidence in Multi-Component Systems**\n\n   **WHEN system has multiple components (CI → build → signing, API → service → database):**\n\n   **BEFORE proposing fixes, add diagnostic instrumentation:**\n   ```\n   For EACH component boundary:\n     - Log what data enters component\n     - Log what data exits component\n     - Verify environment/config propagation\n     - Check state at each layer\n\n   Run once to gather evidence showing WHERE it breaks\n   THEN analyze evidence to identify failing component\n   THEN investigate that specific component\n   ```\n\n   **Example (multi-layer system):**\n   ```bash\n   # Layer 1: Workflow\n   echo \"=== Secrets available in workflow: ===\"\n   echo \"IDENTITY: $([ -n \"${IDENTITY:-}\" ] && echo SET || echo UNSET)\"\n\n   # Layer 2: Build script\n   echo \"=== Env vars in build script: ===\"\n   printenv IDENTITY >/dev/null 2>&1 && echo \"IDENTITY in environment\" || echo \"IDENTITY not in environment\"\n\n   # Layer 3: Signing script\n   echo \"=== Keychain state: ===\"\n   security list-keychains\n   security find-identity -v\n\n   # Layer 4: Actual signing\n   codesign --sign \"$IDENTITY\" --verbose=4 \"$APP\"\n   ```\n\n   **This reveals:** Which layer fails (secrets → workflow ✓, workflow → build ✗)\n\n5. **Trace Data Flow**\n\n   **WHEN error is deep in call stack:**\n\n   See `root-cause-tracing.md` in this directory for the complete backward tracing technique.\n\n   **Quick version:**\n   - Where does bad value originate?\n   - What called this with bad value?\n   - Keep tracing up until you find the source\n   - Fix at source, not at symptom\n\n### Phase 2: Pattern Analysis\n\n**Find the pattern before fixing:**\n\n1. **Find Working Examples**\n   - Locate similar working code in same codebase\n   - What works that's similar to what's broken?\n\n2. **Compare Against References**\n   - If implementing pattern, read reference implementation COMPLETELY\n   - Don't skim - read every line\n   - Understand the pattern fully before applying\n\n3. **Identify Differences**\n   - What's different between working and broken?\n   - List every difference, however small\n   - Don't assume \"that can't matter\"\n\n4. **Understand Dependencies**\n   - What other components does this need?\n   - What settings, config, environment?\n   - What assumptions does it make?\n\n### Phase 3: Hypothesis and Testing\n\n**Scientific method:**\n\n1. **Form Single Hypothesis**\n   - State clearly: \"I think X is the root cause because Y\"\n   - Write it down\n   - Be specific, not vague\n\n2. **Test Minimally**\n   - Make the SMALLEST possible change to test hypothesis\n   - One variable at a time\n   - Don't fix multiple things at once\n\n3. **Verify Before Continuing**\n   - Did it work? Yes → Phase 4\n   - Didn't work? Form NEW hypothesis\n   - DON'T add more fixes on top\n\n4. **When You Don't Know**\n   - Say \"I don't understand X\"\n   - Don't pretend to know\n   - Ask for help\n   - Research more\n\n### Phase 4: Implementation\n\n**Fix the root cause, not the symptom:**\n\n1. **Create Failing Test Case**\n   - Simplest possible reproduction\n   - Automated test if possible\n   - One-off test script if no framework\n   - MUST have before fixing\n   - Use the `superpowers:test-driven-development` skill for writing proper failing tests\n\n2. **Implement Single Fix**\n   - Address the root cause identified\n   - ONE change at a time\n   - No \"while I'm here\" improvements\n   - No bundled refactoring\n\n3. **Verify Fix**\n   - Test passes now?\n   - No other tests broken?\n   - Issue actually resolved?\n   - Use the `superpowers:verification-before-completion` skill before claiming success\n\n4. **If Fix Doesn't Work**\n   - STOP\n   - Count: How many fixes have you tried?\n   - If < 3: Return to Phase 1, re-analyze with new information\n   - **If ≥ 3: STOP and question the architecture (step 5 below)**\n   - DON'T attempt Fix #4 without architectural discussion\n\n5. **If 3+ Fixes Failed: Question Architecture**\n\n   **Pattern indicating architectural problem:**\n   - Each fix reveals new shared state/coupling/problem in different place\n   - Fixes require \"massive refactoring\" to implement\n   - Each fix creates new symptoms elsewhere\n\n   **STOP and question fundamentals:**\n   - Is this pattern fundamentally sound?\n   - Are we \"sticking with it through sheer inertia\"?\n   - Should we refactor architecture vs. continue fixing symptoms?\n\n   **Discuss with your human partner before attempting more fixes**\n\n   This is NOT a failed hypothesis - this is a wrong architecture.\n\n## Red Flags - STOP and Follow Process\n\nIf you catch yourself thinking:\n- \"Quick fix for now, investigate later\"\n- \"Just try changing X and see if it works\"\n- \"Add multiple changes, run tests\"\n- \"Skip the test, I'll manually verify\"\n- \"It's probably X, let me fix that\"\n- \"I don't fully understand but this might work\"\n- \"Pattern says X but I'll adapt it differently\"\n- \"Here are the main problems: [lists fixes without investigation]\"\n- Proposing solutions before tracing data flow\n- **\"One more fix attempt\" (when already tried 2+)**\n- **Each fix reveals new problem in different place**\n\n**ALL of these mean: STOP. Return to Phase 1.**\n\n**If 3+ fixes failed:** Question the architecture (see Phase 4, step 5)\n\n## your human partner's Signals You're Doing It Wrong\n\n**Watch for these redirections:**\n- \"Is that not happening?\" - You assumed without verifying\n- \"Will it show us...?\" - You should have added evidence gathering\n- \"Stop guessing\" - You're proposing fixes without understanding\n- \"Ultra-think this\" - Question fundamentals, not just symptoms\n- \"We're stuck?\" (frustrated) - Your approach isn't working\n\n**When you see these:** STOP. Return to Phase 1.\n\n## Common Rationalizations\n\n| Excuse | Reality |\n|--------|---------|\n| \"Issue is simple, don't need process\" | Simple issues have root causes too. Process is fast for simple bugs. |\n| \"Emergency, no time for process\" | Systematic debugging is FASTER than guess-and-check thrashing. |\n| \"Just try this first, then investigate\" | First fix sets the pattern. Do it right from the start. |\n| \"I'll write test after confirming fix works\" | Untested fixes don't stick. Test first proves it. |\n| \"Multiple fixes at once saves time\" | Can't isolate what worked. Causes new bugs. |\n| \"Reference too long, I'll adapt the pattern\" | Partial understanding guarantees bugs. Read it completely. |\n| \"I see the problem, let me fix it\" | Seeing symptoms ≠ understanding root cause. |\n| \"One more fix attempt\" (after 2+ failures) | 3+ failures = architectural problem. Question pattern, don't fix again. |\n\n## Quick Reference\n\n| Phase | Key Activities | Success Criteria |\n|-------|---------------|------------------|\n| **1. Root Cause** | Read errors, reproduce, check changes, gather evidence | Understand WHAT and WHY |\n| **2. Pattern** | Find working examples, compare | Identify differences |\n| **3. Hypothesis** | Form theory, test minimally | Confirmed or new hypothesis |\n| **4. Implementation** | Create test, fix, verify | Bug resolved, tests pass |\n\n## When Process Reveals \"No Root Cause\"\n\nIf systematic investigation reveals issue is truly environmental, timing-dependent, or external:\n\n1. You've completed the process\n2. Document what you investigated\n3. Implement appropriate handling (retry, timeout, error message)\n4. Add monitoring/logging for future investigation\n\n**But:** 95% of \"no root cause\" cases are incomplete investigation.\n\n## Supporting Techniques\n\nThese techniques are part of systematic debugging and available in this directory:\n\n- **`root-cause-tracing.md`** - Trace bugs backward through call stack to find original trigger\n- **`defense-in-depth.md`** - Add validation at multiple layers after finding root cause\n- **`condition-based-waiting.md`** - Replace arbitrary timeouts with condition polling\n"
   },
   "alt-text-bench": {
     "file": "alt-text-bench-1.0.1.zip",
     "bytes": 12035,
     "sha256": "6030800bd2d21675ffae090b40a548e0b952dcdcdf25da16bb2b224ab829e9c2",
-    "checkedOn": "2026-12-31",
+    "checkedOn": "2027-01-01",
     "files": [
       {
         "path": "LICENSE",
@@ -134,11 +230,11 @@
         "detail": "Written for Skillyard. The source is in the site's own repository."
       },
       {
-        "name": "Network",
+        "name": "Network in code",
         "detail": "Its code makes no network calls."
       },
       {
-        "name": "Commands",
+        "name": "Commands in code",
         "detail": "1 script. None starts another program."
       },
       {
@@ -154,13 +250,41 @@
         "detail": "The full text of the MIT license is in the package."
       }
     ],
+    "instructions": {
+      "files": [
+        "SKILL.md"
+      ],
+      "asked": [
+        {
+          "kind": "command",
+          "what": "python3 scripts/find_images.py <folder or files>",
+          "file": "SKILL.md",
+          "line": 18,
+          "clear": true
+        },
+        {
+          "kind": "write",
+          "what": "alt-text-review.csv",
+          "file": "SKILL.md",
+          "line": 29,
+          "clear": true
+        },
+        {
+          "kind": "write",
+          "what": "Change the pages",
+          "file": "SKILL.md",
+          "line": 31,
+          "clear": true
+        }
+      ]
+    },
     "skillMd": "---\nname: alt-text-bench\ndescription: Finds images with missing or weak alt text in HTML and Markdown files, and drafts new text from the picture and the words around it. Use for accessibility reviews, or when someone asks for alt text or image descriptions for a site or a set of docs.\nlicense: MIT\ncompatibility: Needs Python 3.9 or newer, and an agent that can look at images.\nmetadata:\n  version: \"1.0.1\"\n---\n\n# Alt Text Bench\n\nGood alt text depends on why an image is on the page. Read the words around it before you write.\n\nThe script is in this skill's own folder, so call it by its full path from there.\n\n## Steps\n\n1. Run `python3 scripts/find_images.py <folder or files>`. It lists every image with its file, its line, the current alt text, the nearest heading, the text just before and after it, the link it sits in, and what looks wrong. Images whose alt text looks fine are only counted. Add `--all` to see those too.\n2. Take the ones with a `problem`. For each, open the image itself, then read its `heading`, `text_before` and `text_after`. `alone_in_link` means that the image has to say where `link_to` goes.\n3. Decide what the image does there:\n\n| Its job | What to write |\n| --- | --- |\n| Shows something the text relies on | What matters in it for this page, in one sentence |\n| Is the only thing inside a link or a button | Where the link goes or what the button does |\n| Is a chart or a diagram | Its message in one sentence. Mark it `person`, because the data needs a longer description from somebody who knows it |\n| Repeats the caption or the text beside it, or only decorates | Nothing: an empty `alt=\"\"` |\n\n4. Write the drafts to `alt-text-review.csv` with the columns `file,line,src,current,draft,sure,why`. Save it in the folder you were asked about or above it, not where it would be published. Write `(missing)` in `current` when there is no alt attribute, and `(empty)` in `draft` when the alt should be empty. In `sure`, `yes` means ready to use, `no` means it could go either way and the person should choose, and `person` means that somebody who knows the subject has to finish it. Don't touch the pages.\n5. Tell the person how many there are of each, and which ones need them.\n6. Change the pages only after they have looked at the file and said so.\n\n## How to write one\n\n- Start with the subject. Skip \"image of\" and \"picture of\".\n- Stay under about 125 characters. If it needs more, it belongs in the text or a caption.\n- Give the words shown in the image if they matter.\n- The main picture of a page usually earns a description, even when the text mentions what is in it.\n- Name a person only if the page does. Don't guess who somebody is, or their age, gender, ethnicity or health.\n- Write in the language of the page.\n\n## Limits\n\nThe script reads `<img>` tags and Markdown images. It can't see CSS backgrounds, or images that JavaScript or a template adds later. For a component-based site, run it on the built pages.\n"
   },
   "decision-distiller": {
     "file": "decision-distiller-1.0.1.zip",
     "bytes": 4243,
     "sha256": "4f282cead481f9b4cc664b5e7d425c857161c5d81dae3f48c4e101231e6ed955",
-    "checkedOn": "2026-12-31",
+    "checkedOn": "2027-01-01",
     "files": [
       {
         "path": "LICENSE",
@@ -177,12 +301,12 @@
         "detail": "Written for Skillyard. The source is in the site's own repository."
       },
       {
-        "name": "Network",
-        "detail": "It has no code, and its instructions ask for no website."
+        "name": "Network in code",
+        "detail": "It has no code that could make a network call."
       },
       {
-        "name": "Commands",
-        "detail": "It has no scripts and asks for no commands."
+        "name": "Commands in code",
+        "detail": "It has no scripts."
       },
       {
         "name": "Passwords and keys",
@@ -197,13 +321,27 @@
         "detail": "The full text of the MIT license is in the package."
       }
     ],
+    "instructions": {
+      "files": [
+        "SKILL.md"
+      ],
+      "asked": [
+        {
+          "kind": "write",
+          "what": "Save it as a file",
+          "file": "SKILL.md",
+          "line": 57,
+          "clear": true
+        }
+      ]
+    },
     "skillMd": "---\nname: decision-distiller\ndescription: Pulls the decisions, owners, deadlines and open questions out of a meeting transcript or a long chat thread, with a quote behind every one. Use when someone shares a transcript, meeting notes or a thread and asks what was decided or who does what.\nlicense: MIT\nmetadata:\n  version: \"1.0.1\"\n---\n\n# Decision Distiller\n\nA summary says what people talked about. This says what changed because they did.\n\n## What counts\n\n**A decision** is something the group settled. Someone proposed it, and whoever had the say agreed, or nobody objected when it was put as settled (\"OK, so we go with Thursday\").\n\nThese are not decisions:\n\n- An idea that got a warm reaction and no conclusion\n- A preference: \"I'd rather use the blue one\"\n- A plan that depends on something open: \"if the budget comes through\"\n- Something settled before the meeting and only mentioned. List it under Background if it matters\n\n**A task** has an owner and an action. \"Someone should look at that\" has no owner, so it is an open question.\n\n**An open question** was raised and not settled, or was settled twice in different ways.\n\n## Steps\n\n1. Read all of it before you write. People change their minds, and the last word on a point is the one that counts.\n2. For each point, note who said it and where: the timestamp if there is one, otherwise a few words of the line.\n3. When a decision was reversed later, list only the final one and add \"changed from ...\".\n4. Check each owner. \"I'll do it\" belongs to the speaker. \"Can you take that?\" counts only if that person agreed.\n5. Write dates out. Work \"Friday\" out from the date of the meeting. \"Next Friday\" can mean this week's or the one after: write the later one and mention the other. If you don't know that date, keep the words as spoken and say so.\n6. Go through the transcript once more for anything with \"will\", \"agreed\", \"let's\", \"by\" or a weekday in it.\n\n## Format\n\n```\n# <Meeting>, <date>\n\n## Decided\n- <Decision, one sentence>. <Who had the say>. \"<short quote>\" (12:40)\n\n## To do\n- [ ] <Owner>: <action>, by <date or \"no date set\">. \"<short quote>\" (18:05)\n\n## Still open\n- <Question>. <Who it waits on, or \"nobody took it\">. \"<short quote>\" (22:31)\n\n## Background\n- <Settled before the meeting, and it matters here>. (03:15)\n```\n\nLeave out a section with nothing in it, but say so when nothing was decided. That is worth knowing.\n\nSave it as a file only when asked. Then use `notes/<date>-<meeting>.md`.\n\n## Rules\n\n- No quote, no entry. If you can't point to a line, leave it out.\n- Keep quotes under 20 words and word for word. Mark a gap with \"...\".\n- If the transcript mixes up speakers or a name is unclear, say \"speaker unclear\" instead of choosing one.\n- Leave out private remarks, health, and talk about people who weren't there, unless they are the subject of a decision.\n- Stay neutral. Who argued badly is not a finding.\n"
   },
   "webapp-testing": {
     "file": "webapp-testing-719bc4d.zip",
     "bytes": 23314,
     "sha256": "c4c7bbe697d1d6bfc617d8212926a9d6a28a63319e54509f94d7e34e70b6cc32",
-    "checkedOn": "2026-12-31",
+    "checkedOn": "2027-01-01",
     "files": [
       {
         "path": "LICENSE.txt",
@@ -236,11 +374,11 @@
         "detail": "All 6 files are identical to commit 719bc4d of anthropics/skills."
       },
       {
-        "name": "Network",
+        "name": "Network in code",
         "detail": "Its code contacts localhost, as declared."
       },
       {
-        "name": "Commands",
+        "name": "Commands in code",
         "detail": "scripts/with_server.py starts other programs, as declared."
       },
       {
@@ -256,13 +394,56 @@
         "detail": "The full text of the Apache-2.0 license is in the package."
       }
     ],
+    "instructions": {
+      "files": [
+        "SKILL.md"
+      ],
+      "asked": [
+        {
+          "kind": "wording",
+          "what": "DO NOT read the source",
+          "file": "SKILL.md",
+          "line": 14,
+          "clear": false,
+          "why": "This wording can keep something from you or from your agent. Read the lines around it."
+        },
+        {
+          "kind": "command",
+          "what": "python3 scripts/with_server.py --server \"npm run dev\" --port 5173 -- python your_automation.py",
+          "file": "SKILL.md",
+          "line": 41,
+          "clear": true
+        },
+        {
+          "kind": "command",
+          "what": "python3 scripts/with_server.py --server \"cd backend && python server.py\" --port 3000 --server \"cd frontend && npm run dev\" --port 5173 -- python your_automation.py",
+          "file": "SKILL.md",
+          "line": 46,
+          "clear": true
+        },
+        {
+          "kind": "website",
+          "what": "localhost",
+          "file": "SKILL.md",
+          "line": 59,
+          "clear": true
+        },
+        {
+          "kind": "write",
+          "what": "/tmp/inspect.png",
+          "file": "SKILL.md",
+          "line": 69,
+          "clear": true
+        }
+      ]
+    },
     "skillMd": "---\nname: webapp-testing\ndescription: Toolkit for interacting with and testing local web applications using Playwright. Supports verifying frontend functionality, debugging UI behavior, capturing browser screenshots, and viewing browser logs.\nlicense: Complete terms in LICENSE.txt\n---\n\n# Web Application Testing\n\nTo test local web applications, write native Python Playwright scripts.\n\n**Helper Scripts Available**:\n- `scripts/with_server.py` - Manages server lifecycle (supports multiple servers)\n\n**Always run scripts with `--help` first** to see usage. DO NOT read the source until you try running the script first and find that a customized solution is abslutely necessary. These scripts can be very large and thus pollute your context window. They exist to be called directly as black-box scripts rather than ingested into your context window.\n\n## Decision Tree: Choosing Your Approach\n\n```\nUser task → Is it static HTML?\n    ├─ Yes → Read HTML file directly to identify selectors\n    │         ├─ Success → Write Playwright script using selectors\n    │         └─ Fails/Incomplete → Treat as dynamic (below)\n    │\n    └─ No (dynamic webapp) → Is the server already running?\n        ├─ No → Run: python scripts/with_server.py --help\n        │        Then use the helper + write simplified Playwright script\n        │\n        └─ Yes → Reconnaissance-then-action:\n            1. Navigate and wait for networkidle\n            2. Take screenshot or inspect DOM\n            3. Identify selectors from rendered state\n            4. Execute actions with discovered selectors\n```\n\n## Example: Using with_server.py\n\nTo start a server, run `--help` first, then use the helper:\n\n**Single server:**\n```bash\npython scripts/with_server.py --server \"npm run dev\" --port 5173 -- python your_automation.py\n```\n\n**Multiple servers (e.g., backend + frontend):**\n```bash\npython scripts/with_server.py \\\n  --server \"cd backend && python server.py\" --port 3000 \\\n  --server \"cd frontend && npm run dev\" --port 5173 \\\n  -- python your_automation.py\n```\n\nTo create an automation script, include only Playwright logic (servers are managed automatically):\n```python\nfrom playwright.sync_api import sync_playwright\n\nwith sync_playwright() as p:\n    browser = p.chromium.launch(headless=True) # Always launch chromium in headless mode\n    page = browser.new_page()\n    page.goto('http://localhost:5173') # Server already running and ready\n    page.wait_for_load_state('networkidle') # CRITICAL: Wait for JS to execute\n    # ... your automation logic\n    browser.close()\n```\n\n## Reconnaissance-Then-Action Pattern\n\n1. **Inspect rendered DOM**:\n   ```python\n   page.screenshot(path='/tmp/inspect.png', full_page=True)\n   content = page.content()\n   page.locator('button').all()\n   ```\n\n2. **Identify selectors** from inspection results\n\n3. **Execute actions** using discovered selectors\n\n## Common Pitfall\n\n❌ **Don't** inspect the DOM before waiting for `networkidle` on dynamic apps\n✅ **Do** wait for `page.wait_for_load_state('networkidle')` before inspection\n\n## Best Practices\n\n- **Use bundled scripts as black boxes** - To accomplish a task, consider whether one of the scripts available in `scripts/` can help. These scripts handle common, complex workflows reliably without cluttering the context window. Use `--help` to see usage, then invoke directly. \n- Use `sync_playwright()` for synchronous scripts\n- Always close the browser when done\n- Use descriptive selectors: `text=`, `role=`, CSS selectors, or IDs\n- Add appropriate waits: `page.wait_for_selector()` or `page.wait_for_timeout()`\n\n## Reference Files\n\n- **examples/** - Examples showing common patterns:\n  - `element_discovery.py` - Discovering buttons, links, and inputs on a page\n  - `static_html_automation.py` - Using file:// URLs for local HTML\n  - `console_logging.py` - Capturing console logs during automation"
   },
   "citation-checker": {
     "file": "citation-checker-1.0.2.zip",
     "bytes": 13148,
     "sha256": "fe5e5d03727d0802b4a3df5f71203a9b01eb301b1071be6ac77f054727d1dc21",
-    "checkedOn": "2026-12-31",
+    "checkedOn": "2027-01-01",
     "files": [
       {
         "path": "LICENSE",
@@ -283,11 +464,11 @@
         "detail": "Written for Skillyard. The source is in the site's own repository."
       },
       {
-        "name": "Network",
+        "name": "Network in code",
         "detail": "Its code contacts api.crossref.org and doi.org, as declared."
       },
       {
-        "name": "Commands",
+        "name": "Commands in code",
         "detail": "1 script. None starts another program."
       },
       {
@@ -303,13 +484,62 @@
         "detail": "The full text of the MIT license is in the package."
       }
     ],
+    "instructions": {
+      "files": [
+        "SKILL.md"
+      ],
+      "asked": [
+        {
+          "kind": "website",
+          "what": "api.crossref.org",
+          "file": "SKILL.md",
+          "line": 5,
+          "clear": true
+        },
+        {
+          "kind": "website",
+          "what": "doi.org",
+          "file": "SKILL.md",
+          "line": 5,
+          "clear": true
+        },
+        {
+          "kind": "command",
+          "what": "python3 scripts/check_refs.py <refs.bib or paper.md or paper.tex>",
+          "file": "SKILL.md",
+          "line": 18,
+          "clear": true
+        },
+        {
+          "kind": "website",
+          "what": "Open the DOI",
+          "file": "SKILL.md",
+          "line": 27,
+          "clear": true
+        },
+        {
+          "kind": "website",
+          "what": "Look for the work by title",
+          "file": "SKILL.md",
+          "line": 28,
+          "clear": true
+        },
+        {
+          "kind": "write",
+          "what": "Change the file",
+          "file": "SKILL.md",
+          "line": 42,
+          "clear": true
+        }
+      ]
+    },
     "skillMd": "---\nname: citation-checker\ndescription: Checks that the references in a paper exist and match what they claim to be, by looking up every DOI in the public Crossref records. Use before submitting a paper, thesis or report, or when a reference list may contain made-up or mistyped entries.\nlicense: MIT\ncompatibility: Needs Python 3.9 or newer, and access to api.crossref.org and doi.org.\nmetadata:\n  version: \"1.0.2\"\n---\n\n# Citation Checker\n\nFind the references that don't exist, point to the wrong work, or have been retracted.\n\nThe script is in this skill's own folder, so call it by its full path from there.\n\n## Steps\n\n1. Run `python3 scripts/check_refs.py <refs.bib or paper.md or paper.tex>`. It sends each DOI to Crossref, and to doi.org if Crossref doesn't know it. It sends nothing else: no titles, no text, no name.\n2. Read the `status` of each entry:\n\n| Status | Meaning | What to do |\n| --- | --- | --- |\n| `match` | The record agrees with the entry | Nothing, unless it has `notices` |\n| `differs` | The DOI exists, but the title, the year or the first author is different | Show both side by side. Usually a typo, sometimes the wrong paper |\n| `found` | The DOI exists. The file gave no title to compare | Check that the title is the one the text means |\n| `not_found` | Nobody has registered this DOI | Tell the person. Don't put another reference in its place |\n| `elsewhere` | Registered, but not with Crossref, as with many data sets | Open the DOI to check it |\n| `no_doi` | A `.bib` entry without a DOI | Look for the work by title. Say that it wasn't checked |\n| `unreachable` | The service didn't answer | Read `reason`. If access is refused or blocked, say that this computer needs access to api.crossref.org and doi.org. Otherwise try again later. Either way it says nothing about the reference, so report it as not checked |\n\n3. An entry listed in `with_notices` has a correction, a retraction or another update attached, even when its status is `match`. Put retractions at the top of your report.\n4. If you have the text and not only the list, look at how it uses each reference. If you can read the source, say whether it supports the sentence that cites it. If you can't, say so. An abstract isn't enough to confirm a detail.\n\n## What to report\n\nRetracted, not found and differing references first, each with its line in the file. Then the ones nobody could check. Then the number that matched.\n\n## Rules\n\n- Never invent a DOI, a title or a page number, and never \"correct\" a reference from memory.\n- A DOI that exists proves only that the work exists. It doesn't prove that the work says what the text claims.\n- Change the file only when asked.\n"
   },
   "csv-janitor": {
     "file": "csv-janitor-1.0.2.zip",
     "bytes": 14700,
     "sha256": "50bfd3dc45e70d3191952d87fdcc0ad94b4962f387786d5d26322c6740c0a062",
-    "checkedOn": "2026-12-31",
+    "checkedOn": "2027-01-01",
     "files": [
       {
         "path": "LICENSE",
@@ -330,11 +560,11 @@
         "detail": "Written for Skillyard. The source is in the site's own repository."
       },
       {
-        "name": "Network",
+        "name": "Network in code",
         "detail": "Its code makes no network calls."
       },
       {
-        "name": "Commands",
+        "name": "Commands in code",
         "detail": "1 script. None starts another program."
       },
       {
@@ -350,13 +580,34 @@
         "detail": "The full text of the MIT license is in the package."
       }
     ],
+    "instructions": {
+      "files": [
+        "SKILL.md"
+      ],
+      "asked": [
+        {
+          "kind": "write",
+          "what": "<clean.csv",
+          "file": "SKILL.md",
+          "line": 24,
+          "clear": true
+        },
+        {
+          "kind": "write",
+          "what": "<changes.csv",
+          "file": "SKILL.md",
+          "line": 24,
+          "clear": true
+        }
+      ]
+    },
     "skillMd": "---\nname: csv-janitor\ndescription: Cleans a messy CSV file without touching the original - encoding, delimiter, stray spaces, blank and duplicate rows, and mixed date formats - and logs every change. Use when a CSV or spreadsheet export won't import, has inconsistent dates, duplicate rows or garbled characters.\nlicense: MIT\ncompatibility: Needs Python 3.9 or newer.\nmetadata:\n  version: \"1.0.2\"\n---\n\n# CSV Janitor\n\nClean a CSV and leave a record of every change, so that nobody has to take the result on trust.\n\nThe script is in this skill's own folder, so call it by its full path from there.\n\n## Steps\n\n1. Look first: `python3 scripts/janitor.py inspect <file.csv>`. It changes nothing. It reports the encoding, the delimiter, blank and duplicate rows, rows with the wrong number of cells, and for each date column an example of every way its dates are written, broken rows aside.\n2. Tell the person what it found, in a few lines. Ask only what the file can't answer:\n   - A column marked `ambiguous` holds dates like 03/04/2026 that read either way. Ask whether the day or the month comes first.\n   - A `clear` column with a `proved_by` was settled by that one value, such as 25/12/2025. Say so, and ask if the rest reads the same way. On a no, stop: the script would still read them all in that one order. The person has to say which rows differ.\n   - A `mixed` column has values that only work day first and others that only work month first. `--dates` can't settle it. Ask where the file came from.\n   - Exact duplicate rows can be real, as in two equal payments on one day. Ask before you drop them.\n3. Clean: `python3 scripts/janitor.py clean <file.csv> --out <clean.csv> --log <changes.csv>`, and add what they answered:\n   - `--dates dmy` or `--dates mdy` for ambiguous dates\n   - `--drop-duplicates` to remove exact repeats\n4. Read the summary it prints, `warnings` first. Open a few lines of the log and check them against the original.\n5. Report the number of rows in and out, the number of changes of each kind, and anything it left alone. Name the dates in `dates_in_those_lines`: they still look the way they did.\n\n## What it changes\n\n| Kind | Change |\n| --- | --- |\n| `trim` | Spaces around a value, non-breaking spaces included |\n| `date` | Dates rewritten as `YYYY-MM-DD`, only in columns where nearly every value is a date |\n| `blank` | Rows with nothing in them |\n| `duplicate` | Rows that repeat an earlier one exactly, stray spaces aside, only with `--drop-duplicates` |\n\nThe clean file is UTF-8 with commas. It never overwrites a file, the original least of all.\n\n## What it leaves alone\n\n- Rows with too many or too few cells, apart from stray spaces. It lists their line numbers, and their dates stay unconverted. Fix them with the person, because a shifted row can't be repaired by rule.\n- Numbers, currencies, names and codes. `007` stays `007`.\n- Dates it can't read, and ambiguous dates when nobody has said which order they use.\n\nDon't edit the file by hand to finish the job. If something else needs changing, say so, and write a small script that logs its changes in the same way.\n"
   },
   "contrast-keeper": {
     "file": "contrast-keeper-1.0.2.zip",
     "bytes": 11738,
     "sha256": "392cf972b3f4350e4c1099827c439bfde8faffb7da112831c11279cf7a8fb473",
-    "checkedOn": "2026-12-31",
+    "checkedOn": "2027-01-01",
     "files": [
       {
         "path": "LICENSE",
@@ -377,11 +628,11 @@
         "detail": "Written for Skillyard. The source is in the site's own repository."
       },
       {
-        "name": "Network",
+        "name": "Network in code",
         "detail": "Its code makes no network calls."
       },
       {
-        "name": "Commands",
+        "name": "Commands in code",
         "detail": "1 script. None starts another program."
       },
       {
@@ -397,13 +648,41 @@
         "detail": "The full text of the MIT license is in the package."
       }
     ],
+    "instructions": {
+      "files": [
+        "SKILL.md"
+      ],
+      "asked": [
+        {
+          "kind": "command",
+          "what": "python3 scripts/contrast.py css <file.css> [more.css]",
+          "file": "SKILL.md",
+          "line": 18,
+          "clear": true
+        },
+        {
+          "kind": "command",
+          "what": "python3 scripts/contrast.py pair \"#6b7280\" \"#f3f4f6\"",
+          "file": "SKILL.md",
+          "line": 19,
+          "clear": true
+        },
+        {
+          "kind": "write",
+          "what": "Change files",
+          "file": "SKILL.md",
+          "line": 39,
+          "clear": true
+        }
+      ]
+    },
     "skillMd": "---\nname: contrast-keeper\ndescription: Checks text and background colors against the WCAG 2.2 contrast minimums and finds the nearest shade that passes. Use when reviewing CSS, design tokens or a color palette for accessibility, or when text looks hard to read.\nlicense: MIT\ncompatibility: Needs Python 3.9 or newer.\nmetadata:\n  version: \"1.0.2\"\n---\n\n# Contrast Keeper\n\nMeasure contrast instead of judging it by eye, and suggest the smallest change that passes.\n\nThe script is in this skill's own folder, so call it by its full path from there.\n\n## Steps\n\n1. Check the stylesheets: `python3 scripts/contrast.py css <file.css> [more.css]`. It pairs every `color` with the `background` set in the same rule, follows `var(--token)`, and prints the ratio of each pair.\n2. Most text gets its background from a parent, so that list is never complete. Look at the components, note which text color sits on which background, and check each pair: `python3 scripts/contrast.py pair \"#6b7280\" \"#f3f4f6\"`.\n3. Decide which minimum applies:\n\n| What it is | Minimum |\n| --- | --- |\n| Text | 4.5 |\n| Large text: 24 px and up, or 18.66 px and up in bold | 3 |\n| Icons, input borders, focus rings and other parts needed to use the page | 3 |\n| Disabled controls, decoration, logos | None |\n\n   The script measures against 4.5 unless you say otherwise. For the rows with a 3, check the pair again with `--min 3`.\n\n4. For each pair that fails, the script gives up to two ways out: `suggested_color` for the text, and `or_background` when both colors are solid. Each keeps the hue and moves the lightness only as far as it has to. Offer the one that changes the design least: on a colored button that is usually the background.\n5. Work through the `skipped` ones too. Convert `oklch()` and similar notations to hex yourself, say that you did, and check them with `pair`.\n6. When a failing color is a token, find everywhere else it is used before you suggest a new value. A fix on one background can break another, so check every pair the token is part of.\n\n## What to report\n\nA table with the place, the two colors, the ratio, the minimum and the suggested color. Failing pairs first. Then say which backgrounds you worked out by reading and which the script found.\n\nChange files only when asked.\n\n## Limits\n\n- It reads hex, `rgb()`, `hsl()` and the CSS color names black, white and transparent. It lists other notations, gradients and pictures as skipped.\n- When a token has a second value, for a dark theme for example, the list uses the first and says so.\n- See-through colors are blended with the background when both are known. Text over a photo or a gradient has to be checked by eye at its worst spot.\n- Passing the minimum isn't the same as easy to read. Thin type often needs more.\n"
   },
   "verification-before-completion": {
     "file": "verification-before-completion-7.1.0.zip",
     "bytes": 5044,
     "sha256": "de2278aae750c65f469abeebd3f7e969e8d16e42d6a4309cd1a0fe40114fa546",
-    "checkedOn": "2026-12-31",
+    "checkedOn": "2027-01-01",
     "files": [
       {
         "path": "LICENSE",
@@ -420,12 +699,12 @@
         "detail": "Both files are identical to commit 522986d of obra/superpowers."
       },
       {
-        "name": "Network",
-        "detail": "It has no code, and its instructions ask for no website."
+        "name": "Network in code",
+        "detail": "It has no code that could make a network call."
       },
       {
-        "name": "Commands",
-        "detail": "It has no scripts. It asks the agent to run your own commands."
+        "name": "Commands in code",
+        "detail": "It has no scripts."
       },
       {
         "name": "Passwords and keys",
@@ -440,13 +719,19 @@
         "detail": "The full text of the MIT license is in the package."
       }
     ],
+    "instructions": {
+      "files": [
+        "SKILL.md"
+      ],
+      "asked": []
+    },
     "skillMd": "---\nname: verification-before-completion\ndescription: Use when about to claim work is complete, fixed, or passing, before committing or creating PRs - requires running verification commands and confirming output before making any success claims; evidence before assertions always\n---\n\n# Verification Before Completion\n\n## Overview\n\n**Core principle:** Evidence before claims, always.\n\n**Violating the letter of this rule is violating the spirit of this rule.**\n\n## The Iron Law\n\n```\nNO COMPLETION CLAIMS WITHOUT FRESH VERIFICATION EVIDENCE\n```\n\nIf you haven't run the verification command in this message, you cannot claim it passes.\n\n## The Gate Function\n\n```\nBEFORE claiming any status or expressing satisfaction:\n\n1. IDENTIFY: What command proves this claim?\n2. RUN: Execute the FULL command (fresh, complete)\n3. READ: Full output, check exit code, count failures\n4. VERIFY: Does output confirm the claim?\n   - If NO: State actual status with evidence\n   - If YES: State claim WITH evidence\n5. ONLY THEN: Make the claim\n\nSkip any step = lying, not verifying\n```\n\n## Common Failures\n\n| Claim | Requires | Not Sufficient |\n|-------|----------|----------------|\n| Tests pass | Test command output: 0 failures | Previous run, \"should pass\" |\n| Linter clean | Linter output: 0 errors | Partial check, extrapolation |\n| Build succeeds | Build command: exit 0 | Linter passing, logs look good |\n| Bug fixed | Test original symptom: passes | Code changed, assumed fixed |\n| Regression test works | Red-green cycle verified | Test passes once |\n| Agent completed | VCS diff shows changes | Agent reports \"success\" |\n| Requirements met | Line-by-line checklist | Tests passing |\n\n## Red Flags - STOP\n\n- Using \"should\", \"probably\", \"seems to\"\n- Expressing satisfaction before verification (\"Great!\", \"Perfect!\", \"Done!\", etc.)\n- About to commit/push/PR without verification\n- Trusting agent success reports\n- Relying on partial verification\n- Thinking \"just this once\"\n- Tired and wanting work over\n- **ANY wording implying success without having run verification**\n\n## Rationalization Prevention\n\n| Excuse | Reality |\n|--------|---------|\n| \"Should work now\" | RUN the verification |\n| \"I'm confident\" | Confidence ≠ evidence |\n| \"Just this once\" | No exceptions |\n| \"Linter passed\" | Linter ≠ compiler |\n| \"Agent said success\" | Verify independently |\n| \"I'm tired\" | Exhaustion ≠ excuse |\n| \"Partial check is enough\" | Partial proves nothing |\n| \"Different words so rule doesn't apply\" | Spirit over letter |\n\n## Key Patterns\n\n**Tests:**\n```\n✅ [Run test command] [See: 34/34 pass] \"All tests pass\"\n❌ \"Should pass now\" / \"Looks correct\"\n```\n\n**Regression tests (TDD Red-Green):**\n```\n✅ Write → Run (pass) → Revert fix → Run (MUST FAIL) → Restore → Run (pass)\n❌ \"I've written a regression test\" (without red-green verification)\n```\n\n**Build:**\n```\n✅ [Run build] [See: exit 0] \"Build passes\"\n❌ \"Linter passed\" (linter doesn't check compilation)\n```\n\n**Requirements:**\n```\n✅ Re-read plan → Create checklist → Verify each → Report gaps or completion\n❌ \"Tests pass, phase complete\"\n```\n\n**Agent delegation:**\n```\n✅ Agent reports success → Check VCS diff → Verify changes → Report actual state\n❌ Trust agent report\n```\n\n## When To Apply\n\n**ALWAYS before:**\n- ANY variation of success/completion claims\n- ANY expression of satisfaction\n- ANY positive statement about work state\n- Committing, PR creation, task completion\n- Moving to next task\n- Delegating to agents\n\n**Rule applies to:**\n- Exact phrases\n- Paraphrases and synonyms\n- Implications of success\n- ANY communication suggesting completion/correctness\n"
   },
   "internal-comms": {
     "file": "internal-comms-719bc4d.zip",
     "bytes": 23289,
     "sha256": "7034f1457b22d053a7463c79aca0a7c9bbad9501da545ac9a19d8e42db113cdc",
-    "checkedOn": "2026-12-31",
+    "checkedOn": "2027-01-01",
     "files": [
       {
         "path": "LICENSE.txt",
@@ -479,12 +764,12 @@
         "detail": "All 6 files are identical to commit 719bc4d of anthropics/skills."
       },
       {
-        "name": "Network",
-        "detail": "It has no code. Its instructions may use apps you have connected to your agent."
+        "name": "Network in code",
+        "detail": "It has no code that could make a network call."
       },
       {
-        "name": "Commands",
-        "detail": "It has no scripts and asks for no commands."
+        "name": "Commands in code",
+        "detail": "It has no scripts."
       },
       {
         "name": "Passwords and keys",
@@ -499,13 +784,59 @@
         "detail": "The full text of the Apache-2.0 license is in the package."
       }
     ],
+    "instructions": {
+      "files": [
+        "SKILL.md",
+        "examples/3p-updates.md",
+        "examples/company-newsletter.md",
+        "examples/faq-answers.md",
+        "examples/general-comms.md"
+      ],
+      "asked": [
+        {
+          "kind": "app",
+          "what": "Slack",
+          "file": "examples/3p-updates.md",
+          "line": 16,
+          "clear": true
+        },
+        {
+          "kind": "app",
+          "what": "Google Drive",
+          "file": "examples/3p-updates.md",
+          "line": 17,
+          "clear": true
+        },
+        {
+          "kind": "app",
+          "what": "Email",
+          "file": "examples/3p-updates.md",
+          "line": 18,
+          "clear": true
+        },
+        {
+          "kind": "app",
+          "what": "Calendar",
+          "file": "examples/3p-updates.md",
+          "line": 19,
+          "clear": true
+        },
+        {
+          "kind": "app",
+          "what": "Documents",
+          "file": "examples/company-newsletter.md",
+          "line": 15,
+          "clear": true
+        }
+      ]
+    },
     "skillMd": "---\nname: internal-comms\ndescription: A set of resources to help me write all kinds of internal communications, using the formats that my company likes to use. Claude should use this skill whenever asked to write some sort of internal communications (status reports, leadership updates, 3P updates, company newsletters, FAQs, incident reports, project updates, etc.).\nlicense: Complete terms in LICENSE.txt\n---\n\n## When to use this skill\nTo write internal communications, use this skill for:\n- 3P updates (Progress, Plans, Problems)\n- Company newsletters\n- FAQ responses\n- Status reports\n- Leadership updates\n- Project updates\n- Incident reports\n\n## How to use this skill\n\nTo write any internal communication:\n\n1. **Identify the communication type** from the request\n2. **Load the appropriate guideline file** from the `examples/` directory:\n    - `examples/3p-updates.md` - For Progress/Plans/Problems team updates\n    - `examples/company-newsletter.md` - For company-wide newsletters\n    - `examples/faq-answers.md` - For answering frequently asked questions\n    - `examples/general-comms.md` - For anything else that doesn't explicitly match one of the above\n3. **Follow the specific instructions** in that file for formatting, tone, and content gathering\n\nIf the communication type doesn't match any existing guideline, ask for clarification or more context about the desired format.\n\n## Keywords\n3P updates, company newsletter, company comms, weekly update, faqs, common questions, updates, internal comms\n"
   },
   "packing-forecast": {
     "file": "packing-forecast-1.0.2.zip",
     "bytes": 8592,
     "sha256": "fe38ab9e9544e29ec3a066d02a9b3ca457f37b6f20b265bd7c80c033a72474c3",
-    "checkedOn": "2026-12-31",
+    "checkedOn": "2027-01-01",
     "files": [
       {
         "path": "LICENSE",
@@ -526,11 +857,11 @@
         "detail": "Written for Skillyard. The source is in the site's own repository."
       },
       {
-        "name": "Network",
+        "name": "Network in code",
         "detail": "Its code contacts geocoding-api.open-meteo.com and api.open-meteo.com, as declared."
       },
       {
-        "name": "Commands",
+        "name": "Commands in code",
         "detail": "1 script. None starts another program."
       },
       {
@@ -546,13 +877,48 @@
         "detail": "The full text of the MIT license is in the package."
       }
     ],
+    "instructions": {
+      "files": [
+        "SKILL.md"
+      ],
+      "asked": [
+        {
+          "kind": "website",
+          "what": "geocoding-api.open-meteo.com",
+          "file": "SKILL.md",
+          "line": 5,
+          "clear": true
+        },
+        {
+          "kind": "website",
+          "what": "api.open-meteo.com",
+          "file": "SKILL.md",
+          "line": 5,
+          "clear": true
+        },
+        {
+          "kind": "command",
+          "what": "python3 scripts/forecast.py \"Lisbon\" 2026-05-02 2026-05-06",
+          "file": "SKILL.md",
+          "line": 19,
+          "clear": true
+        },
+        {
+          "kind": "website",
+          "what": "open-meteo.com",
+          "file": "SKILL.md",
+          "line": 42,
+          "clear": true
+        }
+      ]
+    },
     "skillMd": "---\nname: packing-forecast\ndescription: Builds a short packing list for a trip from the actual weather forecast for the place and dates. Use when someone asks what to pack or wear for a trip, or whether they need a coat or an umbrella.\nlicense: MIT\ncompatibility: Needs Python 3.9 or newer, and access to geocoding-api.open-meteo.com and api.open-meteo.com.\nmetadata:\n  version: \"1.0.2\"\n---\n\n# Packing Forecast\n\nPack for the weather that is coming, not for the season.\n\nThe script is in this skill's own folder, so call it by its full path from there.\n\n## Steps\n\n1. You need a place, the first day and the last day. Ask for whatever is missing. Ask too what they'll be doing, if it isn't clear: a wedding and a hike need different bags.\n2. Run `python3 scripts/forecast.py \"Lisbon\" 2026-05-02 2026-05-06`. If several places share the name, it lists them. Ask which one, then add `--pick <number>`.\n3. Forecasts reach 15 days ahead. For later dates the script says so. Then use what you know of the usual weather there, say plainly that it is typical weather and not a forecast, and suggest looking again closer to the day.\n4. If the script can't reach the service, say that you have no forecast and why. Then give a list for typical weather, and call it that. Don't write down temperatures or wet days as if you had looked them up.\n5. Turn the numbers into clothes. Round to whole degrees first:\n\n| Forecast | Pack |\n| --- | --- |\n| High under 5 °C | Warm coat, hat, gloves, warm layer |\n| High 5 to 14 °C | Coat, sweater, closed shoes |\n| High 15 to 21 °C | Light jacket, layers |\n| High 22 °C and up | Light clothes, sun hat, sunscreen |\n| Day and night more than 12 °C apart | One extra layer for the evening |\n| Chance of rain 40% and up, or 3 mm of rain or more, on any day | Rain jacket or umbrella |\n| 10 mm of rain or more in a day | Waterproof shoes |\n| Wind 40 km/h and up | A windproof layer, and no umbrella |\n\n6. Count the clothes by days. Up to five days: one top a day, and one pair of trousers for every two days. Longer: pack for five and plan to do laundry.\n\n## What to give them\n\n- One line on the weather: the range of highs and lows, and which days look wet, by the same measure as in the table. Without a forecast, one line that says so\n- The list, grouped as Wear, Weather and Don't forget, and no longer than 20 items\n- Anything to decide, such as a second pair of shoes\n- The line \"Weather data by Open-Meteo.com\", which its license asks for. Only when the script returned a forecast\n\nKeep out what everyone packs anyway, unless they asked for a full checklist. Do name medicine, chargers and travel documents once under Don't forget.\n\n## Limits\n\nBeyond about a week a forecast shows a trend and little more. The free weather service is for non-commercial use.\n"
   },
   "chart-picker": {
     "file": "chart-picker-1.0.1.zip",
     "bytes": 4893,
     "sha256": "c56a1816c42b134d0ecf0e738d039f4a6efbc1096ba3bce841296cfb4e4dd658",
-    "checkedOn": "2026-12-31",
+    "checkedOn": "2027-01-01",
     "files": [
       {
         "path": "LICENSE",
@@ -569,12 +935,12 @@
         "detail": "Written for Skillyard. The source is in the site's own repository."
       },
       {
-        "name": "Network",
-        "detail": "It has no code, and its instructions ask for no website."
+        "name": "Network in code",
+        "detail": "It has no code that could make a network call."
       },
       {
-        "name": "Commands",
-        "detail": "It has no scripts and asks for no commands."
+        "name": "Commands in code",
+        "detail": "It has no scripts."
       },
       {
         "name": "Passwords and keys",
@@ -589,6 +955,21 @@
         "detail": "The full text of the MIT license is in the package."
       }
     ],
+    "instructions": {
+      "files": [
+        "SKILL.md"
+      ],
+      "asked": [
+        {
+          "kind": "app",
+          "what": "use the tool they already have",
+          "file": "SKILL.md",
+          "line": 19,
+          "clear": false,
+          "why": "It doesn't say which tool, so what that tool can reach isn't known."
+        }
+      ]
+    },
     "skillMd": "---\nname: chart-picker\ndescription: Chooses the right chart for a question and a set of columns, and says which common choice would mislead. Use when someone asks how to show or visualize data, which chart to use, or why their chart is hard to read.\nlicense: MIT\nmetadata:\n  version: \"1.0.1\"\n---\n\n# Chart Picker\n\nChoose the chart from the question, not from the data.\n\n## Steps\n\n1. Get the question in one sentence: \"Which region grew fastest?\", not \"show the sales data\". If there isn't one, answer for the likeliest question, name it, and add in a line each which chart one or two other questions would need.\n2. Find the kind of question in the table and take the first chart that fits.\n3. Check the limits next to it. If the data breaks one, take the fallback.\n4. Answer with the chart, the column on each axis, the order, one line on why, and one line on the tempting choice that would mislead.\n5. If they want it made, use the tool they already have.\n\n## The table\n\n| The question is about | Use | Limits | Otherwise |\n| --- | --- | --- | --- |\n| Which is bigger | Horizontal bars, sorted | Up to about 20 bars, axis from zero | The top 10 and one bar for the rest |\n| Change over time | Line | Up to 5 lines, evenly spaced times | Small multiples, one line each |\n| Change between two moments | Slope chart | Up to 12 items | Bars of the difference |\n| Parts of a whole, once | One stacked bar | Up to 5 parts | Sorted bars of the shares |\n| Parts of a whole, over time | Stacked area, or lines of the shares | Up to 4 parts | Small multiples |\n| How values are spread | Histogram | 30 values or more | A dot for each value |\n| Spread across groups | Box plot, or dots if there are few | 5 groups or more for boxes | Histograms, one under the other |\n| Whether two things move together | Scatter plot | Up to a few thousand dots | A heatmap of the counts |\n| Where | Map | Only if place explains the pattern | Sorted bars by region |\n| One number against a target | The number, large, with the target beside it | | |\n| Exact values to look up | A table | | |\n\n## What misleads\n\n- **Pie charts** past three slices. People compare angles badly.\n- **Bars that don't start at zero.** The length is the message, so cutting it off lies. Lines may start elsewhere if the axis says so.\n- **Two y-axes.** Where the lines cross depends on the scales you picked. Use two charts, one above the other.\n- **One scale for very different sizes.** In small multiples it flattens the small ones. Set each to 100 at the start, and say so.\n- **3D** anything. The back is drawn smaller than it is.\n- **Maps of totals.** They show where people live. Divide by population first.\n- **Averages alone.** Show the spread, or at least the number of values behind each one.\n- **A rainbow for ordered values.** Use one color from light to dark.\n\n## Before it is done\n\n- The title states the finding: \"Returns doubled after March\", not \"Returns by month\".\n- Lines are labeled at their ends, so nobody has to match colors to a legend.\n- Units and the source are on it.\n- It still works in black and white, and for people who can't tell red from green.\n- Missing data shows as a gap, never as zero.\n\n## Example\n\n**Asked:** \"I have monthly sign-ups for 9 countries over two years. Pie chart?\"\n\n**Answer:** Small multiples: nine small line charts on the same scale, months across and sign-ups up, sorted by the latest month. You want to see who is growing, and a line shows a trend that a pie can't. One chart with nine lines would tangle, and a pie would add two years together and hide the change.\n"
   }
 }

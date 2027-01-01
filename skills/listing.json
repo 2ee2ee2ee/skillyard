@@ -118,10 +118,14 @@
         "id": "shell",
         "scope": [
           "your test command",
+          "npm test",
           "git diff",
-          "find-polluter.sh"
+          "find-polluter.sh",
+          "printenv",
+          "security",
+          "codesign"
         ],
-        "reason": "Repeats the failure. The script runs npm test on one file at a time to find a test that leaves files behind."
+        "reason": "Repeats the failure. The script runs npm test on one file at a time to find a test that leaves files behind. The last three are in an example about signing an app on a Mac."
       }
     ],
     "notes": [
@@ -188,9 +192,10 @@
       {
         "id": "write",
         "scope": [
-          "alt-text-review.csv"
+          "alt-text-review.csv",
+          "*.html and *.md, once you say so"
         ],
-        "reason": "Saves its drafts to one file for you to check. It edits pages only after you say so."
+        "reason": "Saves its drafts to one file for you to check, and edits the pages only after that."
       },
       {
         "id": "shell",
@@ -320,7 +325,8 @@
         "id": "write",
         "scope": [
           "a test script",
-          "screenshots and logs"
+          "screenshots and logs",
+          "/tmp/*.png"
         ],
         "reason": "Saves the script it runs and what it saw."
       },
@@ -406,12 +412,21 @@
         "reason": "Finds the DOIs in the file you name."
       },
       {
+        "id": "write",
+        "scope": [
+          "the file you name"
+        ],
+        "reason": "Corrects it only when you ask."
+      },
+      {
         "id": "network",
         "scope": [
           "api.crossref.org",
-          "doi.org"
+          "doi.org",
+          "the page behind a DOI",
+          "a web search for a title"
         ],
-        "reason": "Looks up each DOI. It sends the DOI and nothing else from your paper."
+        "reason": "The script sends each DOI and nothing else from your paper. For an entry it can't settle, your agent may open the page or search for the title."
       },
       {
         "id": "shell",
@@ -478,14 +493,16 @@
         "id": "write",
         "scope": [
           "a clean copy",
-          "a log of the changes"
+          "a log of the changes",
+          "a small script"
         ],
-        "reason": "Both are new files. The script refuses to overwrite anything."
+        "reason": "All are new files. The script refuses to overwrite anything. It writes another script only when something needs changing that its own can't do."
       },
       {
         "id": "shell",
         "scope": [
-          "python3 scripts/janitor.py"
+          "python3 scripts/janitor.py",
+          "that small script"
         ],
         "reason": "Does the checking and the cleaning."
       }
@@ -543,6 +560,13 @@
           "the components that use them"
         ],
         "reason": "Finds which text color sits on which background."
+      },
+      {
+        "id": "write",
+        "scope": [
+          "the files you ask it to change"
+        ],
+        "reason": "Only when you ask. The script itself changes no file."
       },
       {
         "id": "shell",

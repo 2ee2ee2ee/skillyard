@@ -28,7 +28,8 @@ did with it, and `agents` for what really happened inside one agent. When a skil
 this version hasn't been tried until you update those lines.
 
 After each deploy, GitHub runs `.github/workflows/try-skills.yml` on Linux and on macOS. It opens every skill page on the
-live site and installs the skill with the command it finds there. It looks at the review records, with the real result
+live site and installs the skill with the command it finds there. With one skill it also installs over an edited copy,
+brings that back, and makes the download, the unpacking and the last step go wrong. It looks at the review records, with the real result
 and with a made-up newer version. Then it runs Citation Checker against the real Crossref, Packing Forecast against the
 real forecast, and the Webapp Testing example in a real browser. The scripts are in `tests/live/`.
 On Windows it installs and removes every skill in both kinds of PowerShell, and runs the scripts' own tests.
@@ -103,7 +104,7 @@ Install commands and downloads use the full address of the site. If yours lives 
 
 `npm run pack-skills` reads every file in `skills/` and stops if it finds one of these:
 
-- a network call, an address or a script that the skill doesn't declare
+- a network call, an address or a script in its code that the skill doesn't declare
 - code that runs text as code, or looks for passwords, keys or environment variables
 - invisible characters, hidden comments or packed data
 - a missing license, or a SKILL.md that doesn't fit the format
@@ -113,7 +114,13 @@ What passes is zipped into `public/packages/`, and the results go to `src/data/p
 The same files always give the same zip, so the SHA-256 only changes when a file does. `npm test` fails when the
 packages are out of date.
 
-These checks look for patterns. They are not antivirus, and the packages aren't signed.
+An agent follows text as readily as code, so `scripts/instructions.mjs` also reads every text file in the package, apart
+from the license. It looks for commands, websites, files, connected apps, other skills, installs and wording that keeps
+something from the person, and compares each with what the skill declares. What it can't match is shown on the page with
+its file and line, as a point for a person to look at. It doesn't fail the skill, because words leave room. It knows
+typical wording only, so a request in other words can get past it.
+
+These checks look for patterns. They are not antivirus or a security audit, and the packages aren't signed.
 
 ## The review record
 
@@ -131,9 +138,18 @@ review. To look for yourself, run `node scripts/compare-upstream.mjs`.
 
 ## How installing works
 
-The command downloads the zip into a temporary folder, compares its SHA-256, and only then unpacks it into the agent's
-own skills folder. There is one command for macOS and Linux and one for PowerShell on Windows. To remove a
-skill, use the remove command on its page, which deletes that one folder.
+The page says what the command will do before it can be copied. There is one command for macOS and Linux and one for
+PowerShell on Windows. Both do the same:
+
+1. Make a folder of their own under `~/.skillyard`, download the zip into it and compare its SHA-256.
+2. Unpack it there. If anything went wrong so far, they stop, and the installed skill is as it was.
+3. Move a copy that is already installed to `~/.skillyard/<agent>/<skill>/<time>/old`, as a whole, with any change somebody
+   made in it. That is outside the agents' folders, so no agent loads it as a second skill.
+4. Move the new files into place. If that fails, the old copy goes back.
+
+So a file that a newer version no longer has doesn't stay behind, and nothing is overwritten. Nothing from the package is
+run. The page also has a command that brings the newest backup back, and one that removes the skill. Backups are never
+deleted by themselves.
 
 ## How submitting works
 

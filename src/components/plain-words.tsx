@@ -1,6 +1,6 @@
 import { RemoveSkill } from "@/components/remove-skill";
 import { agentInfo } from "@/data/reference";
-import { findPermission } from "@/lib/skill";
+import { agentStatus, findPermission } from "@/lib/skill";
 import type { PermissionId, Skill } from "@/lib/types";
 
 /** What people who don't write code ask first. The yellow label has the same facts in full. */
@@ -11,6 +11,15 @@ const WORRIES: { ask: string; ids: PermissionId[]; yes: string; no: string }[] =
   { ask: "Does it run programs?", ids: ["shell", "browser"], yes: "Yes, on your computer:", no: "No." },
   { ask: "Does it want my passwords?", ids: ["secrets"], yes: "Yes, it reads:", no: "No, it doesn't ask for any." },
 ];
+
+/** So that the list of agents before it never reads as a list of agents it was tried in. */
+function howTested(skill: Skill) {
+  const named = (status: string) => skill.installsIn.filter((id) => agentStatus(skill, id).status === status).map((id) => agentInfo(id).label);
+  const [tested, partly] = [named("tested"), named("partly")];
+  if (tested.length + partly.length === 0) return "It hasn't been tested in any of them yet.";
+  const parts = [tested.length && `tested in ${tested.join(" and ")}`, partly.length && `partly tested in ${partly.join(" and ")}`].filter(Boolean);
+  return `It has been ${parts.join(" and ")}${tested.length + partly.length < skill.installsIn.length ? ", and not in the others" : ""}.`;
+}
 
 export function PlainWords({ skill }: { skill: Skill }) {
   const python = skill.needs?.includes("Python");
@@ -34,7 +43,7 @@ export function PlainWords({ skill }: { skill: Skill }) {
       <h3>How to start</h3>
       <ol className="list-decimal space-y-1.5 pl-5 marker:font-bold">
         <li>
-          Have an AI agent on your computer: {skill.worksWith.map((id) => agentInfo(id).label).join(", ")}. A skill is a
+          Have an AI agent on your computer: {skill.installsIn.map((id) => agentInfo(id).label).join(", ")}. {howTested(skill)} A skill is a
           folder of instructions that the agent reads. On its own it does nothing.
         </li>
         {skill.needs && (

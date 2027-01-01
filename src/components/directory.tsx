@@ -122,7 +122,7 @@ export function Directory({ skills }: { skills: Skill[] }) {
         </div>
         {open && (
           <div className="mt-6 grid gap-x-8 gap-y-6 rounded-lg bg-panel p-5 sm:grid-cols-3">
-            <AgentChoices filters={filters} counts={counts.worksWith} update={update} />
+            <AgentChoices filters={filters} counts={counts.installsIn} update={update} />
             <fieldset>
               <legend className="mb-1 font-bold">Price</legend>
               {PRICES.map((price) => (
@@ -237,9 +237,9 @@ function AgentChoices({
 }) {
   return (
     <fieldset>
-      <legend className="mb-1 font-bold">Agent</legend>
+      <legend className="mb-1 font-bold">Installs in</legend>
       {AGENTS.map((agent) => {
-        const checked = filters.worksWith.includes(agent.id);
+        const checked = filters.installsIn.includes(agent.id);
         return (
           <Choice
             key={agent.id}
@@ -249,7 +249,7 @@ function AgentChoices({
             onChange={() => {
               // The install step then starts with this agent.
               if (!checked) rememberAgent(agent.id);
-              update({ worksWith: checked ? filters.worksWith.filter((id) => id !== agent.id) : [...filters.worksWith, agent.id] });
+              update({ installsIn: checked ? filters.installsIn.filter((id) => id !== agent.id) : [...filters.installsIn, agent.id] });
             }}
           />
         );

@@ -151,7 +151,7 @@ export function toSkill(d: Draft): Skill {
     needs: null,
     category: d.category as CategoryId,
     tags: splitList(d.tags),
-    worksWith: d.worksWith,
+    installsIn: d.worksWith,
     license: d.license as LicenseId,
     price: 0,
     permissions: declared(d),

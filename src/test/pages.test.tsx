@@ -182,7 +182,7 @@ describe("skill page", () => {
 
   it("says for each agent what was really tried, and lets go of it when the version changes", () => {
     openSkill("csv-janitor");
-    const row = (name: string) => within(screen.getByRole("region", { name: "Which agents it works in" })).getByText(name).closest("li")!;
+    const row = (name: string) => within(screen.getByRole("region", { name: "How well it is tested in each agent" })).getByText(name).closest("li")!;
     expect(row("Claude Code")).toHaveTextContent(/Partly tested.*signed-in Claude Code yet\. Checked Jan 1, 2027/);
     for (const name of ["Codex", "Gemini CLI", "Cursor"]) {
       expect(row(name)).toHaveTextContent("Documented, not tested");
@@ -247,7 +247,7 @@ describe("skill page", () => {
     expect(screen.getByRole("button", { name: "Download the .zip" })).toBeDisabled();
     await user.click(screen.getByRole("checkbox", { name: /read the license and permissions/ }));
     await user.selectOptions(screen.getByLabelText("for"), "Cursor");
-    const command = installCommand(skill.package!, "cursor");
+    const command = installCommand(skill.package!, skill.slug, "cursor");
     expect(document.querySelector(".command code")!.textContent).toBe(command);
     expect(screen.getByRole("link", { name: /^Download the \.zip/ })).toHaveAttribute("href", downloadUrl(skill.package!));
     await user.click(screen.getByRole("button", { name: "Copy install command" }));
@@ -255,11 +255,54 @@ describe("skill page", () => {
     expect(screen.getByRole("button", { name: "Copied" })).toBeInTheDocument();
     expect(screen.getByLabelText("Remove command")).toHaveTextContent("rm -r ~/.cursor/skills/webapp-testing");
     await user.selectOptions(screen.getByLabelText("on"), "Windows");
-    expect(document.querySelector(".command code")!.textContent).toBe(installCommand(skill.package!, "cursor", "windows"));
+    expect(document.querySelector(".command code")!.textContent).toBe(installCommand(skill.package!, skill.slug, "cursor", "windows"));
     expect(screen.getByLabelText("Remove command")).toHaveTextContent('Remove-Item -Recurse -Force "$HOME/.cursor/skills/webapp-testing"');
     await user.click(screen.getByRole("checkbox", { name: /read the license and permissions/ }));
     expect(document.querySelector(".command")).toBeNull();
     expect(screen.queryByRole("link", { name: /^Download the \.zip/ })).not.toBeInTheDocument();
+  });
+
+  it("says what installing does before it can be copied, for the chosen agent and system", async () => {
+    const user = userEvent.setup();
+    openSkill("csv-janitor");
+    await user.selectOptions(screen.getByLabelText("for"), "Claude Code");
+    await user.selectOptions(screen.getByLabelText("on"), "macOS or Linux");
+    const panel = screen.getByRole("complementary", { name: "License, permissions and install" });
+    expect(panel).toHaveTextContent("Adds 3 files in ~/.claude/skills/csv-janitor. If you already have this skill, your copy is kept as a backup.");
+    const steps = screen.getByLabelText("Steps of the command");
+    for (const text of ["from 2ee2ee2ee.github.io", "fingerprint", "LICENSE, SKILL.md, scripts/janitor.py", "runs none of them", "~/.skillyard/claude-code/csv-janitor", "your old copy goes back"]) {
+      expect(steps).toHaveTextContent(text);
+    }
+    expect(panel.textContent).not.toContain("curl -fsSLO");
+    await user.selectOptions(screen.getByLabelText("for"), "Codex");
+    await user.selectOptions(screen.getByLabelText("on"), "Windows");
+    expect(panel).toHaveTextContent("$HOME/.agents/skills/csv-janitor");
+    expect(steps).toHaveTextContent("$HOME/.skillyard/codex-cli/csv-janitor");
+    expect(screen.getByLabelText("Restore command")).toHaveTextContent("$HOME/.skillyard/codex-cli/csv-janitor/*/old");
+  });
+
+  it("shows what the instructions ask for, and leaves open what it can't match", () => {
+    openSkill("webapp-testing");
+    const record = screen.getByRole("region", { name: "Review record" });
+    expect(within(record).getByText("Instructions: 1 point for a person to look at")).toBeInTheDocument();
+    const open = within(within(record).getByRole("list", { name: "For a person to look at" }));
+    expect(open.getByText("DO NOT read the source")).toBeInTheDocument();
+    const commit = findSkill("webapp-testing")!.upstream!.commit;
+    expect(open.getByRole("link")).toHaveAttribute("href", `https://github.com/anthropics/skills/blob/${commit}/skills/webapp-testing/SKILL.md?plain=1#L14`);
+    expect(record).toHaveTextContent("This isn't a security audit");
+    cleanup();
+    openSkill("citation-checker");
+    expect(screen.getByText("Instructions: nothing beyond the label found")).toBeInTheDocument();
+  });
+
+  it("never lists an agent as tested when only its file format is documented", async () => {
+    openSkill("csv-janitor");
+    expect(screen.getByRole("region", { name: "In plain words" })).toHaveTextContent("It has been partly tested in Claude Code, and not in the others.");
+    cleanup();
+    render(<Directory skills={skills} />);
+    await userEvent.click(screen.getByRole("button", { name: "Filters" }));
+    expect(document.body).not.toHaveTextContent(/Works with/i);
+    expect(screen.getByRole("group", { name: "Installs in" })).toBeInTheDocument();
   });
 
   it("starts the install step with the agent chosen before", async () => {

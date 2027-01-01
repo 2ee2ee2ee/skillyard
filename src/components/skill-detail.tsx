@@ -12,12 +12,12 @@ import { UpstreamCheck, UpstreamFlag } from "@/components/upstream-check";
 import { AGENTS, AGENTS_READ_ON, REPO_URL, categoryInfo } from "@/data/reference";
 import { skills } from "@/data/skills";
 import { directoryLink } from "@/lib/search";
-import { type AgentStatus, agentStatus, formatDate, formatPrice, formatSize, isTried, readerOf } from "@/lib/skill";
-import type { Skill } from "@/lib/types";
+import { type AgentStatus, agentStatus, formatDate, formatPrice, formatSize, isTried, openQuestions, readerOf } from "@/lib/skill";
+import type { Asked, Package, Skill } from "@/lib/types";
 
 /** `skillMd` is the file the agent reads, word for word. */
 export function SkillDetail({ skill, skillMd }: { skill: Skill; skillMd: string }) {
-  const agents = AGENTS.filter((agent) => skill.worksWith.includes(agent.id));
+  const agents = AGENTS.filter((agent) => skill.installsIn.includes(agent.id));
 
   return (
     <div className="wrap grid items-start gap-x-14 gap-y-10 pt-8 sm:pt-12 lg:grid-cols-[minmax(0,1fr)_25rem] xl:grid-cols-[minmax(0,1fr)_28rem] xl:gap-x-20 lg:grid-rows-[auto_1fr]">
@@ -124,7 +124,7 @@ export function SkillDetail({ skill, skillMd }: { skill: Skill; skillMd: string 
 
         <section aria-labelledby="works-with">
           <h2 id="works-with" className="font-display text-2xl">
-            Which agents it works in
+            How well it is tested in each agent
           </h2>
           <p className="mt-2 mb-4 max-w-[62ch] text-soft">
             For version {skill.version}. Documented means that the agent&apos;s maker says it reads skills like this one. It doesn&apos;t
@@ -293,7 +293,7 @@ function ReviewRecord({ skill }: { skill: Skill }) {
                 <a href={`${REPO_URL}/blob/main/scripts/pack-skills.mjs`} className="text-link">
                   a script
                 </a>{" "}
-                that looks for the patterns below. It can&apos;t judge whether the instructions are good.
+                that looks for the patterns below.
               </Row>
               {checks.map((check) => (
                 <Row key={check.name} name={check.name}>
@@ -307,6 +307,8 @@ function ReviewRecord({ skill }: { skill: Skill }) {
             </dl>
           )}
         </Fact>
+
+        {pack && <InstructionsFact skill={skill} pack={pack} />}
 
         <Fact
           good={reader !== undefined}
@@ -335,11 +337,73 @@ function ReviewRecord({ skill }: { skill: Skill }) {
         </p>
       )}
       <p className="mt-3 max-w-[68ch] text-soft">
-        The file checks look for known patterns. They aren&apos;t antivirus. The fingerprint shows that your download is
+        The automatic checks look for known patterns. They aren&apos;t antivirus or a security audit. The fingerprint shows that your download is
         the file we checked, not who wrote it or that it is harmless, and the package isn&apos;t signed by its publisher.
         An agent can still misread instructions, so watch what it does the first time.
       </p>
     </section>
+  );
+}
+
+const KINDS: Record<Asked["kind"], string> = {
+  command: "Command",
+  website: "Website",
+  app: "App or tool",
+  read: "Reads",
+  write: "Writes",
+  skill: "Other skill",
+  install: "Installs",
+  wording: "Wording",
+};
+
+/** What the text asks an agent to do, next to what the label says. Open questions are shown, not settled. */
+function InstructionsFact({ skill, pack }: { skill: Skill; pack: Package }) {
+  const open = openQuestions(skill);
+  const named = pack.instructions.asked.filter((item) => item.clear);
+  const { files } = pack.instructions;
+  const base = skill.upstream
+    ? `https://github.com/${skill.upstream.repo}/blob/${skill.upstream.commit}/${skill.upstream.path}`
+    : `${REPO_URL}/blob/main/skills/${skill.slug}`;
+  const item = (asked: Asked) => (
+    <li key={`${asked.kind} ${asked.what}`} className="border-t border-line py-2">
+      <p>
+        <span className="font-semibold text-ink">{KINDS[asked.kind]}:</span> <code className="[overflow-wrap:anywhere]">{asked.what}</code>
+      </p>
+      <p>
+        {asked.why}{" "}
+        <a href={`${base}/${asked.file}?plain=1#L${asked.line}`} className="text-link">
+          {asked.file}, line {asked.line}
+        </a>
+      </p>
+    </li>
+  );
+  return (
+    <Fact
+      good={open.length === 0}
+      title={open.length === 0 ? "Instructions: nothing beyond the label found" : `Instructions: ${open.length} ${open.length === 1 ? "point" : "points"} for a person to look at`}
+      about={`Version ${skill.version}, read by a script ${formatDate(pack.checkedOn)}`}
+    >
+      <p>
+        An agent follows text as readily as code. The script went through {files.length === 1 ? files[0] : `${files.length} text files`} for
+        commands, websites, files, connected apps and other skills, and compared them with the yellow label. It knows typical
+        wording, so a request in other words can get past it. This isn&apos;t a security audit.
+      </p>
+      {open.length > 0 && (
+        <ul aria-label="For a person to look at" className="mt-3">
+          {open.map(item)}
+        </ul>
+      )}
+      {named.length > 0 ? (
+        <details className="mt-3">
+          <summary className="cursor-pointer py-1 font-semibold text-ink">
+            {named.length} {named.length === 1 ? "request" : "requests"} that the label covers
+          </summary>
+          <ul className="mt-1">{named.map(item)}</ul>
+        </details>
+      ) : (
+        open.length === 0 && <p className="mt-2">It found no such request in the text.</p>
+      )}
+    </Fact>
   );
 }
 
