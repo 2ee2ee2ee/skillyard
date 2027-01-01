@@ -8,10 +8,11 @@ import { ReportButton } from "@/components/report-button";
 import { SaveButton } from "@/components/save-button";
 import { SkillLabel } from "@/components/skill-label";
 import { TrustStatus } from "@/components/trust-status";
-import { AGENTS, categoryInfo } from "@/data/reference";
+import { UpstreamCheck, UpstreamFlag } from "@/components/upstream-check";
+import { AGENTS, AGENTS_READ_ON, REPO_URL, categoryInfo } from "@/data/reference";
 import { skills } from "@/data/skills";
 import { directoryLink } from "@/lib/search";
-import { formatDate, formatPrice, formatSize, isTried } from "@/lib/skill";
+import { type AgentStatus, agentStatus, formatDate, formatPrice, formatSize, isTried, readerOf } from "@/lib/skill";
 import type { Skill } from "@/lib/types";
 
 /** `skillMd` is the file the agent reads, word for word. */
@@ -43,6 +44,7 @@ export function SkillDetail({ skill, skillMd }: { skill: Skill; skillMd: string 
             </Link>
           </span>
           <TrustStatus skill={skill} full />
+          {skill.upstream && <UpstreamFlag skill={skill} />}
           <span className="font-semibold">{formatPrice(skill.price)}</span>
           {skill.author.url && (
             <a href={skill.author.url} className="text-link inline-flex items-center gap-1.5 py-1">
@@ -121,22 +123,19 @@ export function SkillDetail({ skill, skillMd }: { skill: Skill; skillMd: string 
         )}
 
         <section aria-labelledby="works-with">
-          <h2 id="works-with" className="font-display mb-4 text-2xl">
-            Works with
+          <h2 id="works-with" className="font-display text-2xl">
+            Which agents it works in
           </h2>
-          <dl className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <dt className="text-soft">Agents</dt>
-              <dd>{agents.map((agent) => agent.label).join(", ")}</dd>
-            </div>
-            <div>
-              <dt className="text-soft">Models</dt>
-              <dd>Whichever model the agent runs. We haven&apos;t compared models.</dd>
-            </div>
-          </dl>
-          <p className="mt-3 max-w-[62ch] text-soft">
-            Codex, Gemini CLI and Cursor document support for this file format, and nobody has tried it there yet.
+          <p className="mt-2 mb-4 max-w-[62ch] text-soft">
+            For version {skill.version}. Documented means that the agent&apos;s maker says it reads skills like this one. It doesn&apos;t
+            mean that anybody has tried this one there.
           </p>
+          <ul>
+            {agents.map((agent) => (
+              <AgentRow key={agent.id} skill={skill} agent={agent} />
+            ))}
+          </ul>
+          <p className="mt-3 max-w-[62ch] text-soft">It runs on whichever model the agent uses. We haven&apos;t compared models.</p>
           <ul aria-label="Tags" className="mt-5 flex flex-wrap gap-2">
             {skill.tags.map((tag) => (
               <li key={tag}>
@@ -151,7 +150,7 @@ export function SkillDetail({ skill, skillMd }: { skill: Skill; skillMd: string 
           </ul>
         </section>
 
-        <SecuritySection skill={skill} />
+        <ReviewRecord skill={skill} />
 
         <section aria-labelledby="changelog">
           <h2 id="changelog" className="font-display mb-4 text-2xl">
@@ -206,61 +205,150 @@ function nearby(skill: Skill) {
   ].slice(0, 6);
 }
 
-/** Three separate facts, each with the version it is about, so that none of them stands in for another. */
-function SecuritySection({ skill }: { skill: Skill }) {
+const AGENT_STATUS: Record<AgentStatus, { word: string; className: string }> = {
+  tested: { word: "Tested", className: "text-ok" },
+  partly: { word: "Partly tested", className: "text-label" },
+  documented: { word: "Documented, not tested", className: "text-ink" },
+  untested: { word: "Not tested", className: "text-soft" },
+};
+
+function AgentRow({ skill, agent }: { skill: Skill; agent: (typeof AGENTS)[number] }) {
+  const { status, on, text } = agentStatus(skill, agent.id);
+  const { word, className } = AGENT_STATUS[status];
+  return (
+    <li className="grid gap-x-6 border-t border-line py-2.5 sm:grid-cols-[11rem_minmax(0,1fr)]">
+      <span className="font-semibold">{agent.label}</span>
+      <div className="text-soft">
+        <p className={`font-semibold ${className}`}>{word}</p>
+        {text && on && (
+          <p>
+            {text} Checked {formatDate(on)}.
+          </p>
+        )}
+        {agent.docs && (
+          <p>
+            <a href={agent.docs} className="text-link">
+              Its documentation
+            </a>{" "}
+            names the folder <code>{agent.folder}</code>. Read {formatDate(AGENTS_READ_ON)}.
+          </p>
+        )}
+        {agent.note && <p>{agent.note}</p>}
+      </div>
+    </li>
+  );
+}
+
+/**
+ * What was looked at, when, and by whom, for one exact version. Every line is a separate fact, so that none of them
+ * stands in for another. docs/review-record.md says where each one comes from.
+ */
+function ReviewRecord({ skill }: { skill: Skill }) {
   const pack = skill.package;
+  const origin = skill.upstream;
+  const reader = readerOf(skill);
   const [source, ...checks] = pack?.checks ?? [];
   return (
-    <section aria-labelledby="security">
-      <h2 id="security" className="font-display text-2xl">
-        What we know about it
+    <section aria-labelledby="review">
+      <h2 id="review" className="font-display text-2xl">
+        Review record
       </h2>
-      <p className="mt-2 mb-4 max-w-[62ch] text-soft">Three separate things. Passing one says nothing about the others.</p>
+      <p className="mt-2 mb-4 max-w-[62ch] text-soft">
+        What was looked at, when and by whom. It is about version {skill.version} and no other. Passing one part says
+        nothing about the others.
+      </p>
       <div className="space-y-6 rounded-lg bg-panel p-5 sm:p-6">
         {source && (
           <Fact good title={skill.origin === "original" ? "Source: written for this site" : "Source: copied unchanged"} about={`Version ${skill.version}`}>
-            <p className="[overflow-wrap:anywhere]">{source.detail}</p>
+            <dl>
+              <Row name="Where it's from">{source.detail}</Row>
+              {origin ? (
+                <>
+                  <Row name="Commit we checked">
+                    <a href={`https://github.com/${origin.repo}/tree/${origin.commit}/${origin.path}`} className="text-link">
+                      <code>{origin.commit}</code>
+                    </a>
+                    <span className="mt-1 block">From {formatDate(origin.date)}. The link opens the same files at the author&apos;s.</span>
+                  </Row>
+                  <Row name="Since then" id="upstream">
+                    <UpstreamCheck skill={skill} />
+                  </Row>
+                </>
+              ) : (
+                <Row name="Since then">This site is where it&apos;s published, so there is no other source to compare it with.</Row>
+              )}
+            </dl>
           </Fact>
         )}
 
         <Fact
           good={pack !== null}
-          title={pack ? "Files: checks passed" : "Not checked yet"}
+          title={pack ? "Files: automatic checks passed" : "Not checked yet"}
           about={pack ? `Version ${skill.version}, checked ${formatDate(pack.checkedOn)}` : `Version ${skill.version}`}
         >
           {pack && (
             <dl>
+              <Row name="What was read">
+                {pack.files.length === 1 ? "The one file" : `All ${pack.files.length} files`} in the package, by{" "}
+                <a href={`${REPO_URL}/blob/main/scripts/pack-skills.mjs`} className="text-link">
+                  a script
+                </a>{" "}
+                that looks for the patterns below. It can&apos;t judge whether the instructions are good.
+              </Row>
               {checks.map((check) => (
-                <div key={check.name} className="grid gap-x-6 border-t border-line py-2.5 sm:grid-cols-[11rem_minmax(0,1fr)]">
-                  <dt className="font-semibold text-ink">{check.name}</dt>
-                  <dd className="[overflow-wrap:anywhere]">{check.detail}</dd>
-                </div>
+                <Row key={check.name} name={check.name}>
+                  {check.detail}
+                </Row>
               ))}
-              <div className="grid gap-x-6 border-t border-line py-2.5 sm:grid-cols-[11rem_minmax(0,1fr)]">
-                <dt className="font-semibold text-ink">Fingerprint</dt>
-                <dd>
-                  <code className="[overflow-wrap:anywhere]">{pack.sha256}</code>
-                  <span className="mt-1 block">SHA-256 of {pack.file}, {formatSize(pack.bytes)}. The install command compares it for you.</span>
-                </dd>
-              </div>
+              <Row name="Fingerprint">
+                <code>{pack.sha256}</code>
+                <span className="mt-1 block">SHA-256 of {pack.file}, {formatSize(pack.bytes)}. The install command compares it for you.</span>
+              </Row>
             </dl>
           )}
         </Fact>
 
         <Fact
+          good={reader !== undefined}
+          title={reader ? "Person: read by somebody" : "Person: nobody has read it yet"}
+          about={reader ? `${reader.name}, ${formatDate(reader.on)}` : `Version ${skill.version}`}
+        >
+          <p>
+            {reader
+              ? "They read every file in this exact package with safety in mind."
+              : "No person has gone through these files with safety in mind. Everything above was done by a script."}
+          </p>
+        </Fact>
+
+        <Fact
           good={isTried(skill)}
-          title={isTried(skill) ? "Use: tried in Claude Code" : "Use: this version hasn't been tried"}
-          about={skill.tried ? `Version ${skill.tried.version}` : `Version ${skill.version}`}
+          title={isTried(skill) ? "Use: tried by a Claude agent" : "Use: this version hasn't been tried"}
+          about={skill.tried ? `Version ${skill.tried.version}, ${formatDate(skill.tried.on)}` : `Version ${skill.version}`}
         >
           {skill.tried && <p>{skill.tried.text}</p>}
         </Fact>
       </div>
+      {pack && (
+        <p className="mt-3 max-w-[68ch]">
+          What you install doesn&apos;t change by itself. The command always gets this one package from this site and stops if the
+          fingerprint is different. {origin && "When the author changes the skill, the new version isn't offered here until it has been checked too."}
+        </p>
+      )}
       <p className="mt-3 max-w-[68ch] text-soft">
         The file checks look for known patterns. They aren&apos;t antivirus. The fingerprint shows that your download is
         the file we checked, not who wrote it or that it is harmless, and the package isn&apos;t signed by its publisher.
         An agent can still misread instructions, so watch what it does the first time.
       </p>
     </section>
+  );
+}
+
+function Row({ name, id, children }: { name: string; id?: string; children: React.ReactNode }) {
+  return (
+    <div id={id} className="grid scroll-mt-24 gap-x-6 border-t border-line py-2.5 sm:grid-cols-[11rem_minmax(0,1fr)]">
+      <dt className="font-semibold text-ink">{name}</dt>
+      <dd className="min-w-0 [overflow-wrap:anywhere]">{children}</dd>
+    </div>
   );
 }
 

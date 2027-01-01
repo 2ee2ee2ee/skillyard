@@ -43,12 +43,35 @@ export const CATEGORIES: { id: CategoryId; label: string; blurb: string; /** Pap
   { id: "everyday", label: "Everyday", blurb: "Trips and small chores", paper: "#b3a0e2" },
 ];
 
-/** The folder each agent reads your own skills from, according to its documentation (checked December 31, 2026). */
-export const AGENTS: { id: AgentId; label: string; folder: string }[] = [
-  { id: "claude-code", label: "Claude Code", folder: "~/.claude/skills" },
-  { id: "codex-cli", label: "Codex", folder: "~/.agents/skills" },
-  { id: "gemini-cli", label: "Gemini CLI", folder: "~/.gemini/skills" },
-  { id: "cursor", label: "Cursor", folder: "~/.cursor/skills" },
+/**
+ * The folder each agent reads your own skills from, and the page of its maker that says so (read January 1, 2027).
+ * That page is about the format. It doesn't show that any one skill works there.
+ */
+export const AGENTS_READ_ON = "2027-01-01";
+export const AGENTS: {
+  id: AgentId;
+  label: string;
+  folder: string;
+  docs: string | null;
+  /** Something a person choosing this agent should know. */
+  note?: string;
+}[] = [
+  { id: "claude-code", label: "Claude Code", folder: "~/.claude/skills", docs: "https://code.claude.com/docs/en/skills" },
+  { id: "codex-cli", label: "Codex", folder: "~/.agents/skills", docs: "https://developers.openai.com/codex/skills" },
+  {
+    id: "gemini-cli",
+    label: "Gemini CLI",
+    folder: "~/.gemini/skills",
+    docs: "https://geminicli.com/docs/cli/skills/",
+    note: "Google moved personal accounts to Antigravity CLI in June 2026. We haven't looked at that one.",
+  },
+  {
+    id: "cursor",
+    label: "Cursor",
+    folder: "~/.cursor/skills",
+    docs: "https://docs.grok.com/build/agents-window/skills",
+    note: "Cursor has been called Grok Build since November 30, 2026. The folder kept its name.",
+  },
 ];
 
 export const LICENSES: Record<LicenseId, { name: string; summary: string; url: string | null }> = {

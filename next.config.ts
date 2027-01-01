@@ -14,6 +14,8 @@ const config: NextConfig = {
   // Writes /skills/index.html instead of /skills.html, which every host understands.
   trailingSlash: true,
   reactStrictMode: true,
+  // For the one file the pages load by themselves, upstream-status.json.
+  env: { NEXT_PUBLIC_BASE_PATH: basePath },
 };
 
 export default config;

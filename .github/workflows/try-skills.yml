@@ -19,7 +19,11 @@ concurrency:
 
 jobs:
   try:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    # The daily comparison with the authors changes no page and no package, so there is nothing new to try after it.
+    if: >-
+      github.event_name != 'workflow_run'
+      || (github.event.workflow_run.conclusion == 'success'
+        && !startsWith(github.event.workflow_run.head_commit.message, 'Upstream compared'))
     strategy:
       fail-fast: false
       matrix:
@@ -36,6 +40,9 @@ jobs:
           venv/bin/python -m playwright install --with-deps chromium
       - name: Install all skills the way a visitor does
         run: venv/bin/python repo/tests/live/install.py
+      - name: The review record, with the real comparison and with a made-up newer version
+        if: success() || failure()
+        run: venv/bin/python repo/tests/live/record.py
       - name: Citation Checker, with the real Crossref
         if: success() || failure()
         run: venv/bin/python repo/tests/live/citations.py
@@ -51,7 +58,11 @@ jobs:
 
   # The same install and remove commands in PowerShell, and the tests of the skills' own scripts.
   windows:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    # The daily comparison with the authors changes no page and no package, so there is nothing new to try after it.
+    if: >-
+      github.event_name != 'workflow_run'
+      || (github.event.workflow_run.conclusion == 'success'
+        && !startsWith(github.event.workflow_run.head_commit.message, 'Upstream compared'))
     runs-on: windows-latest
     timeout-minutes: 20
     defaults:

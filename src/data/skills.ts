@@ -2,6 +2,7 @@ import packages from "@/data/packages.json";
 import { AGENTS, REPO_URL } from "@/data/reference";
 import type { Author, Package, Skill } from "@/lib/types";
 import listing from "../../skills/listing.json";
+import sources from "../../skills/upstream.json";
 
 /*
  * Every skill here is real. Its files are in skills/, its description in skills/listing.json, and what the
@@ -17,6 +18,11 @@ const publishers: Record<string, Author> = {
 
 const packed = packages as Record<string, Package & { skillMd: string }>;
 
+function upstreamOf(slug: string): Skill["upstream"] {
+  const source = (sources as Record<string, NonNullable<Skill["upstream"]>>)[slug];
+  return source && { repo: source.repo, path: source.path, commit: source.commit, date: source.date };
+}
+
 function packageOf(slug: string): Package | null {
   if (!Object.hasOwn(packed, slug)) return null;
   const { skillMd: _, ...rest } = packed[slug];
@@ -31,7 +37,9 @@ export const skills: Skill[] = listing.map(({ publisher, permissions, ...item })
   category: item.category as Skill["category"],
   license: item.license as Skill["license"],
   price: 0,
-  // All of them follow the open SKILL.md format, which all of these agents read.
+  agents: item.agents as Skill["agents"],
+  upstream: upstreamOf(item.slug),
+  // There is an install command for each of these. What was really tried in them is `agents`.
   worksWith: AGENTS.map((agent) => agent.id),
   package: packageOf(item.slug),
 }));

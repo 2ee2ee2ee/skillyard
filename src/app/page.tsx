@@ -20,7 +20,7 @@ const CHECKS = [
   {
     art: "check-verified",
     name: "Source",
-    text: "Each page says whether the skill was written here or copied, and from which commit. Copied files have to match that commit byte for byte.",
+    text: "Each page says whether the skill was written here or copied, and from which commit. Copied files have to match that commit byte for byte. A script looks every day for a newer version and marks it as not reviewed.",
   },
   {
     art: "check-scan",
@@ -152,9 +152,9 @@ export default function HomePage() {
           How checks work
         </h2>
         <p className="mt-3 max-w-[62ch] text-soft">
-          Each result is for one version, and no badge stands for all of them. A page also says which version somebody has
-          really used. The checks look for patterns and aren&apos;t antivirus, so read what a skill can touch before you
-          install it.
+          Each result is for one version, and no badge stands for all of them. Every skill page has a
+          review record: what was checked and when, whether a person has read the files, and where it was really tried.
+          The checks look for patterns and aren&apos;t antivirus, so read what a skill can touch before you install it.
         </p>
         <dl className="mt-8 grid gap-x-12 gap-y-9 md:grid-cols-2">
           {CHECKS.map(({ art, name, text }) => (

@@ -53,7 +53,7 @@ export function SkillCard({
         <AccessStrip permissions={skill.permissions} />
         <dl className="facts">
           <div>
-            <dt>Works with</dt>
+            <dt>Installs in</dt>
             <dd>{skill.worksWith.map((id) => agentInfo(id).label).join(", ")}</dd>
           </div>
           <div>

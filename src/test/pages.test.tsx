@@ -7,7 +7,7 @@ import { Directory } from "@/components/directory";
 import { SiteHeader } from "@/components/site-header";
 import { SkillDetail } from "@/components/skill-detail";
 import { findSkill, skillMd, skills } from "@/data/skills";
-import { downloadUrl, installCommand } from "@/lib/skill";
+import { downloadUrl, formatDate, installCommand } from "@/lib/skill";
 import { push } from "./setup";
 
 const cards = () => screen.queryAllByRole("article");
@@ -163,13 +163,13 @@ describe("header", () => {
 describe("skill page", () => {
   it("says where a skill is from, that its files were checked and that it was tried, each on its own", () => {
     openSkill("changelog-weaver");
-    for (const text of ["Original", "Files checked", "Tried", "Source: written for this site", "Files: checks passed", "Use: tried in Claude Code"]) {
+    for (const text of ["Original", "Files checked", "Tried", "Source: written for this site", "Files: automatic checks passed", "Person: nobody has read it yet", "Use: tried by a Claude agent"]) {
       expect(screen.getByText(text)).toBeInTheDocument();
     }
     cleanup();
     // What was tried is one version. A newer one starts from nothing.
     render(<SkillDetail skill={{ ...findSkill("webapp-testing")!, version: "next" }} skillMd="" />);
-    for (const text of ["Copied unchanged", "This version not tried", "Use: this version hasn't been tried", "Version 719bc4d"]) {
+    for (const text of ["Copied unchanged", "This version not tried", "Use: this version hasn't been tried", "Version 719bc4d, Dec 31, 2026"]) {
       expect(screen.getByText(text)).toBeInTheDocument();
     }
     cleanup();
@@ -178,6 +178,47 @@ describe("skill page", () => {
     expect(screen.getAllByText("Not checked yet")[0]).toBeInTheDocument();
     expect(screen.getByText(/^Not ready to install/)).toBeInTheDocument();
     expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+  });
+
+  it("says for each agent what was really tried, and lets go of it when the version changes", () => {
+    openSkill("csv-janitor");
+    const row = (name: string) => within(screen.getByRole("region", { name: "Which agents it works in" })).getByText(name).closest("li")!;
+    expect(row("Claude Code")).toHaveTextContent(/Partly tested.*signed-in Claude Code yet\. Checked Jan 1, 2027/);
+    for (const name of ["Codex", "Gemini CLI", "Cursor"]) {
+      expect(row(name)).toHaveTextContent("Documented, not tested");
+      expect(within(row(name)).getByRole("link")).toHaveAttribute("href", expect.stringMatching(/^https:/));
+    }
+    cleanup();
+    render(<SkillDetail skill={{ ...findSkill("csv-janitor")!, version: "9.0.0" }} skillMd="" />);
+    expect(row("Claude Code")).toHaveTextContent("Documented, not tested");
+  });
+
+  it("counts a person's reading only for the exact package they read", () => {
+    const skill = findSkill("chart-picker")!;
+    const reader = { name: "Robin Vale", on: "2027-01-02", sha256: skill.package!.sha256 };
+    render(<SkillDetail skill={{ ...skill, reader }} skillMd="" />);
+    expect(screen.getByText("Person: read by somebody")).toBeInTheDocument();
+    expect(screen.getByText("Robin Vale, Jan 2, 2027")).toBeInTheDocument();
+    cleanup();
+    render(<SkillDetail skill={{ ...skill, reader: { ...reader, sha256: "0".repeat(64) } }} skillMd="" />);
+    expect(screen.getByText("Person: nobody has read it yet")).toBeInTheDocument();
+    expect(screen.queryByText(/Robin Vale/)).not.toBeInTheDocument();
+  });
+
+  it.each(skills.map((s) => s.slug))("%s has a complete record", (slug) => {
+    const skill = findSkill(slug)!;
+    openSkill(slug);
+    const record = screen.getByRole("region", { name: "Review record" });
+    expect(record).toHaveTextContent(`It is about version ${skill.version} and no other`);
+    expect(record).toHaveTextContent(`checked ${formatDate(skill.package!.checkedOn)}`);
+    expect(record).toHaveTextContent(skill.package!.sha256);
+    for (const check of skill.package!.checks) expect(record).toHaveTextContent(check.detail);
+    expect(record).toHaveTextContent("Person: nobody has read it yet");
+    expect(skill.origin === "copied").toBe(skill.upstream !== undefined);
+    if (skill.upstream) {
+      const { repo, commit, path } = skill.upstream;
+      expect(within(record).getByRole("link", { name: commit })).toHaveAttribute("href", `https://github.com/${repo}/tree/${commit}/${path}`);
+    } else expect(record).toHaveTextContent("no other source to compare it with");
   });
 
   it.each(skills.map((s) => s.slug))("%s shows license and permissions before any install step", (slug) => {

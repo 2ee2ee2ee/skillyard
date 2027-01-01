@@ -63,8 +63,17 @@ export interface Skill {
   version: string;
   updated: string;
   changes: string[];
+  /** Where a copied skill comes from, and the commit we copied and checked. */
+  upstream?: { repo: string; path: string; commit: string; date: string };
   /** What somebody really did with it, and with which version. It says nothing about a later one. */
-  tried?: { version: string; text: string };
+  tried?: { version: string; on: string; text: string };
+  /** What was really done inside an agent. Without an entry, the page only says what the agent's maker documents. */
+  agents?: { id: AgentId; version: string; status: "tested" | "partly"; on: string; text: string }[];
+  /**
+   * Somebody who read every file of one exact package with safety in mind. It counts only while the fingerprint is
+   * the same, so it lapses by itself when a file changes. Only the person who did it may fill this in.
+   */
+  reader?: { name: string; on: string; sha256: string };
   /** Null until the files have been checked and packed. */
   package: Package | null;
   featured?: boolean;

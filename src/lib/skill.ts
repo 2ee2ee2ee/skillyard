@@ -14,6 +14,18 @@ export const findPermission = (list: Permission[], id: PermissionId) =>
 /** Whether somebody has used exactly the version that is listed. */
 export const isTried = (skill: Skill) => skill.tried?.version === skill.version;
 
+/** The person who read these exact files, or undefined. Somebody who read an older package doesn't count. */
+export const readerOf = (skill: Skill) => (skill.package && skill.reader?.sha256 === skill.package.sha256 ? skill.reader : undefined);
+
+export type AgentStatus = "tested" | "partly" | "documented" | "untested";
+
+/** How well we know that the listed version works in one agent. */
+export function agentStatus(skill: Skill, id: AgentId): { status: AgentStatus; on?: string; text?: string } {
+  const entry = skill.agents?.find((agent) => agent.id === id && agent.version === skill.version);
+  if (entry) return entry;
+  return { status: agentInfo(id).docs ? "documented" : "untested" };
+}
+
 /** "Reads files, writes files and runs commands" */
 export function describeAccess(list: Permission[]) {
   const verbs = PERMISSIONS.filter((p) => findPermission(list, p.id)).map((p) => p.verb);

@@ -1,0 +1,62 @@
+name: Compare with the authors
+
+# Once a day, looks whether the authors of the copied skills have changed them. It writes one file,
+# upstream-status.json on the gh-pages branch, and the skill pages read it. It can't publish an author's new files and
+# it can't renew a review: the first job has no access at all, and the second sees only the names and hashes it found.
+on:
+  schedule:
+    - cron: "23 9 * * *"
+  push:
+    branches: [main]
+    paths: ["scripts/compare-upstream.mjs", "skills/upstream.json", ".github/workflows/compare-upstream.yml"]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: compare-upstream
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      result: ${{ steps.compare.outputs.result }}
+      failed: ${{ steps.compare.outputs.failed }}
+    steps:
+      - name: Get the script
+        run: git clone --quiet --depth 1 "https://github.com/$GITHUB_REPOSITORY" site
+      - name: Compare names and hashes
+        id: compare
+        run: node site/scripts/compare-upstream.mjs
+
+  record:
+    needs: compare
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      # The least GitHub offers for changing one file on a branch.
+      contents: write
+    steps:
+      - name: Get the script and the published site
+        run: |
+          git clone --quiet --depth 1 "https://github.com/$GITHUB_REPOSITORY" site
+          git clone --quiet --depth 1 --branch gh-pages "https://github.com/$GITHUB_REPOSITORY" pages
+      - name: Write the result
+        env:
+          RESULT: ${{ needs.compare.outputs.result }}
+        run: node site/scripts/compare-upstream.mjs --record pages/upstream-status.json
+      - name: Publish that one file
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd pages
+          git add upstream-status.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit --quiet -m "Upstream compared"
+          git push --quiet "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" gh-pages
+      - name: Say so when an author's repository couldn't be read
+        env:
+          FAILED: ${{ needs.compare.outputs.failed }}
+        run: |
+          if [ -n "$FAILED" ]; then echo "Not compared, older result kept: $FAILED"; exit 1; fi

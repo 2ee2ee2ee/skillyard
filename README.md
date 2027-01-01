@@ -23,13 +23,14 @@ The scripts of the original skills need Python 3.9 or newer and no other package
 Citation Checker asks Crossref and doi.org, and Packing Forecast asks Open-Meteo. Their tests use made-up replies in the
 shape those services document, not the live services.
 
-What has been tried with each skill is the `tried` line in `skills/listing.json`, with the version it was tried on. When
-a skill gets a new version, its page says that this version hasn't been tried until you update that line.
+What has been tried with each skill is in `skills/listing.json`, with the version and the date: `tried` for what an agent
+did with it, and `agents` for what really happened inside one agent. When a skill gets a new version, its page says that
+this version hasn't been tried until you update those lines.
 
 After each deploy, GitHub runs `.github/workflows/try-skills.yml` on Linux and on macOS. It opens every skill page on the
-live site, installs the skill with the command it finds there, and then runs Citation Checker against the real Crossref,
-Packing Forecast against the real forecast, and the Webapp Testing example in a real browser. The scripts are in
-`tests/live/`.
+live site and installs the skill with the command it finds there. It looks at the review records, with the real result
+and with a made-up newer version. Then it runs Citation Checker against the real Crossref, Packing Forecast against the
+real forecast, and the Webapp Testing example in a real browser. The scripts are in `tests/live/`.
 On Windows it installs and removes every skill in both kinds of PowerShell, and runs the scripts' own tests.
 
 ## Run it
@@ -60,7 +61,8 @@ SITE_BASE_PATH=/skillyard npm run build
 
 In Windows PowerShell, run `$env:SITE_BASE_PATH="/skillyard"; npm run build` instead. For GitHub Pages, put the contents
 of `out/` on a `gh-pages` branch along with an empty file named `.nojekyll`, and choose that branch under Settings, then
-Pages.
+Pages. Keep the `upstream-status.json` that is already on that branch. Without it the pages say that the last comparison
+isn't available, until the next daily run.
 
 Install commands and downloads use the full address of the site. If yours lives elsewhere, set it when you build:
 `NEXT_PUBLIC_SITE_URL=https://example.com npm run build`.
@@ -72,7 +74,7 @@ Install commands and downloads use the full address of the site. If yours lives 
 | `/` | Search, the drying yard, categories, featured skills, how the checks work |
 | `/skills` | Search, filter by category, agent, price and checked files, cross out unwanted access, and sort. Filters stay in the address, so a filtered list can be shared. |
 | `/skills?saved=1` | The skills saved in this browser |
-| `/skills/[slug]` | What it does in plain words, how to start and how to remove it, README, the full SKILL.md, license, permissions, install command and download, file checks, fingerprint, changelog, report button |
+| `/skills/[slug]` | What it does in plain words, how to start and how to remove it, README, the full SKILL.md, license, permissions, install command and download, review record, agents, changelog, report button |
 | `/submit` | Four steps: details, license and ownership, permissions, review. The last one opens GitHub with the answers filled in. |
 
 ## Small things that help
@@ -94,7 +96,8 @@ Install commands and downloads use the full address of the site. If yours lives 
 - **All access is specific.** Each permission names its files, hosts, commands or variables, with a reason.
 - **Files are shown as plain text.** The SKILL.md on a page is never rendered, so it can't run code or call another server.
 - **No invented numbers.** Nobody has counted downloads or collected ratings, so the site shows neither.
-- **No calls to other servers from the pages.** Fonts are bundled, and there are no analytics.
+- **No calls to other servers from the pages.** Fonts are bundled, and there are no analytics. The one file a page loads by
+  itself, `upstream-status.json`, comes from the site itself.
 
 ## How the checks work
 
@@ -111,6 +114,20 @@ The same files always give the same zip, so the SHA-256 only changes when a file
 packages are out of date.
 
 These checks look for patterns. They are not antivirus, and the packages aren't signed.
+
+## The review record
+
+Every skill page has one. It says which version was looked at, its commit and fingerprint, the date, what was read, what
+each check found, whether a person has read the files, and how well it is tested in each agent.
+[docs/review-record.md](docs/review-record.md) says where each line comes from and when it lapses.
+
+**No person has read the files of any skill for safety yet.** The pages say so. Somebody who does can fill in `reader` in
+`skills/listing.json`, and it counts only for the package with that fingerprint.
+
+Once a day `.github/workflows/compare-upstream.yml` compares the four copied skills with their authors' latest files. When
+they differ, the page says that there is a newer version nobody has reviewed. What people install stays the same. The
+workflow writes `upstream-status.json` on the `gh-pages` branch and nothing else. It can't publish new files or renew a
+review. To look for yourself, run `node scripts/compare-upstream.mjs`.
 
 ## How installing works
 
@@ -177,6 +194,7 @@ src/
     quick-look.tsx     A skill opened over the list
     install-panel.tsx  The step that unlocks the install command
     plain-words.tsx    The same skill for people who don't write code
+    upstream-check.tsx What the daily comparison with an author found
     submit/            The four-step form
   art/prints.ts        The drawings, written by scripts/draw-prints.mjs
   data/
@@ -185,9 +203,11 @@ src/
     reference.ts       Categories, agents and their folders, licenses, permissions, site name
   lib/                 Types, search and filters, wording
     intake.mjs         How a submission or report travels to GitHub and back
+    upstream.ts        Reads what the daily comparison found
   test/                Tests
 skills/                The skills themselves, plus listing.json and upstream.json
 public/packages/       The zips people install, written by scripts/pack-skills.mjs
+docs/                  Where each line of the review record comes from
 tests/                 Tests for the skills' own scripts
 ```
 
