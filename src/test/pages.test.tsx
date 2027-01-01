@@ -268,9 +268,9 @@ describe("skill page", () => {
     await user.selectOptions(screen.getByLabelText("for"), "Claude Code");
     await user.selectOptions(screen.getByLabelText("on"), "macOS or Linux");
     const panel = screen.getByRole("complementary", { name: "License, permissions and install" });
-    expect(panel).toHaveTextContent("Adds 3 files in ~/.claude/skills/csv-janitor. If you already have this skill, your copy is kept as a backup.");
-    const steps = screen.getByLabelText("Steps of the command");
-    for (const text of ["from 2ee2ee2ee.github.io", "fingerprint", "LICENSE, SKILL.md, scripts/janitor.py", "runs none of them", "~/.skillyard/claude-code/csv-janitor", "your old copy goes back"]) {
+    expect(panel).toHaveTextContent("Adds 3 files and keeps your old copy");
+    const steps = screen.getByLabelText("What the command does");
+    for (const text of ["from 2ee2ee2ee.github.io", "fingerprint", "LICENSE, SKILL.md, scripts/janitor.py", "runs none of them", "~/.claude/skills/csv-janitor", "~/.skillyard/claude-code/csv-janitor", "your old copy goes back"]) {
       expect(steps).toHaveTextContent(text);
     }
     expect(panel.textContent).not.toContain("curl -fsSLO");

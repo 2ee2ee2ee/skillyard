@@ -91,18 +91,15 @@ export function InstallPanel({ skill, pack }: { skill: Skill; pack: Package }) {
   );
 }
 
-/** What the command will do, in view before it can be copied. The short answer first, the steps behind it. */
+/** What the command will do, in view before it can be copied. The short answer in one line, the steps behind it. */
 function InstallPreview({ skill, pack, agent, system }: { skill: Skill; pack: Package; agent: AgentId; system: System }) {
   const place = (path: string) => (system === "windows" ? path.replace(/^~/, "$HOME") : path);
   return (
-    <div className="mt-3 border-y border-label-line py-2.5 text-[0.95rem] leading-snug">
-      <p>
-        Adds {pack.files.length} files in <code className="scope inline">{place(placeOf(skill.slug, agent))}</code>. If you already have this
-        skill, your copy is kept as a backup.
-      </p>
-      <details className="mt-1.5">
-        <summary className="cursor-pointer py-1 font-bold">What the command does</summary>
-        <ol tabIndex={0} aria-label="Steps of the command" className="mt-1 list-decimal space-y-1.5 pl-5 lg:max-h-44 lg:overflow-y-auto">
+    <details className="mt-2.5 border-y border-label-line text-[0.95rem] leading-snug">
+      {/* One line, so the list of access above keeps its room. */}
+      <summary className="cursor-pointer py-2 font-bold">Adds {pack.files.length} files and keeps your old copy</summary>
+      <div tabIndex={0} role="group" aria-label="What the command does" className="pb-2.5 lg:max-h-48 lg:overflow-y-auto">
+        <ol className="list-decimal space-y-1.5 pl-5">
           <li>
             Downloads {formatSize(pack.bytes)} from {new URL(downloadUrl(pack)).host}. It contacts nobody else.
           </li>
@@ -115,12 +112,12 @@ function InstallPreview({ skill, pack, agent, system }: { skill: Skill; pack: Pa
             Moves a copy you already have to <code className="scope inline">{place(backupPlaceOf(skill.slug, agent))}</code>, with any change
             you made in it. Nothing is overwritten or mixed.
           </li>
-          <li>Puts the new files in place. If that fails, your old copy goes back.</li>
+          <li>Puts the new files in <code className="scope inline">{place(placeOf(skill.slug, agent))}</code>. If that fails, your old copy goes back.</li>
         </ol>
         <p className="mt-1.5">
           Further down is how to <a href="#remove" className="underline underline-offset-2">remove it or get the old copy back</a>.
         </p>
-      </details>
-    </div>
+      </div>
+    </details>
   );
 }
