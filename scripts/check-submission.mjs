@@ -156,7 +156,7 @@ export async function checkSubmission({ body, author }, { api, listed }) {
       {
         name: "Instructions",
         detail: asked.length
-          ? `Found ${asked.length} ${asked.length === 1 ? "request" : "requests"} for a command, website, file, app or other skill. The list covers ${covered} of them. The rest are for a person, below.`
+          ? `Found ${asked.length} ${asked.length === 1 ? "request" : "requests"} for a command, website, file, app or other skill. The list covers ${covered === asked.length ? "all of them" : `${covered} of them, and the rest are for a person, below`}.`
           : "Found no request for a command, website, file, app or other skill, in the wording this check knows.",
       },
     ];

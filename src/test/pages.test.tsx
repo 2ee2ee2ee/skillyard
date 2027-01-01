@@ -267,6 +267,7 @@ describe("skill page", () => {
     openSkill("csv-janitor");
     await user.selectOptions(screen.getByLabelText("for"), "Claude Code");
     await user.selectOptions(screen.getByLabelText("on"), "macOS or Linux");
+    await user.click(screen.getByText("Adds 3 files and keeps your old copy"));
     const panel = screen.getByRole("complementary", { name: "License, permissions and install" });
     expect(panel).toHaveTextContent("Adds 3 files and keeps your old copy");
     const steps = screen.getByLabelText("What the command does");
@@ -279,6 +280,9 @@ describe("skill page", () => {
     expect(panel).toHaveTextContent("$HOME/.agents/skills/csv-janitor");
     expect(steps).toHaveTextContent("$HOME/.skillyard/codex-cli/csv-janitor");
     expect(screen.getByLabelText("Restore command")).toHaveTextContent("$HOME/.skillyard/codex-cli/csv-janitor/*/old");
+    await user.click(screen.getByRole("checkbox"));
+    expect(steps.closest("details")).not.toHaveAttribute("open");
+    expect(panel.querySelector(".command")).toBeInTheDocument();
   });
 
   it("shows what the instructions ask for, and leaves open what it can't match", () => {

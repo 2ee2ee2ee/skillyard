@@ -948,6 +948,18 @@
       flex: none;
     }
 
+    .rail .preview-steps {
+      max-height: 9rem;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgb(20 38 43 / 0.55) transparent;
+    }
+
+    /* Opened again after the box is ticked. The copy button still works. */
+    .rail .preview[open] ~ .command {
+      display: none;
+    }
+
     .rail .tag > .tag-body {
       min-height: 7rem;
       flex: 0 1 auto;

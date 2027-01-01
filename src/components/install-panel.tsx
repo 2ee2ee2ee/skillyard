@@ -21,6 +21,7 @@ export function InstallPanel({ skill, pack }: { skill: Skill; pack: Package }) {
   const system = useSystem();
   const terminal = SYSTEMS.find((option) => option.id === system)!.terminal;
   const [accepted, setAccepted] = useState(false);
+  const [previewing, setPreviewing] = useState(false);
   const command = installCommand(pack, skill.slug, agent, system);
   const { state: copied, copy } = useCopy(command);
 
@@ -49,9 +50,13 @@ export function InstallPanel({ skill, pack }: { skill: Skill; pack: Package }) {
           </select>
         </span>
       </div>
-      <InstallPreview skill={skill} pack={pack} agent={agent} system={system} />
+      <InstallPreview skill={skill} pack={pack} agent={agent} system={system} open={previewing} onToggle={setPreviewing} />
       <label className="mt-2 flex min-h-11 items-center gap-3 leading-tight">
-        <input type="checkbox" checked={accepted} onChange={(event) => setAccepted(event.target.checked)} />
+        <input type="checkbox" checked={accepted} onChange={(event) => {
+            setAccepted(event.target.checked);
+            // The command takes the place of the steps, as beside the README there isn't room for both.
+            if (event.target.checked) setPreviewing(false);
+          }} />
         I&apos;ve read the license and permissions above
       </label>
       {accepted && (
@@ -92,13 +97,27 @@ export function InstallPanel({ skill, pack }: { skill: Skill; pack: Package }) {
 }
 
 /** What the command will do, in view before it can be copied. The short answer in one line, the steps behind it. */
-function InstallPreview({ skill, pack, agent, system }: { skill: Skill; pack: Package; agent: AgentId; system: System }) {
+function InstallPreview({
+  skill,
+  pack,
+  agent,
+  system,
+  open,
+  onToggle,
+}: {
+  skill: Skill;
+  pack: Package;
+  agent: AgentId;
+  system: System;
+  open: boolean;
+  onToggle: (open: boolean) => void;
+}) {
   const place = (path: string) => (system === "windows" ? path.replace(/^~/, "$HOME") : path);
   return (
-    <details className="mt-2.5 border-y border-label-line text-[0.95rem] leading-snug">
+    <details open={open} onToggle={(event) => onToggle(event.currentTarget.open)} className="preview mt-2.5 border-y border-label-line text-[0.95rem] leading-snug">
       {/* One line, so the list of access above keeps its room. */}
       <summary className="cursor-pointer py-2 font-bold">Adds {pack.files.length} files and keeps your old copy</summary>
-      <div tabIndex={0} role="group" aria-label="What the command does" className="pb-2.5 lg:max-h-48 lg:overflow-y-auto">
+      <div tabIndex={0} role="group" aria-label="What the command does" className="preview-steps pb-2.5">
         <ol className="list-decimal space-y-1.5 pl-5">
           <li>
             Downloads {formatSize(pack.bytes)} from {new URL(downloadUrl(pack)).host}. It contacts nobody else.
