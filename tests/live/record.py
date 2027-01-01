@@ -86,6 +86,14 @@ with sync_playwright() as p:
                     check("isn't available" in text and "hasn't changed it" not in text, f"{label}: doesn't claim to be up to date")
                 check(fits(page), f"{label}: nothing sticks out sideways")
             page.close()
+    # Beside the README, the label stays in view while you scroll. It has to stop above the prints at the end.
+    page = browser.new_page(viewport={"width": 1440, "height": 813})
+    page.goto(f"{SITE}/skills/chart-picker/")
+    page.keyboard.press("End")
+    page.wait_for_timeout(3000)
+    label = page.get_by_role("complementary").bounding_box()
+    prints = page.get_by_role("region", name="Hanging nearby").bounding_box()
+    check(label["y"] + label["height"] <= prints["y"], "the label stops above the prints at the end of the page")
     browser.close()
 if failed:
     sys.exit(f"{len(failed)} failed")

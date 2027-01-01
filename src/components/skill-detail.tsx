@@ -20,159 +20,163 @@ export function SkillDetail({ skill, skillMd }: { skill: Skill; skillMd: string 
   const agents = AGENTS.filter((agent) => skill.installsIn.includes(agent.id));
 
   return (
-    <div className="wrap grid items-start gap-x-14 gap-y-10 pt-8 sm:pt-12 lg:grid-cols-[minmax(0,1fr)_25rem] xl:grid-cols-[minmax(0,1fr)_28rem] xl:gap-x-20 lg:grid-rows-[auto_1fr]">
-      <header className="min-w-0">
-        <div className="grid grid-cols-[6.75rem_minmax(0,1fr)] items-center gap-x-5 max-[22.4rem]:grid-cols-[5.25rem_minmax(0,1fr)] max-[22.4rem]:gap-x-4 gap-y-4 pt-3 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-x-8">
-          <Hung className="-rotate-2 sm:row-span-2">
-            <div className="aspect-square">
-              <SkillPrint skill={skill} />
+    <>
+      <div className="wrap grid items-start gap-x-14 gap-y-10 pt-8 sm:pt-12 lg:grid-cols-[minmax(0,1fr)_25rem] xl:grid-cols-[minmax(0,1fr)_28rem] xl:gap-x-20 lg:grid-rows-[auto_1fr]">
+        <header className="min-w-0">
+          <div className="grid grid-cols-[6.75rem_minmax(0,1fr)] items-center gap-x-5 max-[22.4rem]:grid-cols-[5.25rem_minmax(0,1fr)] max-[22.4rem]:gap-x-4 gap-y-4 pt-3 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-x-8">
+            <Hung className="-rotate-2 sm:row-span-2">
+              <div className="aspect-square">
+                <SkillPrint skill={skill} />
+              </div>
+            </Hung>
+            <div className="sm:self-end">
+              <Link href={directoryLink({ categories: [skill.category] })} className="text-link inline-block py-1 text-soft">
+                {categoryInfo(skill.category).label}
+              </Link>
+              <h1 className="font-display mt-1 text-[clamp(1.25rem,7vw,1.75rem)] sm:text-5xl">{skill.name}</h1>
             </div>
-          </Hung>
-          <div className="sm:self-end">
-            <Link href={directoryLink({ categories: [skill.category] })} className="text-link inline-block py-1 text-soft">
-              {categoryInfo(skill.category).label}
-            </Link>
-            <h1 className="font-display mt-1 text-[clamp(1.25rem,7vw,1.75rem)] sm:text-5xl">{skill.name}</h1>
+            <p className="col-span-2 max-w-[56ch] text-lg sm:col-span-1 sm:self-start">{skill.summary}</p>
           </div>
-          <p className="col-span-2 max-w-[56ch] text-lg sm:col-span-1 sm:self-start">{skill.summary}</p>
-        </div>
-        <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
-          <span>
-            By{" "}
-            <Link href={directoryLink({ q: skill.author.handle })} className="text-link">
-              {skill.author.name}
-            </Link>
-          </span>
-          <TrustStatus skill={skill} full />
-          {skill.upstream && <UpstreamFlag skill={skill} />}
-          <span className="font-semibold">{formatPrice(skill.price)}</span>
-          {skill.author.url && (
-            <a href={skill.author.url} className="text-link inline-flex items-center gap-1.5 py-1">
-              Source
-              <ExternalLink size={16} aria-hidden="true" />
-            </a>
-          )}
-        </div>
-      </header>
+          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
+            <span>
+              By{" "}
+              <Link href={directoryLink({ q: skill.author.handle })} className="text-link">
+                {skill.author.name}
+              </Link>
+            </span>
+            <TrustStatus skill={skill} full />
+            {skill.upstream && <UpstreamFlag skill={skill} />}
+            <span className="font-semibold">{formatPrice(skill.price)}</span>
+            {skill.author.url && (
+              <a href={skill.author.url} className="text-link inline-flex items-center gap-1.5 py-1">
+                Source
+                <ExternalLink size={16} aria-hidden="true" />
+              </a>
+            )}
+          </div>
+        </header>
 
-      {/* First in the page order, so phones show it before the README. */}
-      <aside aria-label="License, permissions and install" className="rail min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-        <SkillLabel
-          title={<h2 className="text-xl">What it can touch</h2>}
-          subtitle={`Version ${skill.version}, ${formatDate(skill.updated)}`}
-          license={skill.license}
-          permissions={skill.permissions}
-          detailed
-        >
-          {skill.package ? (
-            <InstallPanel key={skill.slug} skill={skill} pack={skill.package} />
-          ) : (
-            <p>Not ready to install. Its files haven&apos;t been checked yet.</p>
-          )}
-        </SkillLabel>
-        <div className="mt-3 flex flex-wrap gap-3">
-          <SaveButton skill={skill} wide />
-          <ReportButton skill={skill} />
-        </div>
-      </aside>
+        {/* First in the page order, so phones show it before the README. */}
+        <aside aria-label="License, permissions and install" className="rail min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <SkillLabel
+            title={<h2 className="text-xl">What it can touch</h2>}
+            subtitle={`Version ${skill.version}, ${formatDate(skill.updated)}`}
+            license={skill.license}
+            permissions={skill.permissions}
+            detailed
+          >
+            {skill.package ? (
+              <InstallPanel key={skill.slug} skill={skill} pack={skill.package} />
+            ) : (
+              <p>Not ready to install. Its files haven&apos;t been checked yet.</p>
+            )}
+          </SkillLabel>
+          <div className="mt-3 flex flex-wrap gap-3">
+            <SaveButton skill={skill} wide />
+            <ReportButton skill={skill} />
+          </div>
+        </aside>
 
-      <div className="min-w-0 space-y-12 lg:col-start-1">
-        <PlainWords skill={skill} />
+        <div className="min-w-0 space-y-12 lg:col-start-1">
+          <PlainWords skill={skill} />
 
-        <section aria-labelledby="readme" className="prose">
-          <h2 id="readme" className="font-display mb-4 text-2xl">
-            README
-          </h2>
-          <p>{skill.about}</p>
-          <h3>Try asking</h3>
-          <PromptBlock prompt={skill.prompt} />
-          <h3>What you get</h3>
-          <ul>
-            {skill.outputs.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-          <h3>Good to know</h3>
-          <ul>
-            {skill.needs && <li>Needs {skill.needs}.</li>}
-            {skill.limits.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-        </section>
-
-        {skill.package && (
-          <section aria-labelledby="inside">
-            <h2 id="inside" className="font-display text-2xl">
-              What your agent will read
+          <section aria-labelledby="readme" className="prose">
+            <h2 id="readme" className="font-display mb-4 text-2xl">
+              README
             </h2>
-            <p className="mt-2 max-w-[62ch] text-soft">This is SKILL.md, word for word. The agent follows it once the skill is installed.</p>
-            <pre tabIndex={0} aria-label="SKILL.md" className="source mt-4">
-              <code>{skillMd}</code>
-            </pre>
-            <h3 className="mt-6 text-lg">Files in the package</h3>
-            <ul className="mt-2">
-              {skill.package.files.map((file) => (
-                <li key={file.path} className="flex justify-between gap-6 border-t border-line py-2">
-                  <code className="min-w-0 [overflow-wrap:anywhere]">{file.path}</code>
-                  <span className="shrink-0 text-soft">{formatSize(file.bytes)}</span>
+            <p>{skill.about}</p>
+            <h3>Try asking</h3>
+            <PromptBlock prompt={skill.prompt} />
+            <h3>What you get</h3>
+            <ul>
+              {skill.outputs.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+            <h3>Good to know</h3>
+            <ul>
+              {skill.needs && <li>Needs {skill.needs}.</li>}
+              {skill.limits.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </section>
+
+          {skill.package && (
+            <section aria-labelledby="inside">
+              <h2 id="inside" className="font-display text-2xl">
+                What your agent will read
+              </h2>
+              <p className="mt-2 max-w-[62ch] text-soft">This is SKILL.md, word for word. The agent follows it once the skill is installed.</p>
+              <pre tabIndex={0} aria-label="SKILL.md" className="source mt-4">
+                <code>{skillMd}</code>
+              </pre>
+              <h3 className="mt-6 text-lg">Files in the package</h3>
+              <ul className="mt-2">
+                {skill.package.files.map((file) => (
+                  <li key={file.path} className="flex justify-between gap-6 border-t border-line py-2">
+                    <code className="min-w-0 [overflow-wrap:anywhere]">{file.path}</code>
+                    <span className="shrink-0 text-soft">{formatSize(file.bytes)}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <section aria-labelledby="works-with">
+            <h2 id="works-with" className="font-display text-2xl">
+              How well it is tested in each agent
+            </h2>
+            <p className="mt-2 mb-4 max-w-[62ch] text-soft">
+              For version {skill.version}. Documented means that the agent&apos;s maker says it reads skills like this one. It doesn&apos;t
+              mean that anybody has tried this one there.
+            </p>
+            <ul>
+              {agents.map((agent) => (
+                <AgentRow key={agent.id} skill={skill} agent={agent} />
+              ))}
+            </ul>
+            <p className="mt-3 max-w-[62ch] text-soft">It runs on whichever model the agent uses. We haven&apos;t compared models.</p>
+            <ul aria-label="Tags" className="mt-5 flex flex-wrap gap-2">
+              {skill.tags.map((tag) => (
+                <li key={tag}>
+                  <Link
+                    href={directoryLink({ q: tag })}
+                    className="block rounded-[3px] border border-line px-3 py-2 text-soft hover:bg-raised hover:text-ink"
+                  >
+                    {tag}
+                  </Link>
                 </li>
               ))}
             </ul>
           </section>
-        )}
 
-        <section aria-labelledby="works-with">
-          <h2 id="works-with" className="font-display text-2xl">
-            How well it is tested in each agent
-          </h2>
-          <p className="mt-2 mb-4 max-w-[62ch] text-soft">
-            For version {skill.version}. Documented means that the agent&apos;s maker says it reads skills like this one. It doesn&apos;t
-            mean that anybody has tried this one there.
-          </p>
-          <ul>
-            {agents.map((agent) => (
-              <AgentRow key={agent.id} skill={skill} agent={agent} />
-            ))}
-          </ul>
-          <p className="mt-3 max-w-[62ch] text-soft">It runs on whichever model the agent uses. We haven&apos;t compared models.</p>
-          <ul aria-label="Tags" className="mt-5 flex flex-wrap gap-2">
-            {skill.tags.map((tag) => (
-              <li key={tag}>
-                <Link
-                  href={directoryLink({ q: tag })}
-                  className="block rounded-[3px] border border-line px-3 py-2 text-soft hover:bg-raised hover:text-ink"
-                >
-                  {tag}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
+          <ReviewRecord skill={skill} />
 
-        <ReviewRecord skill={skill} />
-
-        <section aria-labelledby="changelog">
-          <h2 id="changelog" className="font-display mb-4 text-2xl">
-            Changelog
-          </h2>
-          <div className="grid gap-x-6 gap-y-1 sm:grid-cols-[8rem_minmax(0,1fr)]">
-            <div>
-              <h3 className="text-lg">{skill.version}</h3>
-              <time dateTime={skill.updated} className="text-soft">
-                {formatDate(skill.updated)}
-              </time>
+          <section aria-labelledby="changelog">
+            <h2 id="changelog" className="font-display mb-4 text-2xl">
+              Changelog
+            </h2>
+            <div className="grid gap-x-6 gap-y-1 sm:grid-cols-[8rem_minmax(0,1fr)]">
+              <div>
+                <h3 className="text-lg">{skill.version}</h3>
+                <time dateTime={skill.updated} className="text-soft">
+                  {formatDate(skill.updated)}
+                </time>
+              </div>
+              <ul className="list-disc space-y-1 pl-5 marker:text-edge">
+                {skill.changes.map((note) => (
+                  <li key={note}>{note}</li>
+                ))}
+              </ul>
             </div>
-            <ul className="list-disc space-y-1 pl-5 marker:text-edge">
-              {skill.changes.map((note) => (
-                <li key={note}>{note}</li>
-              ))}
-            </ul>
-          </div>
-        </section>
+          </section>
+        </div>
+
       </div>
 
-      <section aria-labelledby="related" className="lg:col-span-2">
+      {/* Outside the grid, because the label beside the README stays in view to the end of it and would cover the prints. */}
+      <section aria-labelledby="related" className="wrap pt-10">
         <h2 id="related" className="font-display text-2xl">
           Hanging nearby
         </h2>
@@ -191,7 +195,7 @@ export function SkillDetail({ skill, skillMd }: { skill: Skill; skillMd: string 
           ))}
         </ul>
       </section>
-    </div>
+    </>
   );
 }
 
@@ -289,7 +293,7 @@ function ReviewRecord({ skill }: { skill: Skill }) {
           {pack && (
             <dl>
               <Row name="What was read">
-                {pack.files.length === 1 ? "The one file" : `All ${pack.files.length} files`} in the package, by{" "}
+                {pack.files.length === 2 ? "Both files" : `All ${pack.files.length} files`} in the package, by{" "}
                 <a href={`${REPO_URL}/blob/main/scripts/pack-skills.mjs`} className="text-link">
                   a script
                 </a>{" "}
