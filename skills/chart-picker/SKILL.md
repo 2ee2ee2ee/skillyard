@@ -3,7 +3,7 @@ name: chart-picker
 description: Chooses the right chart for a question and a set of columns, and says which common choice would mislead. Use when someone asks how to show or visualize data, which chart to use, or why their chart is hard to read.
 license: MIT
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # Chart Picker
@@ -16,7 +16,7 @@ Choose the chart from the question, not from the data.
 2. Find the kind of question in the table and take the first chart that fits.
 3. Check the limits next to it. If the data breaks one, take the fallback.
 4. Answer with the chart, the column on each axis, the order, one line on why, and one line on the tempting choice that would mislead.
-5. If they want it made, use the tool they already have.
+5. If they want it made, use the charting tool they name. If they haven't named one, ask which before drawing anything.
 
 ## The table
 

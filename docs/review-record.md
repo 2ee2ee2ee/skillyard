@@ -20,7 +20,9 @@ a point for a person. A point isn't a fault, and no point isn't a promise. On Ja
 reading the texts beside it, showed that six skills declared too little, and their labels were corrected: Citation Checker
 and Contrast Keeper may change a file when asked, and Citation Checker may open a page or search the web. Alt Text Bench
 may edit pages after you say so, CSV Janitor may write a small extra script, Systematic Debugging shows commands for app
-signing, and Webapp Testing saves pictures in `/tmp`. Four points stay open for a person, in Systematic Debugging, Webapp Testing and Chart Picker.
+signing, and Webapp Testing saves pictures in `/tmp`. Four points stayed open for a person, in Systematic Debugging,
+Webapp Testing and Chart Picker. On January 2, 2027 the one in Chart Picker was reworded in version 1.0.2: it uses the charting
+tool the person names, and asks when they haven't named one. The script finds nothing there now. Three stay open.
 
 ## Agents
 

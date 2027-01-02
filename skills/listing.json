@@ -782,8 +782,8 @@
     "slug": "chart-picker",
     "name": "Chart Picker",
     "publisher": "skillyard",
-    "version": "1.0.1",
-    "updated": "2026-12-31",
+    "version": "1.0.2",
+    "updated": "2027-01-02",
     "category": "data",
     "tags": [
       "charts",
@@ -806,22 +806,21 @@
     "needs": null,
     "permissions": [],
     "tried": {
-      "version": "1.0.1",
-      "on": "2026-12-31",
-      "text": "A Claude agent followed the installed files and did the example request above."
+      "version": "1.0.2",
+      "on": "2027-01-02",
+      "text": "A Claude agent followed the installed files and did the example request above. Asked to make a chart, it asked which tool to use, and used the one that was named."
     },
     "agents": [
       {
         "id": "claude-code",
-        "version": "1.0.1",
+        "version": "1.0.2",
         "status": "partly",
-        "on": "2027-01-01",
+        "on": "2027-01-02",
         "text": "A new Claude Code 2.1.358 listed it after installing. Nobody has typed a request into a signed-in Claude Code yet."
       }
     ],
     "changes": [
-      "It answers right away and names the question it assumed.",
-      "It warns when one scale would flatten the small groups."
+      "It draws only with the charting tool you name, and asks which one if you haven't said."
     ]
   }
 ]

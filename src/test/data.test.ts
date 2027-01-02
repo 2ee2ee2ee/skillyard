@@ -230,7 +230,6 @@ describe("instruction check", () => {
     expect(Object.fromEntries(skills.map((s) => [s.slug, openQuestions(s).map((q) => q.what)]).filter(([, open]) => open.length))).toEqual({
       "systematic-debugging": ["superpowers:test-driven-development", "superpowers:verification-before-completion"],
       "webapp-testing": ["DO NOT read the source"],
-      "chart-picker": ["use the tool they already have"],
     });
   });
 });
